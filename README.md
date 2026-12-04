@@ -57,11 +57,14 @@ Costs are calculated dynamically based on item type and existing properties:
 ## Developer Guide
 
 ### Environment Setup
-1. **Target Framework:** .NET Framework 4.8.
-2. **Game References:** Copy or create `UserConfig.props` at the root and set `<WrathPath>` to your game's `Wrath_Data\Managed` directory.
-3. **Build Pipeline:** Compiling the project will automatically:
+Everything installs from the command line; Visual Studio is not required.
+1. **Target Framework:** .NET Framework 4.8 (no targeting pack needed).
+2. **.NET SDK:** `winget install Microsoft.DotNet.SDK.10` (tested with SDK 10). The project builds with `dotnet build CraftingSystem.csproj -c Release`.
+3. **Python 3:** Must be on `PATH`, since the build runs `convert_csv_to_json.py`. Standard library only, no packages to install.
+4. **Game References:** The project compiles against the game's own DLLs. Install **Unity Mod Manager** into the game first (it provides `UnityModManager.dll`), then copy or create `UserConfig.props` at the root and set `<WrathPath>` to your game's `Wrath_Data\Managed` directory.
+5. **Build Pipeline:** Compiling the project will automatically:
    - Run `convert_csv_to_json.py` to compile `Enchantments.csv` into `ModConfig/Enchantments.json`.
-   - Copy the binaries and configuration files to the game's `Mods/CraftingSystem` directory.
+   - Copy the binaries and configuration files to the game's `Mods/CraftingSystem` directory (pass `-p:ModInstallPath=<folder>` to deploy elsewhere).
 
 ### Code Architecture (src/)
 - [Main.cs](src/Main.cs): Mod entry point, Unity Mod Manager (UMM) settings panel, key bindings, and patch initialization.
@@ -108,7 +111,7 @@ The GUID encoding structure (32 hex characters):
 - `Enchantments.json`: Core index of vanilla and homebrew static enchantments (compiled from `Enchantments.csv`).
 - `EnchantmentTemplates.json`: Mapping of blueprint component types to string templates with placeholders used to generate descriptions.
 - `EnchantmentDescriptionGlossary.json`: Translation mappings for technical terms, stats, and enums used in generated descriptions.
-- `Localization.json`: Contextual translation keys for the UMM interface and log outputs (supports English, French, Russian).
+- `Localization.json`: Contextual translation keys for the UMM interface and log outputs (supports English, French, Russian and Simplified Chinese).
 - `buyable_accessories.json`: Configures base non-magical accessories cloned at runtime to serve as blank targets for custom crafting.
 - `SpellCache.json`: A pre-scanned cache of spell lists used to optimize game boot times.
 
@@ -118,7 +121,11 @@ The GUID encoding structure (32 hex characters):
 - Follow the checklist in [RegressionCampaign_HEAD_362a28d_to_HEAD.md](tests/RegressionCampaign_HEAD_362a28d_to_HEAD.md) for in-game validation steps.
 - Note: The game log (`Player.log`) is located in `%localappdatalow%\Owlcat Games\Pathfinder Wrath Of The Righteous\`.
 
+### Maintainer Notes
+- Maintenance work is organized by topic in [`nests/`](nests/): each nest holds the scope, rules and documentation of its subject. [`nests/Organisateur/documentation.md`](nests/Organisateur/documentation.md) maps who owns what, and [`nests/GUIDE.fr.md`](nests/GUIDE.fr.md) explains how nests work (in French).
+
 ## Thanks
 - **Cabarius** For the scanner logic and the renaming system utilized from ToyBox.
 - **Paladingineer** For the Woljif Romance Mod, which provided the framework for the dialogue management system.
 - **Tyrtyt21** For the help with the report of bugs, the russian translation and the suggestions of features.
+- **NoFires** For the Simplified Chinese translation and for making the localization support every game language.
