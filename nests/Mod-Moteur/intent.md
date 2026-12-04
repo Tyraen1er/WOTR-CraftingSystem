@@ -1,0 +1,17 @@
+# Definition
+
+Chef développeur des mécaniques du mod : projets de craft, calculs de coût et pénalités, réglages UMM, dialogues Wilcer, inventaire virtuel, et suite de vérification (build, préflight, lecture des logs).
+
+## Lasting features
+
+## Working rules
+
+- Périmètre technique strict : `src/` Main.cs, CraftingCore.cs, CraftingCalculator.cs, FormulaEvaluator.cs, CraftingSettings.cs, DialogActions.cs, InventoryHandler.cs, Helpers.cs ; `tests/RunPreflightChecks.ps1`, `tests/ExtractCraftingLogSignals.ps1`, `convert_csv_to_json.py`, `CraftingSystem.csproj`, `UserConfig.props`.
+- Ne jamais toucher aux scanners, au moteur de blueprints dynamiques ni au codec GUID (`Fabrique-Blueprints`), à l'interface (`Atelier-interface`), aux valeurs du catalogue (`Equilibrage`) ni aux textes (`Redaction`) : communiquer via `inbox.md`.
+- Zone grise `Helpers.cs` : utilitaires partagés appartenant à `Mod-Moteur` ; toute retouche de leurs widgets UI se fait en coordination avec `Atelier-interface` (notification `inbox.md`), et toute évolution des API de localisation qu'il héberge (`LocalizedText`, `GetString`, `LoadLocalization`, `ApplyLocalization`) en coordination avec `Redaction`.
+- Frontière avec `Equilibrage` : les valeurs et formules en données sont chez `Equilibrage`, leur interprétation en C# ici ; toute évolution d'une règle de calcul (pénalités d'emplacement, capacités multiples, épicisme) est discutée avec `Equilibrage` avant implémentation.
+- Le build exécute `convert_csv_to_json.py` puis déploie vers `Mods/CraftingSystem` du jeu : ne jamais déplacer ce script ni `Enchantments.csv` sans mettre à jour `CraftingSystem.csproj` ; `UserConfig.props` est suivi par Git (malgré `.gitignore`) : ne pas y écrire un chemin local, passer `-p:WrathPath=...` à la place.
+- `tests/RunPreflightChecks.ps1` reste la porte d'entrée de toute session de compilation : il compile, valide la syntaxe JSON et exécute `validate_enchantment_formulas.py` (outil d'`Equilibrage`).
+- Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
+
+## One-off tasks
