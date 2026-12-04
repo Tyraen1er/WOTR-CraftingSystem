@@ -16,6 +16,9 @@ CraftMaster/
 screenshots/
 .vscode/
 
+# État local du canevas Trieste
+.trieste-nests/
+
 # Python
 __pycache__/
 *.pyc
