@@ -1,9 +1,7 @@
 {
     "strings": {
-        "field_OnlyHit": { "enGB": "on hit", "frFR": "sur coup porté", "ruRU": "при попадании", "zhCN": "命中时" },
         "field_CriticalHit": { "enGB": "on critical hit", "frFR": "sur coup critique", "ruRU": "при крите", "zhCN": "重击时" },
         "field_OnAttackOfOpportunity": { "enGB": "on AoO", "frFR": "sur att. d'opp.", "ruRU": "при внеоч. атаке", "zhCN": "借机攻击时" },
-        "field_OnlySneakAttack": { "enGB": "sneak attack only", "frFR": "att. sournoise uniquement", "ruRU": "только скрытая атака", "zhCN": "仅偷袭" },
         "field_OnCharge": { "enGB": "on charge", "frFR": "en charge", "ruRU": "при натиске", "zhCN": "冲锋时" },
         "field_Activated": { "enGB": "activated", "frFR": "activé", "ruRU": "при активации", "zhCN": "激活时" },
         "field_Deactivated": { "enGB": "deactivated", "frFR": "désactivé", "ruRU": "при деактивации", "zhCN": "停用时" },

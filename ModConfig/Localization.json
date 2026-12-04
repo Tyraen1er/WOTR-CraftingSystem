@@ -30,95 +30,11 @@
             "ruRU": "Выберите заклинание...",
             "zhCN": "选择一个法术"
         },
-        "ui_category": {
-            "enGB": "Category:",
-            "frFR": "Catégorie :",
-            "ruRU": "Категория:",
-            "zhCN": "类别"
-        },
-        "ui_cat_all": {
-            "enGB": "All",
-            "frFR": "Tout",
-            "ruRU": "Все",
-            "zhCN": "全部"
-        },
-        "ui_cat_ring": {
-            "enGB": "Rings",
-            "frFR": "Anneaux",
-            "ruRU": "Кольца",
-            "zhCN": "戒指"
-        },
-        "ui_cat_neck_amulet": {
-            "enGB": "Necklaces/Amulets",
-            "frFR": "Colliers/Amulettes",
-            "ruRU": "Амулеты/Ожерелья",
-            "zhCN": "项链与护身符"
-        },
-        "ui_cat_belt": {
-            "enGB": "Belts",
-            "frFR": "Ceintures",
-            "ruRU": "Пояса",
-            "zhCN": "腰带"
-        },
-        "ui_cat_boots": {
-            "enGB": "Boots/Feet",
-            "frFR": "Bottes/Pieds",
-            "ruRU": "Обувь/Сапоги",
-            "zhCN": "靴子"
-        },
-        "ui_cat_gloves": {
-            "enGB": "Gloves/Hands",
-            "frFR": "Gants/Mains",
-            "ruRU": "Перчатки/Рукавицы",
-            "zhCN": "手套"
-        },
-        "ui_cat_glasses": {
-            "enGB": "Glasses/Goggles",
-            "frFR": "Lunettes/Lentilles",
-            "ruRU": "Очки",
-            "zhCN": "眼镜与护目镜"
-        },
-        "ui_cat_helmet_headband": {
-            "enGB": "Helmets/Headbands",
-            "frFR": "Casques/Diadèmes",
-            "ruRU": "Шлемы/Ободки",
-            "zhCN": "头盔与头带"
-        },
-        "ui_cat_cape": {
-            "enGB": "Capes/Cloaks",
-            "frFR": "Capes",
-            "ruRU": "Плащи",
-            "zhCN": "斗篷与披风"
-        },
-        "ui_cat_bracers": {
-            "enGB": "Bracers/Wrists",
-            "frFR": "Bracelets/Poignets",
-            "ruRU": "Наручи",
-            "zhCN": "护腕"
-        },
-        "ui_cat_robe": {
-            "enGB": "Robes/Shirts",
-            "frFR": "Robes/Chemises",
-            "ruRU": "Рясы/Рубашки",
-            "zhCN": "长袍与衬衫"
-        },
         "ui_search": {
             "enGB": "Search",
             "frFR": "Rechercher",
             "ruRU": "Поиск",
             "zhCN": "搜索"
-        },
-        "ui_filter_all": {
-            "enGB": "Show All",
-            "frFR": "Tout afficher",
-            "ruRU": "Показать все",
-            "zhCN": "显示全部"
-        },
-        "ui_no_item_match": {
-            "enGB": "(No items match the current filters)",
-            "frFR": "(Aucun objet ne correspond aux filtres)",
-            "ruRU": "(Нет предметов, соответствующих фильтрам)",
-            "zhCN": "(没有物品符合当前筛选条件)"
         },
         "ui_section_management": {
             "enGB": "WORKSHOP MANAGEMENT",
@@ -306,23 +222,11 @@
             "ruRU": "Пользовательский выбор в очереди:",
             "zhCN": "队列中的自定义选择："
         },
-        "ui_no_custom_models": {
-            "enGB": "No enchantment models found.",
-            "frFR": "Aucun modèle d'enchantement trouvé.",
-            "ruRU": "Модели зачарований не найдены.",
-            "zhCN": "未找到自定义附魔模型。"
-        },
         "ui_btn_configure": {
             "enGB": "Configure",
             "frFR": "Configurer",
             "ruRU": "Настроить",
             "zhCN": "配置"
-        },
-        "ui_configuring_model": {
-            "enGB": "Cheats: <b>{0}</b>",
-            "frFR": "Triches : <b>{0}</b>",
-            "ruRU": "Читы: <b>{0}</b>",
-            "zhCN": "正在配置：<b>{0}</b>"
         },
         "ui_selection_total_custom": {
             "enGB": "Selection: +{0} \u2014 Service Cost: {1} gp / ~{2} d",
@@ -330,29 +234,11 @@
             "ruRU": "Выбор: +{0} \u2014 Стоимость услуги: {1} gp / ~{2} дн.",
             "zhCN": "选择：+{0} — 服务费用：{1} 金币 / 约 {2} 天"
         },
-        "ui_param_element": {
-            "enGB": "Element",
-            "frFR": "Élément",
-            "ruRU": "Стихия",
-            "zhCN": "元素"
-        },
-        "ui_param_value": {
-            "enGB": "Value",
-            "frFR": "Valeur",
-            "ruRU": "Значение",
-            "zhCN": "数值"
-        },
         "ui_btn_add_to_selection": {
             "enGB": "Add to selection",
             "frFR": "Ajouter à la sélection",
             "ruRU": "Добавить в выбор",
             "zhCN": "添加到选择"
-        },
-        "ui_custom_todo_more": {
-            "enGB": "TODO: there are more custom enchants to come in next releases",
-            "frFR": "TODO : d'autres enchantements personnalisés arriveront dans les prochaines versions",
-            "ruRU": "TODO: в следующих выпусках появится больше пользовательских чар",
-            "zhCN": "计划添加更多自定义附魔。欢迎在 Nexus 页面或通过 GitHub issue 提出建议！"
         },
         "ui_desc_needed": {
             "enGB": "TODO: Description needed for this enchantment.",
@@ -444,24 +330,6 @@
             "ruRU": "Цена: {0} ОС",
             "zhCN": "费用：{0} 建造点数(BP)"
         },
-        "ui_filter_weapons": {
-            "enGB": " Weapons",
-            "frFR": " Armes",
-            "ruRU": " Оружие",
-            "zhCN": " 武器"
-        },
-        "ui_filter_armors": {
-            "enGB": " Armors",
-            "frFR": " Armures",
-            "ruRU": " Доспехи",
-            "zhCN": " 护甲"
-        },
-        "ui_filter_others": {
-            "enGB": " Wondrous",
-            "frFR": " Merveilleux",
-            "ruRU": " Диковинки",
-            "zhCN": " 奇物"
-        },
         "ui_time_done": {
             "enGB": "Done",
             "frFR": "Terminé",
@@ -539,24 +407,6 @@
             "frFR": "Vous n'avez pas assez d'or pour lancer tous les projets sélectionnés.",
             "ruRU": "У вас недостаточно золота для запуска выбранных проектов.",
             "zhCN": "你的金币不足，无法启动所选项目。"
-        },
-        "err_require_plus_one": {
-            "enGB": "Equipment must have (or receive simultaneously) an 'Enhancement' (+1) before receiving special enchantments.",
-            "frFR": "Un équipement doit posséder (ou recevoir simultanément) une 'Altération' (+1) avant de recevoir des enchantements spéciaux.",
-            "ruRU": "Снаряжение должно иметь (или получить одновременно) 'Усиление' (+1) перед получением особых зачарований.",
-            "zhCN": "跑团规则：装备在接受特殊附魔前，必须拥有至少 +1 的“增强加值”。"
-        },
-        "err_limit_total": {
-            "enGB": "Total power limit exceeded (max +{0}).",
-            "frFR": "Limite de puissance totale dépassée (max +{0}).",
-            "ruRU": "Превышен лимит общей силы (макс. +{0}).",
-            "zhCN": "超出总能力上限（最大 +{0}）。"
-        },
-        "err_limit_enhancement": {
-            "enGB": "Pure enhancement limit exceeded (max +{0}).",
-            "frFR": "Limite d'altération pure dépassée (max +{0}).",
-            "ruRU": "Превышен лимит чистого усиления (макс. +{0}).",
-            "zhCN": "超出纯增强加值上限（最大 +{0}）。"
         },
         "fa3e1f7d4e3347bdaeb88a1b6c8baab6": {
             "enGB": "« I have work to entrust to your craftsmen. »",
@@ -785,12 +635,6 @@
             "frFR": "Sauvegarder",
             "ruRU": "Сохранить",
             "zhCN": "保存"
-        },
-        "ui_btn_cancel": {
-            "enGB": "Cancel",
-            "frFR": "Annuler",
-            "ruRU": "Отмена",
-            "zhCN": "取消"
         },
         "ui_feedback_description_changed": {
             "enGB": "Description updated!",
@@ -1199,66 +1043,6 @@
             "frFR": "Ce scan ne se produit qu'une fois par session.",
             "ruRU": "Это сканирование происходит только один раз за сессию.",
             "zhCN": "此扫描每个游戏会话仅执行一次。"
-        },
-        "ui_cat_ring": {
-            "enGB": "Rings",
-            "frFR": "Anneaux",
-            "ruRU": "Кольца",
-            "zhCN": "戒指"
-        },
-        "ui_cat_neck_amulet": {
-            "enGB": "Necklaces & Amulets",
-            "frFR": "Colliers & Amulettes",
-            "ruRU": "Амулеты и ожерелья",
-            "zhCN": "项链与护身符"
-        },
-        "ui_cat_belt": {
-            "enGB": "Belts",
-            "frFR": "Ceintures",
-            "ruRU": "Пояса",
-            "zhCN": "腰带"
-        },
-        "ui_cat_boots": {
-            "enGB": "Boots",
-            "frFR": "Bottes",
-            "ruRU": "Обувь",
-            "zhCN": "靴子"
-        },
-        "ui_cat_gloves": {
-            "enGB": "Gloves & Gauntlets",
-            "frFR": "Gants",
-            "ruRU": "Перчатки",
-            "zhCN": "手套"
-        },
-        "ui_cat_glasses": {
-            "enGB": "Glasses & Goggles",
-            "frFR": "Lunettes",
-            "ruRU": "Очки",
-            "zhCN": "眼镜与护目镜"
-        },
-        "ui_cat_helmet_headband": {
-            "enGB": "Helmets & Headbands",
-            "frFR": "Casques & Diadèmes",
-            "ruRU": "Шлемы и обручи",
-            "zhCN": "头盔与头带"
-        },
-        "ui_cat_cape": {
-            "enGB": "Cloaks & Capes",
-            "frFR": "Capes",
-            "ruRU": "Плащи",
-            "zhCN": "斗篷与披风"
-        },
-        "ui_cat_bracers": {
-            "enGB": "Bracers",
-            "frFR": "Bracelets",
-            "ruRU": "Наручи",
-            "zhCN": "护腕"
-        },
-        "ui_cat_robe": {
-            "enGB": "Robes & Shirts",
-            "frFR": "Robes & Chemises",
-            "ruRU": "Робы и рубашки",
-            "zhCN": "长袍与衬衫"
         },
         "ui_cat_accessory": {
             "enGB": "Accessories",
@@ -1757,12 +1541,6 @@
             "frFR": "Type de bonus",
             "ruRU": "Тип бонуса",
             "zhCN": "描述符"
-        },
-        "ui_param_metamagic": {
-            "enGB": "Metamagic",
-            "frFR": "Métamagie",
-            "ruRU": "Метамагия",
-            "zhCN": "超魔"
         },
         "ui_param_grade": {
             "enGB": "Grade",
