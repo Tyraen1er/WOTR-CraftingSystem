@@ -11,18 +11,30 @@ Le réseau des nids et la carte des périmètres sont décrits dans `../Organisa
   - Exemples d'EnchantId : `109` dégâts élémentaires, `013` sortilèges.
 - `DynamicGuidHelper.cs` : encodage et décodage des paramètres et masques de composants dans le GUID déterministe.
 - `CustomItemBuilder.cs` clone à l'exécution les accessoires de base servant de supports vierges (données chez `Equilibrage` : `buyable_accessories.json`).
+- Sceptres métamagiques (`EnchantId` `007`, `BuildComplexMetamagicRod`) : item créé neuf, buff (`103`) et capacité (`106`) clonés par JSON de modèles vanilla — item `6f5d788e…` (`MetamagicRodLesserIntensified`), capacité `fc7bd8b0…` et buff `41a7f08a…` (Percevant mineur). Le clonage impose de poser soi-même nom, description et icône du buff et de la capacité (voir Pièges) ; ils portent ceux du sceptre.
 
 ## Scanners et cache
 
 - `UnifiedScanner.cs` : scan binaire multithread des packs de blueprints du jeu — objets, sorts et enchantements vanilla (y compris DLC et autres mods, via l'index).
 - `SpellScanner.cs` : listes de sorts et métadonnées de grimoires ; `EnchantmentScanner.cs` et `ItemScanner.cs` : enchantements, armes, armures, boucliers et accessoires vanilla.
-- `ModConfig/SpellCache.json` : cache pré-scané pour accélérer le démarrage, lu et écrit dans le dossier du mod installé. Après un patch du jeu : le régénérer (suppression puis relance) et vérifier les formats binaires lus.
+- `EnchantmentScanner.ResolveDynamicEnchantment` fournit aux formules de coût et d'or leurs variables (`MetamagicCount`, `Has<Paramètre>`, `PriceTable.*`…) ; `validate_enchantment_formulas.py` (`Equilibrage`) les reproduit : toute variable nouvelle s'y ajoute en même temps.
+- `ModConfig/SpellCache.json` : cache pré-scané pour accélérer le démarrage, lu et écrit dans le dossier du mod installé.
 
 ## Référence C# du jeu
 
 - `WOTR-code/` à la racine du dépôt : le code C# décompilé des 16 assemblys du jeu que le mod référence, un fichier par type, rangés par espace de noms. À consulter avant tout patch ou appel à l'API du jeu : c'est la vérité de la version installée, pas un souvenir.
 - Hors Git et hors build ; code d'Owlcat, à lire sans le recopier. Les recherches à la racine du dépôt l'ignorent : le viser explicitement.
-- Génération, régénération après mise à jour du jeu et modes d'emploi : `documentation/decompiler-le-jeu.md`.
+- Génération, régénération et modes d'emploi : `documentation/decompiler-le-jeu.md`.
+- `WOTR-code/blueprints-vanilla/` : six blueprints vanilla extraits (sceptres métamagiques mineurs Percevant et Intensifié : item, buff, capacité) et leur script d'extraction ; à lire comme exemples du format `.jbp` et de la structure des modèles.
+
+## Après une mise à jour du jeu
+
+Procédure à suivre entière, dans cet ordre :
+
+- Régénérer `WOTR-code/` avec `tests/Decompile-GameReference.ps1` (`documentation/decompiler-le-jeu.md`).
+- Relancer un scan complet, puis régénérer `ModConfig/SpellCache.json` (suppression puis relance) ; vérifier les formats binaires lus par les scanners.
+- Builder et lancer les contrôles (`tests/RunPreflightChecks.ps1`).
+- Notifier les nids concernés via leur `inbox.md`.
 
 ## Sortilèges
 
@@ -31,9 +43,17 @@ Le réseau des nids et la carte des périmètres sont décrits dans `../Organisa
 
 ## Dumpers
 
-- `BlueprintDumper`, `EnchantmentDumper`, `StorytellerDumper`, `WeaponDump`, `EnchantmentDebug` : outils d'inspection ; sorties archivées dans `content/` (ex. `blueprint_dumps.txt`), hors build.
+- `BlueprintDumper`, `EnchantmentDumper`, `StorytellerDumper`, `WeaponDump`, `EnchantmentDebug` : outils d'inspection ; sorties à ranger dans `WOTR-code/`, hors Git (ex. `blueprint_dumps.txt`), jamais dans `content/`, qui est suivi par Git.
+
+## Outillage
+
+- Build et contrôles : `tests/RunPreflightChecks.ps1` (suite de `Mod-Moteur`) — build Release, régénération de `ModConfig/Enchantments.json`, validation des JSON de `ModConfig/` et des formules, réinstallation automatique du mod dans le jeu.
+- Journal du jeu : `tests/ExtractCraftingLogSignals.ps1` en extrait les signaux, dont l'étiquette `[CUSTOM_ENCHANTS]` des champs introuvables ; sinon, recherches ciblées uniquement, jamais de lecture en entier.
 
 ## Pièges
 
 - Invariant : changer le format de GUID `c2af` casse les sauvegardes existantes.
 - `CustomEnchantmentsBuilder.cs` (~85 Ko) : monolithe, interventions en visée serrée.
+- Clonage JSON de blueprints (`OwlcatContractResolver`, en tête du builder) : tous les champs sont sérialisés, mais les références Unity du modèle (shared strings, Sprite, prefabs) reviennent en objets « faux null ». Sur un clone, réaffecter toujours explicitement `m_DisplayName`, `m_Description` et `m_Icon` (champs privés de `BlueprintUnitFact`), avec `Helpers.CreateString` et une icône prise sur le modèle vivant. C'est la cause de BUG-003 (effet de sceptre anonyme `Rod_c2af…`) ; le lien avec les animations d'inventaire cassées n'a pas été observé, le correctif a été validé en jeu.
+- Ces poses passent par la réflexion : dans ce builder, un champ attendu introuvable est journalisé en erreur par `SetFieldOrLog` et `GetFieldOrLog` (`[CUSTOM_ENCHANTS]`, champ et blueprint nommés), jamais passé en silence. Hors de ce dispositif : la pose de la description auto-générée et le poseur de chemins issus des modèles (`choices.md`).
+- Dans les blueprints vanilla, `m_DisplayName` et `m_Description` sont souvent des *shared strings* (`LocalizedString.Shared` → `SharedStringAsset`, `m_Key` vide) : leur texte ne se lit pas dans le `.jbp` et ne survit pas à un clonage.

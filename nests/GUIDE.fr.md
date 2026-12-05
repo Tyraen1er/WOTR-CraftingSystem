@@ -140,3 +140,11 @@ la supervision de l'utilisateur :
   explicite de l'utilisateur, que tu peux lui demander au besoin ; sinon,
   interviens directement dans son nid. Ce qui peut attendre, ou tout message si
   ces outils te manquent, va dans son `inbox.md`.
+
+## Règles propres à ce projet
+
+Ajoutées le 5 décembre 2026 par décision de l'utilisateur, après l'audit des nids ; elles complètent la notice ci-dessus.
+
+- **`handoff.md` fait 15 lignes au plus** : état, prochaine étape, ce qui bloque. Ce qu'un agent devra savoir demain part dans `documentation.md` ; l'historique de session se jette.
+- **`intent.md` ne porte que la définition, les volontés et les règles** : frontières et façon de travailler. L'outillage et les procédures détaillées vivent dans `documentation.md`, vers laquelle l'intention renvoie.
+- **On ne modifie pas l'environnement de travail** : aucune installation d'outil, de SDK ou de paquet, aucune décompilation du jeu, sans l'accord explicite de l'utilisateur. Un outil ou une information qui manque se demande à `Organisateur`.

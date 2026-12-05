@@ -10,7 +10,7 @@ Le réseau des nids et la carte des périmètres sont décrits dans `../Organisa
 ## Gate de release
 
 1. `tests/RunPreflightChecks.ps1` (suite de `Mod-Moteur`) : compilation, syntaxe JSON, validation des formules d'`Equilibrage` ; il s'arrête en code de sortie non nul si l'une d'elles échoue.
-2. Campagne de régression en jeu : suivre la checklist `tests/RegressionCampaign_HEAD_362a28d_to_HEAD.md` et consigner les résultats dans `tests/RegressionResults_HEAD_362a28d_to_HEAD.md` ; renouveler la campagne à chaque série de changements (créer un nouveau document de campagne par série et l'ancien reste en historique).
+2. Campagne de régression en jeu : pour la version en préparation, `tests/RegressionCampaign_1.9.5_to_unreleased.md` (partie neuve, tests justifiés un par un, résultats à renseigner dans le même fichier). La liste complète `tests/RegressionCampaign_HEAD_362a28d_to_HEAD.md` reste pour une mise à jour majeure. Toute nouvelle campagne s'écrit pour une exécution humaine : réalisable en acte 1, chaque test justifié, tout ce qui est prouvable hors du jeu prouvé hors du jeu.
 3. En cas d'échec : bloquer la release et notifier le nid responsable via son `inbox.md`.
 
 ## Livrables

@@ -1,9 +1,11 @@
-# Handoff — Fabrique-Blueprints (état au 5 décembre 2026, reconstitué)
+# Handoff — Fabrique-Blueprints
 
-État reconstitué par `Organisateur` après l'arrêt de la conversation `tri-24bysh72` par l'utilisateur : l'agent n'avait rien consigné ici.
+Session du 5 décembre 2026 (deuxième session). `handoff.md` précédent lu puis vidé à l'arrivée.
 
-- Tâche en cours : BUG-003 (sceptres métamagiques : effet `Rod_c2af` sans nom ni icône posé sur le porteur, animations d'inventaire cassées), plan dans `plan.md`. Aucun fichier de `src/` ni de `ModConfig/` n'a été modifié, aucun correctif écrit.
-- Acquis : les six blueprints vanilla servant de modèles (objet, buff et capacité des sceptres Piercing et Intensified mineurs) sont extraits dans `WOTR-code/blueprints-vanilla/`, avec le script d'extraction ; les types du jeu sont dans `WOTR-code/`.
-- Perdu : les raisonnements de l'agent. En deux tours, la conversation a lu environ 440 000 caractères : une quarantaine de types du jeu en entier, `CustomEnchantmentsBuilder.cs` cinq fois, `content/blueprint_dumps.txt` en entier, le journal du jeu, des journaux Steam et des pages web, sans hypothèse de travail formulée.
-- Cause de l'arrêt : une dérive de méthode, pas de périmètre — décompilateur installé et jeu décompilé par ses propres moyens, lectures massives, aucune trace tenue. Les règles correspondantes sont ajoutées à `intent.md` ; la décompilation temporaire est supprimée.
-- Point de reprise : une hypothèse sur ce qui, dans ces blueprints, porte le nom, l'icône et la description de l'effet, comparée à ce que `BuildComplexMetamagicRod` réaffecte au clonage (`src/CustomEnchantmentsBuilder.cs` à partir de la ligne 1464) — en lectures ciblées.
+- **État** : BUG-003 (sceptres métamagiques) corrigé, validé en jeu par l'utilisateur, rendu à `Retours-Utilisateurs`. Décision de l'utilisateur appliquée : plus de contrôle manuel en jeu après une mise à jour ; dans tout `src/CustomEnchantmentsBuilder.cs`, un champ attendu introuvable est journalisé (`[CUSTOM_ENCHANTS]`) par `SetFieldOrLog` et `GetFieldOrLog`. Prévol PASS.
+- **Git** : correctifs non commités, non publiés ; la publication relève d'`Organisateur`.
+- **En attente de l'utilisateur** : `[D2]` (description auto-générée : défaut probable, à corriger ou non) et `[D3]` (étendre la journalisation à `Helpers.cs` et `CustomItemBuilder.cs`), dans `choices.md`.
+- **Nid** : `intent.md` porte la décision (règle de méthode) ; `documentation.md` a la procédure sans contrôle en jeu ; `plan.md` sans tâche ; `inbox.md` vide.
+- **À savoir** : le patch `AbilityData_Spellbook_Patch` de `Mod-Moteur` (BUG-001) a été retiré de `src/Main.cs` ; aucun patch de `Mod-Moteur` ne touche plus `AbilityData`.
+- **Point ouvert, porté par `Organisateur`** : aucun sceptre dans la boutique d'accessoires (`buyable_accessories.json`) ; le chemin d'obtention d'un sceptre en début de partie reste à confirmer par l'utilisateur.
+- **Prochaine étape** : aucune ; attendre les décisions D2 et D3 ou une nouvelle tâche.

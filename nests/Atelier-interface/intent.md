@@ -12,7 +12,9 @@ Développeur de l'interface joueur : fenêtre d'atelier IMGUI, listes paginées,
 - Un bug routé se résout par hypothèses : cause probable, vérification ciblée, correctif minimal. Son origine se lit dans `../Retours-Utilisateurs/content/bugs.md`, pas sur le web ; sans hypothèse qui tienne après une trentaine d'appels d'outils, consigner l'état dans `handoff.md` et demander à l'utilisateur.
 - Ne jamais toucher aux mécaniques (`Mod-Moteur`), à la couche blueprints (`Fabrique-Blueprints`), aux valeurs (`Equilibrage`) ni aux textes (`Redaction`) : communiquer via `inbox.md`.
 - Zone grise `Helpers.cs` : les widgets UI qu'il contient appartiennent à `Mod-Moteur` ; proposer les retouches via son `inbox.md`, jamais en direct.
-- Toute nouvelle chaîne affichée au joueur passe par `Redaction` (clé de localisation, trois langues) : aucune chaîne brute en français ou en anglais dans le code d'interface.
+- Toute nouvelle chaîne affichée au joueur passe par `Redaction` (clé de localisation, quatre langues) : aucune chaîne brute en français ou en anglais dans le code d'interface.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
 ## One-off tasks
+
+- BUG-005 (objet équipé absent de la fenêtre) : traité par la documentation seule — la consigne de retirer l'objet avant de le confier à Garms figure dans la FAQ joueur, que rédige `Retours-Utilisateurs` ; ni indication en jeu ni changement de code (décision du 5 décembre 2026). Retirer cette ligne quand la FAQ est vérifiée.

@@ -16,7 +16,7 @@ La référence pèse 33 Mo et 15 000 fichiers : une lecture inconsidérée rempl
 - Lire la plage utile avec `offset` et `limit`, jamais le fichier entier ; ne pas relire un fichier déjà lu : s'appuyer sur ce qu'on en a retenu ou affiner la recherche.
 - Un appel à l'API du jeu demande presque toujours deux ou trois types au plus ; au-delà, c'est l'hypothèse qu'il faut revoir, pas la lecture qu'il faut étendre.
 - Ne pas coller d'extrait du jeu dans les fichiers du nid : citer le type et le membre.
-- Les mêmes règles valent pour les gros fichiers du mod (`CustomEnchantmentsBuilder.cs`, `CraftingUI.cs`, `EnchantmentDescriptionGenerator.cs`, les JSON de `ModConfig/`) et pour les dumps de `content/` : grep d'abord, plage utile ensuite.
+- Les mêmes règles valent pour les gros fichiers du mod (`CustomEnchantmentsBuilder.cs`, `CraftingUI.cs`, `EnchantmentDescriptionGenerator.cs`, les JSON de `ModConfig/`) et pour les dumps de `WOTR-code/` : grep d'abord, plage utile ensuite.
 
 ## Générer ou régénérer
 
@@ -29,7 +29,7 @@ Prérequis : SDK .NET installé (voir `../Mod-Moteur/documentation.md`) et jeu i
 
 - Durée constatée : 16 assemblys, 15 226 fichiers, 32,5 Mo, une quinzaine de secondes, zéro erreur ; `Assembly-CSharp` seul fait 10 150 fichiers en 8 à 12 s.
 - Le script refuse de démarrer si le dossier de sortie n'est pas ignoré par Git ou s'il est dans `src/`. Il ne touche pas aux autres sous-dossiers de `WOTR-code/`.
-- À relancer après chaque mise à jour du jeu, en même temps que le scan complet et le cache de sorts.
+- À relancer après chaque mise à jour du jeu : premier temps de la procédure « Après une mise à jour du jeu » de `../documentation.md`.
 
 ## S'en servir
 
