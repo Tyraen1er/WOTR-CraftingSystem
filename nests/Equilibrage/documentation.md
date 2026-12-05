@@ -23,6 +23,10 @@ Le réseau des nids et la carte des périmètres sont décrits dans `../Organisa
 - Enchantements externes : ajout manuel par GUID dans les JSON ; les GUID inutilisés ne pénalisent pas les performances.
 - Overrides JSON : coûts en points, prix fixes, durées de fabrication, slots autorisés, statut épique.
 
+## Références du jeu
+
+- Le code C# du jeu est décompilé dans `WOTR-code/` à la racine du dépôt (hors Git, hors build), et les blueprints vanilla s'en extraient depuis `<jeu>\blueprints.zip` : procédure et règles de lecture chez `Fabrique-Blueprints` (`../Fabrique-Blueprints/documentation/decompiler-le-jeu.md`). Les recherches lancées à la racine du dépôt ignorent ce dossier : le viser explicitement, et par besoin, jamais en exploration.
+
 ## Outils
 
 - `validate_enchantment_formulas.py` : détecte les variables inconnues et les boucles de dépendances circulaires — doit passer avant compilation (intégré au préflight de `Mod-Moteur`).

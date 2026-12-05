@@ -8,6 +8,8 @@ Développeur de l'interface joueur : fenêtre d'atelier IMGUI, listes paginées,
 
 - Périmètre technique strict : `src/` CraftingUI.cs, NamingItem.cs, TooltipPatches.cs.
 - `CraftingUI.cs` (~200 Ko) est un monolithe : y intervenir en visée serrée, jamais en réécriture large sans accord de l'utilisateur.
+- Lire avec parcimonie : chercher d'abord (grep) dans `CraftingUI.cs`, puis lire la seule plage utile (offset/limit), sans le lire en entier ni le relire. Même règle pour vérifier un type ou une signature du jeu dans `WOTR-code/`, la référence C# décompilée tenue par `Fabrique-Blueprints` (méthode : `../Fabrique-Blueprints/documentation/decompiler-le-jeu.md`).
+- Un bug routé se résout par hypothèses : cause probable, vérification ciblée, correctif minimal. Son origine se lit dans `../Retours-Utilisateurs/content/bugs.md`, pas sur le web ; sans hypothèse qui tienne après une trentaine d'appels d'outils, consigner l'état dans `handoff.md` et demander à l'utilisateur.
 - Ne jamais toucher aux mécaniques (`Mod-Moteur`), à la couche blueprints (`Fabrique-Blueprints`), aux valeurs (`Equilibrage`) ni aux textes (`Redaction`) : communiquer via `inbox.md`.
 - Zone grise `Helpers.cs` : les widgets UI qu'il contient appartiennent à `Mod-Moteur` ; proposer les retouches via son `inbox.md`, jamais en direct.
 - Toute nouvelle chaîne affichée au joueur passe par `Redaction` (clé de localisation, trois langues) : aucune chaîne brute en français ou en anglais dans le code d'interface.

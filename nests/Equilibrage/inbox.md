@@ -11,3 +11,10 @@ BUG-009, à confirmer sur 1.9.5 avant tout travail : enchantement personnalisé 
 
 - Le message reste le comportement prévu pour une formule invalide ; les formules livrées sont vérifiées avant compilation depuis le 30/05/2026. Formule livrée ou personnelle ? Inconnu.
 - Détail et liens : `../Retours-Utilisateurs/content/bugs.md`, BUG-009.
+
+2026-12-05 — Organisateur
+
+Information : après l'arrêt d'un autre nid pour dérive d'exploration, une règle de méthode a été ajoutée à ton `intent.md`.
+
+- Bug routé : hypothèse, vérification ciblée, correctif minimal dans les données ; `Enchantments.csv` et `CustomEnchants_*.json` se consultent par grep et plages de lignes, jamais en entier.
+- Sans hypothèse qui tienne après une trentaine d'appels d'outils, consigner l'état dans `handoff.md` et demander à l'utilisateur.

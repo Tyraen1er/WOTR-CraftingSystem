@@ -12,6 +12,7 @@ Rédaction et localisation des textes joueur : Localization.json (anglais, fran�
 - Une langue absente d'une clé reçoit l'anglais par repli (`LocalizedText.GetText`, `Helpers.ApplyLocalization`) : ne jamais laisser de texte partiel dans une langue.
 - Zone grise `Helpers.cs` : les API de localisation qu'il héberge (`LocalizedText`, `GetString`, `LoadLocalization`, `ApplyLocalization`) appartiennent à `Mod-Moteur` ; proposer leurs évolutions via son `inbox.md`.
 - Notifier `Atelier-interface` via son `inbox.md` quand une clé nouvelle doit s'afficher dans l'interface, et `Mod-Moteur` quand un texte de log est concerné.
+- Lire avec parcimonie : chercher d'abord (grep) dans `EnchantmentTemplates.json`, `Localization.json` et `EnchantmentDescriptionGenerator.cs`, puis lire la seule plage utile (offset/limit). Pour vérifier un type de composant ou un champ utilisé dans un gabarit, consulter de la même façon `WOTR-code/`, la référence C# décompilée du jeu (méthode : `../Fabrique-Blueprints/documentation/decompiler-le-jeu.md`).
 - La terminologie respecte Pathfinder 1e dans chaque langue (dons, sorts, objets, caractéristiques).
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 

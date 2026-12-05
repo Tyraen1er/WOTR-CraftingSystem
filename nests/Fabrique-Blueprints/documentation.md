@@ -18,6 +18,12 @@ Le réseau des nids et la carte des périmètres sont décrits dans `../Organisa
 - `SpellScanner.cs` : listes de sorts et métadonnées de grimoires ; `EnchantmentScanner.cs` et `ItemScanner.cs` : enchantements, armes, armures, boucliers et accessoires vanilla.
 - `ModConfig/SpellCache.json` : cache pré-scané pour accélérer le démarrage, lu et écrit dans le dossier du mod installé. Après un patch du jeu : le régénérer (suppression puis relance) et vérifier les formats binaires lus.
 
+## Référence C# du jeu
+
+- `WOTR-code/` à la racine du dépôt : le code C# décompilé des 16 assemblys du jeu que le mod référence, un fichier par type, rangés par espace de noms. À consulter avant tout patch ou appel à l'API du jeu : c'est la vérité de la version installée, pas un souvenir.
+- Hors Git et hors build ; code d'Owlcat, à lire sans le recopier. Les recherches à la racine du dépôt l'ignorent : le viser explicitement.
+- Génération, régénération après mise à jour du jeu et modes d'emploi : `documentation/decompiler-le-jeu.md`.
+
 ## Sortilèges
 
 - `SpellcastingPatches.cs` : patches Harmony d'équipement, de charges, de niveaux de lanceur et de DD.

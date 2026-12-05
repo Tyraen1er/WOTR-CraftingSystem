@@ -13,6 +13,7 @@ Gardien de la couche valeurs : formules de coût dynamiques, familles et paliers
 - Frontière avec `Redaction` : `Equilibrage` gouverne les valeurs, `Redaction` les libellés.
 - `validate_enchantment_formulas.py` doit passer (aucune variable inconnue, aucune dépendance circulaire) avant toute compilation ; le préflight de `Mod-Moteur` l'exécute.
 - Le build ne déploie que les fichiers scindés `CustomEnchants_*.json` (la liste `ModFiles` du `.csproj` ne comprend pas `CustomEnchants.json`) : toute répartition de contenu doit tenir compte de cette liste.
+- Un bug routé se résout par hypothèses : cause probable, vérification ciblée, correctif minimal dans les données. Son origine se lit dans `../Retours-Utilisateurs/content/bugs.md`, pas sur le web ; les fichiers de données volumineux (`Enchantments.csv`, `CustomEnchants_*.json`) se consultent par grep et plages de lignes, jamais en entier ; sans hypothèse qui tienne après une trentaine d'appels d'outils, consigner l'état dans `handoff.md` et demander à l'utilisateur.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
 ## One-off tasks

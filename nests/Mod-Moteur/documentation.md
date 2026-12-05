@@ -31,6 +31,7 @@ Tout se fait en CLI, sans Visual Studio. Vérifié le 5 décembre 2026 : build c
 
 ## Pièges
 
+- `WOTR-code/` à la racine du dépôt est la référence C# décompilée du jeu : les recherches lancées à la racine l'ignorent (dossier ignoré par Git), il faut le viser explicitement. Propriétaire et procédure : `../Fabrique-Blueprints/documentation/decompiler-le-jeu.md`.
 - PowerShell ne réagit pas à un exécutable qui échoue, même avec `$ErrorActionPreference = "Stop"` : tout nouveau script qui appelle `dotnet` ou `python` doit vérifier `$LASTEXITCODE` lui-même.
 - Le mod ne peut pas être désinstallé proprement d'une sauvegarde : tout ce qui persiste en sauvegarde (identifiants d'objets, GUID fabriqués) doit rester compatible.
 - Les scanners, le moteur de blueprints et le codec GUID relèvent de `Fabrique-Blueprints` : passer par son `inbox.md`.
