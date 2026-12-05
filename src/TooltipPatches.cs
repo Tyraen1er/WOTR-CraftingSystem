@@ -16,6 +16,16 @@ namespace CraftingSystem
     [HarmonyPatch(typeof(TooltipTemplateItem), nameof(TooltipTemplateItem.GetBody))]
     public static class TooltipTemplateItem_GetBody_Patch
     {
+        // Le jeu n'a aucun texte propre pour l'enchantement : même règle que DescriptionManager
+        // (description vide, commençant par « [missing », ou réduite au nom interne du blueprint).
+        private static bool GameHasNoText(BlueprintItemEnchantment bp)
+        {
+            string gameText = bp.m_Description?.ToString();
+            return string.IsNullOrEmpty(gameText)
+                || gameText == bp.name
+                || gameText.StartsWith("[missing", StringComparison.OrdinalIgnoreCase);
+        }
+
         // On utilise Postfix pour ajouter du contenu à la fin du corps de l'infobulle
         public static void Postfix(TooltipTemplateItem __instance, ref IEnumerable<ITooltipBrick> __result)
         {
@@ -44,8 +54,12 @@ namespace CraftingSystem
                     DescriptionSource source;
                     string desc = DescriptionManager.GetLocalizedDescription(ench.Blueprint, null, out source);
 
-                    // On n'affiche QUE les descriptions auto-générées pour éviter les doublons avec le jeu
-                    if (source == DescriptionSource.Generated && !string.IsNullOrEmpty(desc) && desc != "TODO")
+                    // On n'affiche QUE les descriptions auto-générées pour éviter les doublons avec le jeu ;
+                    // une autre description ne paraît que si le jeu n'a aucun texte propre pour l'enchantement,
+                    // et jamais lorsqu'il s'agit de la note de développement du jeu (quatrième recours de DescriptionManager).
+                    bool displayable = !string.IsNullOrEmpty(desc) && desc != "TODO";
+                    bool isDevNote = source != DescriptionSource.Generated && desc == ench.Blueprint.Comment;
+                    if (displayable && !isDevNote && (source == DescriptionSource.Generated || GameHasNoText(ench.Blueprint)))
                     {
                         string name = DescriptionManager.GetDisplayName(ench.Blueprint, null);
                         sb.AppendLine($"<b><color=black>• {name} :</color></b> {desc}");

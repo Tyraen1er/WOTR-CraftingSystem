@@ -1907,6 +1907,12 @@
             "frFR": "Un accessoire simple et non magique, prêt à recevoir des enchantements personnalisés.",
             "ruRU": "Простой немагический аксессуар, готовый к наложению зачарований.",
             "zhCN": "一件简单、非魔法的饰品，可用于附加自定义附魔。"
+        },
+        "desc_UnarmedAgileEnchantment": {
+            "enGB": "Prerequisite: Weapon Finesse. Apply Dexterity modifier instead of Strength to unarmed strike damage.",
+            "frFR": "Prérequis : Attaque en finesse. Les dégâts des attaques à mains nues utilisent le modificateur de Dextérité au lieu de celui de Force.",
+            "ruRU": "Требование: Искусное владение оружием. Урон безоружных ударов использует модификатор Ловкости вместо Силы.",
+            "zhCN": "先决条件：武器娴熟。徒手击打的伤害使用敏捷调整值而非力量。"
         }
     }
 }

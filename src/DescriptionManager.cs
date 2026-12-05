@@ -42,7 +42,18 @@ namespace CraftingSystem
                 }
             }
 
-            // 2. Génération Dynamique via Composants (Fall-back si le jeu est vide)
+            // 2. Description manuelle (clé desc_<nom du blueprint> dans Localization.json)
+            if (bpObj != null)
+            {
+                string manual = Helpers.GetString("desc_" + bpObj.name, "");
+                if (!string.IsNullOrEmpty(manual))
+                {
+                    source = DescriptionSource.Official;
+                    return manual;
+                }
+            }
+
+            // 3. Génération Dynamique via Composants (Fall-back si le jeu est vide)
             if (bp != null)
             {
                 string generated = EnchantmentDescriptionGenerator.Generate(bp);
@@ -54,7 +65,7 @@ namespace CraftingSystem
                 }
             }
 
-            // 3. Fallback sur le Commentaire développeur
+            // 4. Fallback sur le Commentaire développeur
             if (bp != null && !string.IsNullOrEmpty(bp.Comment)) 
             {
                 source = DescriptionSource.Official;
