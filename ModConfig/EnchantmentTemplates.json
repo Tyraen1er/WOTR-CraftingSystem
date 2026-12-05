@@ -1057,13 +1057,6 @@
     "zhCN": "召唤单位数量+1（梦境之书逻辑）"
   },
   {
-    "COMP_TYPE": "BuffDescriptorImmunity",
-    "enGB": "Immunity to effects with descriptor: <Descriptor> <FlagCondition: CheckFact>",
-    "frFR": "Immunité aux effets avec le descripteur : <Descriptor> <FlagCondition: CheckFact>",
-    "ruRU": "Иммунитет к эффектам с дескриптором: <Descriptor> <FlagCondition: CheckFact>",
-    "zhCN": "免疫带有<Descriptor>描述符的效果<FlagCondition: CheckFact>"
-  },
-  {
     "COMP_TYPE": "BuffEnchantAnyWeapon",
     "enGB": "Applies <m_EnchantmentBlueprint> to weapon/limb in <Slot>",
     "frFR": "Applique <m_EnchantmentBlueprint> à l'arme/membre dans <Slot>",
