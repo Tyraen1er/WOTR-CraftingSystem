@@ -118,6 +118,7 @@ The GUID encoding structure (32 hex characters):
 ### Testing & QA (tests/)
 - Run [RunPreflightChecks.ps1](tests/RunPreflightChecks.ps1) to compile the mod, validate JSON syntax, and run `validate_enchantment_formulas.py` to automatically detect invalid variable references or circular formula dependency loops before compiling.
 - Run [ExtractCraftingLogSignals.ps1](tests/ExtractCraftingLogSignals.ps1) with the game's log path to quickly check for mod errors or missing blueprints.
+- Run [Decompile-GameReference.ps1](tests/Decompile-GameReference.ps1) to generate `WOTR-code/`, a local decompiled C# reference of the game assemblies the mod builds against. It is never compiled and never committed; run it again after each game update.
 - Follow the checklist in [RegressionCampaign_HEAD_362a28d_to_HEAD.md](tests/RegressionCampaign_HEAD_362a28d_to_HEAD.md) for in-game validation steps.
 - Note: The game log (`Player.log`) is located in `%localappdatalow%\Owlcat Games\Pathfinder Wrath Of The Righteous\`.
 
