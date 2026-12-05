@@ -122,7 +122,9 @@ The GUID encoding structure (32 hex characters):
 - Note: The game log (`Player.log`) is located in `%localappdatalow%\Owlcat Games\Pathfinder Wrath Of The Righteous\`.
 
 ### Maintainer Notes
-- Maintenance work is organized by topic in [`nests/`](nests/): each nest holds the scope, rules and documentation of its subject. [`nests/Organisateur/documentation.md`](nests/Organisateur/documentation.md) maps who owns what, and [`nests/GUIDE.fr.md`](nests/GUIDE.fr.md) explains how nests work (in French).
+- This project is organized with [Trieste](https://trieste.app), a desktop project manager and IDE for working with several coding agents at once. The work is split by topic into [`nests/`](nests/): each nest holds the scope, rules and documentation of its subject, and hosts one agent conversation.
+- This setup is recommended if you plan to work on the mod with LLMs: every agent starts from the current state of its topic instead of rediscovering it. It is not needed to build or run the mod.
+- [`nests/Organisateur/documentation.md`](nests/Organisateur/documentation.md) maps who owns what, and [`nests/GUIDE.fr.md`](nests/GUIDE.fr.md) explains how nests work (in French).
 
 ## Thanks
 - **Cabarius** For the scanner logic and the renaming system utilized from ToyBox.

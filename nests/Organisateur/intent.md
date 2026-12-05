@@ -5,7 +5,7 @@ Organise et veille à la cohérence du système de nids du dépôt : périmètre
 ## Lasting features
 
 - [x] Le projet est réparti en 8 nids opérationnels aux périmètres stricts et sans duplication (`Mod-Moteur`, `Fabrique-Blueprints`, `Atelier-interface`, `Equilibrage`, `Redaction`, `Distribution`, `Retours-Utilisateurs`, `Backup-GLM`), plus `Organisateur`.
-- [x] La section Developer Guide du README décrit l'installation de l'environnement en ligne de commande et renvoie vers `nests/`.
+- [x] La section Developer Guide du README décrit l'installation de l'environnement en ligne de commande, présente l'organisation du travail par nids sous Trieste — recommandée pour travailler avec des LLM — et renvoie vers `nests/`.
 
 ## Working rules
 

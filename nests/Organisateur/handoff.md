@@ -13,4 +13,5 @@
 - Nommage : le nid d'interface s'appelle `Atelier-interface` (dossier, nœud, conversation) ; les quatorze références « `Atelier` » qui restaient dans neuf fichiers des nids ont été corrigées.
 - À la demande de l'utilisateur (« Commit. »), six commits créés le 5 décembre 2026 sur `main`, du commit `test: stop preflight…` au commit `docs: add maintainer nests…` : préflight, doublon `SpellCache.json`, clés en double des fichiers de traduction (37 blocs et 2 lignes, aucun texte affiché changé, comportement vérifié avec la Newtonsoft.Json du jeu), README avec le crédit à NoFires, `.gitignore` (`.trieste-nests/` ignoré, comme sur KotOR 2), nids et déplacements de documents racine. Rien n'a été poussé : `main` est 6 commits en avance sur `origin/main`.
 - Branche `fix/localization-any-locale` (PR #9 de NoFires) : déjà fusionnée dans `main` (`c8139ca`), branche supprimée sur GitHub, aucune PR ouverte — rien à merger.
-- En suspens auprès de l'utilisateur : poussée des six commits.
+- README : à la demande de l'utilisateur, la rubrique « Maintainer Notes » indique que le projet est organisé avec Trieste (https://trieste.app) et recommande cette organisation aux développeurs qui travaillent avec des LLM.
+- À la demande de l'utilisateur, les commits ont été poussés sur `origin/main` le 5 décembre 2026, pour permettre d'attaquer les corrections de bugs.
