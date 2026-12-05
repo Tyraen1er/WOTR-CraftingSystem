@@ -120,8 +120,7 @@ namespace CraftingSystem
                 // Important : on doit remplir à la fois le champ 'guid' (string) et 'deserializedGuid' (BlueprintGuid)
                 reference.ReadGuidFromGuid(guid);
 
-                var field = typeof(BlueprintReferenceBase).GetField("guid", BindingFlags.Instance | BindingFlags.NonPublic);
-                if (field != null) field.SetValue(reference, guid.ToString());
+                CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintReferenceBase), "guid", reference, guid.ToString(), blueprintName: guidString);
 
                 return reference;
             }
@@ -760,6 +759,10 @@ namespace CraftingSystem
                         {
                             field.SetValue(bp, Helpers.CreateString($"{bp.name}.Name", $"[Missing {placeholderName}]"));
                         }
+                        else
+                        {
+                            LogMissingField(bp.GetType(), displayNameField, bp, bp.name);
+                        }
                     }
 
                     bp.ComponentsArray = new BlueprintComponent[0];
@@ -1005,29 +1008,29 @@ namespace CraftingSystem
             if (bp is BlueprintItemEnchantment ench)
             {
                 var tEnch = typeof(BlueprintItemEnchantment);
-                tEnch.GetField("m_EnchantName", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ench, Helpers.CreateString($"{bp.name}.Name", finalName));
-                tEnch.GetField("m_Description", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ench, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
-                tEnch.GetField("m_Prefix", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ench, Helpers.CreateString($"{bp.name}.Prefix", Helpers.GetLocalizedString(model.Prefix, replacements) ?? ""));
-                tEnch.GetField("m_Suffix", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ench, Helpers.CreateString($"{bp.name}.Suffix", Helpers.GetLocalizedString(model.Suffix, replacements) ?? ""));
-                tEnch.GetField("m_EnchantmentCost", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ench, model.EnchantmentCost);
+                SetFieldOrLog(tEnch, "m_EnchantName", ench, Helpers.CreateString($"{bp.name}.Name", finalName));
+                SetFieldOrLog(tEnch, "m_Description", ench, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
+                SetFieldOrLog(tEnch, "m_Prefix", ench, Helpers.CreateString($"{bp.name}.Prefix", Helpers.GetLocalizedString(model.Prefix, replacements) ?? ""));
+                SetFieldOrLog(tEnch, "m_Suffix", ench, Helpers.CreateString($"{bp.name}.Suffix", Helpers.GetLocalizedString(model.Suffix, replacements) ?? ""));
+                SetFieldOrLog(tEnch, "m_EnchantmentCost", ench, model.EnchantmentCost);
             }
             else if (bp is BlueprintFeature featData)
             {
                 var tFact = typeof(BlueprintUnitFact);
-                tFact.GetField("m_DisplayName", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(featData, Helpers.CreateString($"{bp.name}.Name", finalName));
-                tFact.GetField("m_Description", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(featData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
+                SetFieldOrLog(tFact, "m_DisplayName", featData, Helpers.CreateString($"{bp.name}.Name", finalName));
+                SetFieldOrLog(tFact, "m_Description", featData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
             }
             else if (bp is BlueprintItem itemData)
             {
                 var tItem = typeof(BlueprintItem);
-                tItem.GetField("m_DisplayNameText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(itemData, Helpers.CreateString($"{bp.name}.Name", finalName));
-                tItem.GetField("m_DescriptionText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(itemData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
+                SetFieldOrLog(tItem, "m_DisplayNameText", itemData, Helpers.CreateString($"{bp.name}.Name", finalName));
+                SetFieldOrLog(tItem, "m_DescriptionText", itemData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
             }
             else if (bp is BlueprintActivatableAbility actAbilityData)
             {
                 var tFact = typeof(BlueprintUnitFact);
-                tFact.GetField("m_DisplayName", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(actAbilityData, Helpers.CreateString($"{bp.name}.Name", finalName));
-                tFact.GetField("m_Description", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(actAbilityData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
+                SetFieldOrLog(tFact, "m_DisplayName", actAbilityData, Helpers.CreateString($"{bp.name}.Name", finalName));
+                SetFieldOrLog(tFact, "m_Description", actAbilityData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
 
                 if (model.EnchantId == "103" || model.EnchantId == "106")
                 {
@@ -1038,8 +1041,8 @@ namespace CraftingSystem
             else if (bp is BlueprintBuff buffData)
             {
                 var tFact = typeof(BlueprintUnitFact);
-                tFact.GetField("m_DisplayName", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(buffData, Helpers.CreateString($"{bp.name}.Name", finalName));
-                tFact.GetField("m_Description", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(buffData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
+                SetFieldOrLog(tFact, "m_DisplayName", buffData, Helpers.CreateString($"{bp.name}.Name", finalName));
+                SetFieldOrLog(tFact, "m_Description", buffData, Helpers.CreateString($"{bp.name}.Desc", staticDesc));
             }
 
             // --- LIAISONS SPÉCIALES (RODS & RESOURCES) ---
@@ -1064,8 +1067,7 @@ namespace CraftingSystem
                     var resRef = new BlueprintAbilityResourceReference();
                     resRef.ReadGuidFromGuid(resGuid);
                     
-                    var resField = resLogic.GetType().GetField("m_RequiredResource", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                    if (resField != null) resField.SetValue(resLogic, resRef);
+                    SetFieldOrLog(resLogic.GetType(), "m_RequiredResource", resLogic, resRef, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, bp.name);
                     Main.ModEntry.Logger.Log($"[DYNAMIC_ENCHANT] Linked Resource {resGuid} to Ability {bp.name}");
                 }
             }
@@ -1079,8 +1081,7 @@ namespace CraftingSystem
                     var abilityRef = new BlueprintActivatableAbilityReference();
                     abilityRef.ReadGuidFromGuid(abilityGuid);
                     
-                    var field = rodComp.GetType().GetField("m_RodAbility", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-                    if (field != null) field.SetValue(rodComp, abilityRef);
+                    SetFieldOrLog(rodComp.GetType(), "m_RodAbility", rodComp, abilityRef, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, bp.name);
                 }
             }
 
@@ -1189,12 +1190,10 @@ namespace CraftingSystem
                     GetOrBuildDynamicBlueprint(featGuid); 
 
                     // On met à jour la référence dans le composant
-                    var refField = featureComp.GetType().GetField("m_Feature", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    if (refField != null)
+                    var featRef = new BlueprintFeatureReference();
+                    featRef.ReadGuidFromGuid(featGuid);
+                    if (SetFieldOrLog(featureComp.GetType(), "m_Feature", featureComp, featRef, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, bp.name))
                     {
-                        var featRef = new BlueprintFeatureReference();
-                        featRef.ReadGuidFromGuid(featGuid);
-                        refField.SetValue(featureComp, featRef);
                         Main.ModEntry.Logger.Log($"[DYNAMIC_ENCHANT] Successfully linked feature {featGuid} to enchantment {bp.name}");
                     }
                 }
@@ -1328,11 +1327,11 @@ namespace CraftingSystem
 
             // Visuel et Identification (via Réflexion car privés dans BlueprintItem)
             var itemType = typeof(BlueprintItem);
-            itemType.GetField("m_Icon", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, spell.Icon);
-            itemType.GetField("m_DisplayNameText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, Helpers.CreateString($"{bp.name}.Name", $"Scroll of {spell.Name}"));
-            itemType.GetField("m_DescriptionText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, spell.m_Description);
-            itemType.GetField("m_Weight", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, 0.2f);
-            itemType.GetField("m_Cost", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, 10); // Prix de base symbolique, recalculé par le jeu
+            SetFieldOrLog(itemType, "m_Icon", bp, spell.Icon);
+            SetFieldOrLog(itemType, "m_DisplayNameText", bp, Helpers.CreateString($"{bp.name}.Name", $"Scroll of {spell.Name}"));
+            SetFieldOrLog(itemType, "m_DescriptionText", bp, spell.m_Description);
+            SetFieldOrLog(itemType, "m_Weight", bp, 0.2f);
+            SetFieldOrLog(itemType, "m_Cost", bp, 10); // Prix de base symbolique, recalculé par le jeu
 
             // Enregistrement
             ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(guid, bp);
@@ -1368,18 +1367,18 @@ namespace CraftingSystem
             bp.RestoreChargesOnRest = false;
 
             var itemType = typeof(BlueprintItem);
-            itemType.GetField("m_Icon", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, spell.Icon);
-            itemType.GetField("m_DisplayNameText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, Helpers.CreateString($"{bp.name}.Name", $"Wand of {spell.Name}"));
-            itemType.GetField("m_DescriptionText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, spell.m_Description);
-            itemType.GetField("m_Weight", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, 1.0f);
-            itemType.GetField("m_Cost", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, 100);
+            SetFieldOrLog(itemType, "m_Icon", bp, spell.Icon);
+            SetFieldOrLog(itemType, "m_DisplayNameText", bp, Helpers.CreateString($"{bp.name}.Name", $"Wand of {spell.Name}"));
+            SetFieldOrLog(itemType, "m_DescriptionText", bp, spell.m_Description);
+            SetFieldOrLog(itemType, "m_Weight", bp, 1.0f);
+            SetFieldOrLog(itemType, "m_Cost", bp, 100);
 
             // Fetch a vanilla wand to copy its vital components and visuals
             try
             {
                 var bpCache = ResourcesLibrary.BlueprintsCache;
                 var cacheType = bpCache.GetType();
-                var loadedField = cacheType.GetField("m_LoadedBlueprints", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                var loadedField = GetFieldOrLog(cacheType, "m_LoadedBlueprints", bpCache, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, bp.name);
                 if (loadedField != null)
                 {
                     var loadedDict = loadedField.GetValue(bpCache) as System.Collections.IDictionary;
@@ -1409,11 +1408,11 @@ namespace CraftingSystem
                         }
                         
                         var equipmentType = typeof(Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipment);
-                        var visual = equipmentType.GetField("m_EquipmentEntity", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(template);
-                        equipmentType.GetField("m_EquipmentEntity", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, visual);
+                        var visual = GetFieldOrLog(equipmentType, "m_EquipmentEntity", template, blueprintName: bp.name)?.GetValue(template);
+                        SetFieldOrLog(equipmentType, "m_EquipmentEntity", bp, visual);
 
-                        var visualAlt = equipmentType.GetField("m_EquipmentEntityAlternatives", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(template);
-                        equipmentType.GetField("m_EquipmentEntityAlternatives", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, visualAlt);
+                        var visualAlt = GetFieldOrLog(equipmentType, "m_EquipmentEntityAlternatives", template, blueprintName: bp.name)?.GetValue(template);
+                        SetFieldOrLog(equipmentType, "m_EquipmentEntityAlternatives", bp, visualAlt);
                     }
                 }
             }
@@ -1453,12 +1452,36 @@ namespace CraftingSystem
             bp.RestoreChargesOnRest = false;
 
             var itemType = typeof(BlueprintItem);
-            itemType.GetField("m_Icon", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, spell.Icon);
-            itemType.GetField("m_DisplayNameText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, Helpers.CreateString($"{bp.name}.Name", $"Potion of {spell.Name}"));
-            itemType.GetField("m_DescriptionText", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, spell.m_Description);
-            itemType.GetField("m_Weight", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(bp, 0.5f);
+            SetFieldOrLog(itemType, "m_Icon", bp, spell.Icon);
+            SetFieldOrLog(itemType, "m_DisplayNameText", bp, Helpers.CreateString($"{bp.name}.Name", $"Potion of {spell.Name}"));
+            SetFieldOrLog(itemType, "m_DescriptionText", bp, spell.m_Description);
+            SetFieldOrLog(itemType, "m_Weight", bp, 0.5f);
                     ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(guid, bp);
             return bp;
+        }
+
+        // Journalise un champ attendu introuvable (échec de réflexion) au lieu de le passer en silence.
+        private static void LogMissingField(Type type, string fieldName, object target, string blueprintName)
+        {
+            var owner = blueprintName ?? (target as BlueprintScriptableObject)?.name;
+            Main.ModEntry.Logger.Error($"[CUSTOM_ENCHANTS] Champ '{fieldName}' introuvable sur '{type.Name}' : opération ignorée sur le blueprint '{owner}'.");
+        }
+
+        // Recherche un champ par réflexion ; renvoie null, après l'avoir journalisé, s'il est introuvable.
+        internal static FieldInfo GetFieldOrLog(Type type, string fieldName, object target, BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic, string blueprintName = null)
+        {
+            var field = type.GetField(fieldName, flags);
+            if (field == null) LogMissingField(type, fieldName, target, blueprintName);
+            return field;
+        }
+
+        // Pose un champ par réflexion ; renvoie faux, après l'avoir journalisé, si le champ est introuvable.
+        internal static bool SetFieldOrLog(Type type, string fieldName, object target, object value, BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic, string blueprintName = null)
+        {
+            var field = GetFieldOrLog(type, fieldName, target, flags, blueprintName);
+            if (field == null) return false;
+            field.SetValue(target, value);
+            return true;
         }
 
         private static BlueprintScriptableObject BuildComplexMetamagicRod(CustomEnchantmentData model, BlueprintItemEquipmentUsable dummy, BlueprintGuid guid, List<int> paramValues, int mask)
@@ -1553,9 +1576,7 @@ namespace CraftingSystem
                     mComp.MaxSpellLevel = (grade == 0 ? 3 : (grade == 1 ? 6 : 9));
                     
                     // Liaison à l'Ability
-                    typeof(Kingmaker.Designers.Mechanics.Facts.MetamagicRodMechanics)
-                        .GetField("m_RodAbility", BindingFlags.Instance | BindingFlags.NonPublic)
-                        ?.SetValue(mComp, ability.ToReference<BlueprintActivatableAbilityReference>());
+                    SetFieldOrLog(typeof(Kingmaker.Designers.Mechanics.Facts.MetamagicRodMechanics), "m_RodAbility", mComp, ability.ToReference<BlueprintActivatableAbilityReference>(), blueprintName: buff.name);
                     
                     components.Add(mComp);
                     Main.ModEntry.Logger.Log($"[DYNAMIC_ROD] Added mechanics component for: {m} (MaxLevel={mComp.MaxSpellLevel})");
@@ -1587,7 +1608,7 @@ namespace CraftingSystem
             // 6. CHARGES : Le champ 'Charges' public ne suffit pas toujours pour l'affichage/usage, 
             // il faut forcer le champ interne 'm_Charges' via réflexion.
             item.Charges = charges;
-            typeof(BlueprintItemEquipmentUsable).GetField("m_Charges", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(item, charges);
+            SetFieldOrLog(typeof(BlueprintItemEquipmentUsable), "m_Charges", item, charges);
             
             item.SpendCharges = true;
             item.RestoreChargesOnRest = true;
@@ -1598,8 +1619,8 @@ namespace CraftingSystem
             item.m_Cost = templateItem.m_Cost;
 
             // Liaison Item -> Ability
-            typeof(BlueprintItemEquipment).GetField("m_ActivatableAbility", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.SetValue(item, ability.ToReference<BlueprintActivatableAbilityReference>());
-            typeof(BlueprintItemEquipment).GetField("m_EquipmentEntity", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(item, templateItem.m_EquipmentEntity);
+            SetFieldOrLog(typeof(BlueprintItemEquipment), "m_ActivatableAbility", item, ability.ToReference<BlueprintActivatableAbilityReference>(), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            SetFieldOrLog(typeof(BlueprintItemEquipment), "m_EquipmentEntity", item, templateItem.m_EquipmentEntity);
 
             // Injection des textes
             var replacements = new Dictionary<string, string>();
@@ -1640,13 +1661,24 @@ namespace CraftingSystem
 
             // Nom de l'item
             string finalName = Helpers.GetLocalizedString(model.NameCompleted ?? model.BaseName, replacements);
-            typeof(BlueprintItem).GetField("m_DisplayNameText", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.SetValue(item, Helpers.CreateString($"{item.name}.Name", finalName));
+            SetFieldOrLog(typeof(BlueprintItem), "m_DisplayNameText", item, Helpers.CreateString($"{item.name}.Name", finalName));
 
             // Description de l'item (FIX: <null> description)
             string finalDesc = Helpers.GetLocalizedString("ui_desc_metamagic_rod", replacements);
-            typeof(BlueprintItem).GetField("m_DescriptionText", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.SetValue(item, Helpers.CreateString($"{item.name}.Description", finalDesc));
+            SetFieldOrLog(typeof(BlueprintItem), "m_DescriptionText", item, Helpers.CreateString($"{item.name}.Description", finalDesc));
+
+            // 7. EFFET POSÉ SUR LE PORTEUR (FIX BUG-003) : le clonage JSON recrée les références Unity
+            // du modèle (shared strings du nom et de la description, Sprite de l'icône) en objets
+            // « faux null ». Le buff et la capacité héritent donc d'un nom vide (le jeu retombe sur
+            // le name interne « Rod_c2af… ») et d'aucune icône. On les pose explicitement, comme l'item.
+            var tRodFact = typeof(BlueprintUnitFact);
+            SetFieldOrLog(tRodFact, "m_DisplayName", buff, Helpers.CreateString($"{buff.name}.Name", finalName));
+            SetFieldOrLog(tRodFact, "m_Description", buff, Helpers.CreateString($"{buff.name}.Desc", finalDesc));
+            SetFieldOrLog(tRodFact, "m_Icon", buff, templateBuff.Icon);
+
+            SetFieldOrLog(tRodFact, "m_DisplayName", ability, Helpers.CreateString($"{ability.name}.Name", finalName));
+            SetFieldOrLog(tRodFact, "m_Description", ability, Helpers.CreateString($"{ability.name}.Desc", finalDesc));
+            SetFieldOrLog(tRodFact, "m_Icon", ability, templateAbility.Icon);
 
             // Enregistrement — les GUIDs portent tous la signature c2af, la sauvegarde fonctionnera
             ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(buff.AssetGuid, buff);
