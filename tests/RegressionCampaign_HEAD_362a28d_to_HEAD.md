@@ -1,5 +1,7 @@
 # Regression Campaign HEAD `362a28d` -> `HEAD`
 
+> Pour la version en préparation, la campagne réduite `RegressionCampaign_1.9.5_to_unreleased.md` s'applique en priorité ; cette liste complète reste valable pour une mise à jour majeure.
+
 ## Scope
 - Validate regression safety and new features introduced after `362a28d`.
 - Cover startup integrity, dynamic enchant pipeline, cost/rules logic, inventory safety, UI flows, compatibility, and endurance.
