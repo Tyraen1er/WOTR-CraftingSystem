@@ -398,7 +398,7 @@ ClothOfBlazingFighterEnchantment,,+1,1000,,,,Armor,,Owlcat+,3a775ab2a0df6994eb37
 ClubWithNailsEnchantment,,+1,2000,,,,Weapon,,Owlcat+,a3bafa55682aa5d47985a4b66f45d01a
 ClutchOfCorruptionEnchantment,,+1,,,,,Other,,Owlcat+,8a433f9b5ecd4946a5c857c4ea069caf
 CobraPadsEnchantment,,+1,,,,,Other,,Owlcat+,88f95c33d8ec444dacd059016bc9e520
-ColdIronWeaponEnchantment,"This iron, mined deep underground and known for its effectiveness against demons and fey creatures, is forged at a lower temperature to preserve its delicate properties.",0,,2000,,"Bane, Material",Weapon,Armor,Owlcat+,e5990dc76d2a613409916071c898eee8
+ColdIronWeaponEnchantment,"This iron, mined deep underground and known for its effectiveness against demons and fey creatures, is forged at a lower temperature to preserve its delicate properties.",0,,2000,,Material,Weapon,Weapon,TTRPG,e5990dc76d2a613409916071c898eee8
 ColdKineticBladeEnchantment,,+1,2000,,,,Weapon,Weapon,Owlcat+,f0d100f6928043b47825649bbce28d6d
 ColdMidnightEnchantment,,+1,2000,,,,Weapon,,Owlcat+,75026ea01e8cb3144a1e675726f1cc1e
 ColdResistance10Enchant,Provides 10 points of resistance against cold damage.,0,1000,18000,,,Armor,Armor,TTRPG,c872314ecfab32949ad2e0eebd834919
@@ -1658,7 +1658,7 @@ UltimatePredatorsGauntletsEnchantment,,+1,,,,,Other,,Owlcat+,8e1e9b704f44ae04aa4
 Ultrasound,"An ultrasound weapon creates a hardly hearable noise whenever it strikes a target, dealing an extra 2d6 points of sonic damage.",+2,2000,,,"AdditionalDamage, Elemental",Weapon,Weapon,Owlcat,582849db96824254ebcc68f0b7484e51
 UltrasoundArrowsQuiverEnchantment,,+3,2000,,,,Weapon,,Owlcat+,a57a3d4669722794688f1ed4270b20ba
 UltraThinEdgeEnchantment,,+1,2000,,,,Weapon,,Owlcat+,1b26f03c53eb49009208bfd2dba3d75f
-UnarmedAgileEnchantment,Prerequisite: Weapon Finesse. Apply Dexterity modifier instead of Strength to unarmed strike damage.,+1,4000,,,,Other,Weapon,TTRPG,90316f5801dbe4748a66816a7c00380c
+UnarmedAgileEnchantment,Prerequisite: Weapon Finesse. Apply Dexterity modifier instead of Strength to unarmed strike damage.,+1,4000,,,,Other,Neck,TTRPG,90316f5801dbe4748a66816a7c00380c
 UnarmedEnhancement1,Grants a +1 enhancement bonus on unarmed attack and damage rolls.,+1,4000,,,,Other,Gloves,TTRPG,da7d830b3f75749458c2e51524805560
 UnarmedEnhancement2,Grants a +2 enhancement bonus on unarmed attack and damage rolls.,+2,4000,,,,Other,Gloves,TTRPG,49f9befa0e77cd5428ca3b28fd66a54e
 UnarmedEnhancement3,Grants a +3 enhancement bonus on unarmed attack and damage rolls.,+3,4000,,,,Other,Gloves,TTRPG,bae627dfb77c2b048900f154719ca07b
