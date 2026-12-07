@@ -2,7 +2,7 @@
 
 Wilcer Workshop is an immersive crafting, enchantment and item customization system for Pathfinder: Wrath of the Righteous. This mod bridges the gap between the CRPG and the original Pathfinder 1st Edition tabletop rules, turning Wilcer Garms from a simple vendor into a master artisan capable of tailoring your equipment to your exact needs.
 
-Languages : English, French, Russian
+Languages : English, French, Russian, Simplified Chinese
 ---
 
 ## **Key Features**
@@ -82,6 +82,8 @@ The mod dynamically calculates costs based on official TTRPG formulas to maintai
 * **Cabarius:** For the scanner logic and the renaming system utilized from ToyBox.  
 * **Paladingineer:** For the Woljif Romance Mod, which provided the framework for the dialogue management system.  
 * **Tyrtyt21:** For the help with bug reports, the Russian translation, and feature suggestions.  
+* **NoFires:** For the Simplified Chinese translation and the localization fixes.  
+* **tommas666:** For the detailed Spellstrike report and fix proposal.  
 * And everyone who reports bugs and answers questions on the **Posts** page.
 
 ---

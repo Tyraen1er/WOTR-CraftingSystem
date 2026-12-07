@@ -47,7 +47,7 @@ Documents racine redistribués : `spellcasting_implementation_notes.md` → `Fab
 - `CraftingUI.cs` (~200 Ko) et `CustomEnchantmentsBuilder.cs` (~85 Ko) sont des monolithes : y travailler en visée serrée.
 - Le build exécute les scripts Python : ne pas déplacer `convert_csv_to_json.py` ni `Enchantments.csv` sans mettre à jour le `.csproj`.
 - `SpellCache.json` accélère le démarrage et peut demander régénération après un patch du jeu.
-- Log du jeu : `%localappdatalow%\Owlcat Games\Pathfinder Wrath Of The Righteous\Player.log`.
+- Log du jeu : `%localappdatalow%\Owlcat Games\Pathfinder Wrath Of The Righteous\Player.log`. À sa fermeture, une `NullReferenceException` dans `CameraRig.OnDisable` est propre au jeu (nom de commandes de caméra déjà détruites), sans frame du mod et présente avant les correctifs du 7 décembre 2026 : ne pas enquêter. `tests/ExtractCraftingLogSignals.ps1` compte les messages normaux du mod comme ses tags et manque les exceptions sans message : lire les lignes, pas seulement les compteurs.
 - Le mod ne se désinstalle pas proprement d'une sauvegarde : tout changement du format de GUID `c2af` casse les sauvegardes existantes.
 - Traductions russe (Tyrtyt21) et chinoise (NoFires) fournies par des contributeurs externes : prévenir `Redaction` de toute clé nouvelle.
 - Canevas Trieste : position, couleur et emoji de chaque nœud vivent dans `.trieste-nests/nodes/<nid>.json` (champs `parent`, `x`, `y`, `color`, `emoji`), éditables à la main faute d'outil dédié.

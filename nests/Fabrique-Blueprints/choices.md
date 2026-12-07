@@ -9,11 +9,4 @@
 - Option c — laisser tel quel.
 - Suggestion : vérifier d'abord en jeu si des buffs, dons ou capacités de la fabrication affichent une description ; puis option a s'il en manque.
 
-### D3 — Étendre la journalisation des champs introuvables aux autres fichiers ?
-
-- Fait : la journalisation `[CUSTOM_ENCHANTS]` couvre `src/CustomEnchantmentsBuilder.cs` seul, comme demandé. Le même passage en silence existe dans `src/Helpers.cs` (`CreateString` : `m_Key`, `Shared`) et `src/CustomItemBuilder.cs` (`m_Icon`).
-- Option a — appliquer la même aide à ces deux fichiers. Couverture complète du périmètre ; deux fichiers de plus modifiés.
-- Option b — en rester au builder. Rien de plus à tester ; une évolution du jeu sur ces champs resterait muette.
-- Suggestion : option a.
-
 ## Projects on hold

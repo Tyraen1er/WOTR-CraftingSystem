@@ -107,4 +107,70 @@ Compte rendu de la session du 5 décembre 2026, rapporté par l'utilisateur : le
 | B2 | réussi | Spellstrike déclenché avec la baguette fabriquée, après montée de niveau ; à bas niveau, la baguette semblait inutilisable, faute d'emplacements de sort |
 | B3 | échoué | l'usage de la baguette consomme des emplacements de sort de l'Eldritch Scion ; épuisés, la baguette devient inutilisable. Une baguette de Lumière (niveau 0) s'utilise sans difficulté. Décision D1 de `Mod-Moteur` ouverte |
 
-Suites données le 5 décembre 2026 : « Unarmed Agile » routé à `Equilibrage` (classement dans `Enchantments.csv`) et à `Redaction` (description) ; effets de bord de BUG-001 routés à `Mod-Moteur`.
+## Suite pour la 1.9.7 : correctif de BUG-026 (accessoires « vierges »)
+
+Le correctif retire aux accessoires « vierges » les pouvoirs de leur original et toutes ses restrictions, sauf celle de contenu téléchargeable. Il est écrit, non commité, et attend cette validation. ToyBox sert pour l'or ; sinon 50 pièces d'or par accessoire.
+
+| Test | Objet à acheter, page « Create Accessory » | Personnage | Attendu |
+| --- | --- | --- | --- |
+| V1 | « Présence écrasante » / « Crushing Presence » (Vierge) | n'importe lequel | équipé, il n'offre plus son pouvoir, trois usages par jour avant |
+| V2 | « Cri glacé » / « Frozen Shout » (Vierge), puis « Ceinture de peau de pierre » / « Belt of Stoneskin » (Vierge) | n'importe lequel | aucune capacité n'apparaît |
+| V3 | « Cape d'héroïsme » / « Cloak of Heroism » (Vierge) | n'importe lequel | aucune capacité activable n'apparaît |
+| V4 | « Anneau de circonstance » / « Ring of Circumstances » (Vierge), puis « Masque de Razmir » / « Razmiri Mask » (Vierge) | n'importe lequel | la fiche du personnage ne change pas à l'équipement |
+| V5 | « Trame des possibilités » / « The Bound of Possibility » (Vierge) | un compagnon, hors voie mythique d'ange | s'équipe |
+| V6 | « Anneau de loi » / « Ring of Law » (Vierge) | un compagnon chaotique | s'équipe |
+| V7 | « Masque du néant » / « Mask of Nothing » (Vierge), puis « Bracelets porte-bonheur gravés » / « Engraved Lucky Bracers » (Vierge) | un compagnon | s'équipent |
+| V8 | « Crâne orné de peintures de guerre de Duthica » / « Warpainted Skull of Duthica » (Vierge) | un compagnon de Force inférieure à 15 | s'équipe, et n'offre plus son sort |
+| V9 | « Anneau de vie sombre » / « Dark Life Ring » (Vierge) | n'importe lequel | se comporte comme avant : s'équipe si le DLC 5 est possédé, bloqué sinon |
+| V10 | « Présence écrasante » (Vierge) | n'importe lequel | déposé dans l'atelier, il reçoit normalement un enchantement, qui s'affiche et fonctionne |
+| V11 | journal du jeu, après la session | — | `tests/ExtractCraftingLogSignals.ps1` : les quatre compteurs critiques à zéro (`Error in BlueprintsCache.Init`, `Blueprint introuvable`, `Binder FATAL`, `EXCEPTION CRITIQUE`). Les compteurs de tags comptent aussi les messages normaux du mod : on lit donc leur contenu, et aucune ligne marquée `[CUSTOM_ENCHANTS]` ne doit être une erreur |
+
+Jouée par l'utilisateur le 7 décembre 2026, jeu en anglais, correctif déployé à 20 h 11. Pour V1, V2 et V4, le compte rendu de l'utilisateur ne donne pas de détail.
+
+| Test | Résultat | Remarque |
+| --- | --- | --- |
+| V1 | réussi | |
+| V2 | réussi | |
+| V3 | réussi | aucune capacité activable. Observation sur le modèle non visible : clos sans défaut, voir « Cape d'héroïsme (Vierge) » ci-dessous |
+| V4 | réussi | |
+| V5 | réussi | s'équipe sur un compagnon |
+| V6 | réussi | s'équipe sur un compagnon chaotique |
+| V7 | non testé | jugé redondant : ces deux objets ne portent que la restriction « personnage principal », retirée par la règle déjà vérifiée en V5 et V6 |
+| V8 | non testé | jugé redondant : la restriction de Force est retirée par la règle déjà vérifiée en V5 et V6 |
+| V9 | réussi | s'équipe, le DLC 5 étant possédé |
+| V10 | réussi | l'enchantement se pose, son bonus et son infobulle fonctionnent, l'apparence est inchangée |
+| V11 | à moitié | quatre compteurs critiques à zéro ; aucune erreur de réflexion dans `ItemScanner.cs`, `CustomItemBuilder.cs` ni `Helpers.cs` ; deux erreurs antérieures au correctif, décrites ci-dessous |
+
+### Lecture du journal du 7 décembre 2026
+
+Le script compte toutes les lignes qui portent un tag, y compris les messages normaux du mod : les 45 lignes `[CUSTOM_ENCHANTS]` sont 44 messages d'inscription des enchantements et une seule erreur.
+
+- Correctif de BUG-026 : rien à signaler.
+- BUG-025, déjà ouvert au registre : la baguette « Décharge électrique » est fabriquée sans son visuel, la copie du modèle du jeu échouant (`[WAND-BUILD] Failed to copy vanilla wand template: Collection was modified`). L'échec figure déjà dans le journal de 19 h 06 : il est antérieur au correctif.
+- Conséquence en jeu : 22 `NullReferenceException` dans `UnitViewHandsEquipment.UpdateBeltPrefabs`, et trois envois automatiques de rapport par le jeu, à chaque ouverture de l'inventaire. Ce ne sont pas des plantages, la session s'est terminée normalement. Cause : aucun objet fabriqué par le mod (rouleau, baguette, potion, sceptre) ne reçoit `m_BeltItemPrefab`, que le jeu lit pour chaque objet placé en emplacement rapide.
+- Bruit de journal : `Champ 'm_Charges' introuvable sur 'BlueprintItemEquipmentUsable'`, une fois par sceptre fabriqué. Le champ n'existe pas : le jeu nomme `Charges` un champ public de `BlueprintItemEquipment`, déjà posé à la ligne précédente. Ligne morte à retirer.
+- Cinq avertissements « Model 'xxx' has no slots defined » : les modèles qui servent de gabarit aux enchantements dynamiques, sans effet pour le joueur.
+
+### Cape d'héroïsme (Vierge) : modèle non visible — clos sans défaut
+
+Tranché en jeu par l'utilisateur le 7 décembre 2026 : l'original « Cloak of Heroism » ne montre rien sur le personnage non plus. La copie vierge est donc fidèle à un objet que le jeu n'affiche pas lui-même ; il n'y a pas de défaut du mod et rien à corriger. Pour mémoire : sur les 382 originaux achetables, la cape d'héroïsme est la seule à utiliser son modèle d'apparence, partagé avec dix autres capes du jeu ; dans ce jeu, un modèle d'apparence dépend de la race et du sexe du porteur, et peut n'avoir aucune variante pour un personnage donné.
+
+## Suite pour la 1.9.7 : correctif de BUG-025 (objets fabriqués en emplacement rapide)
+
+Le correctif est écrit (un fichier, `src/CustomEnchantmentsBuilder.cs`), non commité, et le mod corrigé est déployé depuis le 7 décembre à 23 h 25. Validé en jeu par l'utilisateur le 7 décembre au soir. Il donne à chaque objet fabriqué par le mod (baguette, rouleau, potion, sceptre) le petit modèle que le jeu affiche sur la ceinture quand l'objet est en emplacement rapide, recopié d'un objet du jeu de même type. Les objets déjà possédés devraient en profiter aussi : d'après `Mod-Moteur`, leur fiche est reconstruite à chaque chargement.
+
+| Test | À faire | Attendu |
+| --- | --- | --- |
+| W1 | fabriquer ou prendre une baguette, un rouleau et une potion du mod, les placer en emplacement rapide, puis ouvrir et refermer l'inventaire | aucune gêne à l'affichage ; les trois icônes sont correctes dans les emplacements rapides et dans l'inventaire |
+| W2 | utiliser la baguette en combat | elle fonctionne comme avant |
+| W3 | fabriquer un sceptre métamagique et l'utiliser | il se fabrique et fonctionne comme avant |
+| W4 | journal du jeu, après la session | plus aucune ligne `get_BeltItemPrefab`, `m_Charges` ni `Failed to copy vanilla wand template` ; les quatre compteurs critiques à zéro |
+
+| Test | Résultat | Remarque |
+| --- | --- | --- |
+| W1 | réussi | aucune gêne à l'affichage, les icônes sont correctes ; rien ne change après rechargement de la sauvegarde. Deux baguettes, un rouleau et une potion ont été fabriqués pendant la session, sans échec |
+| W2 | réussi | compte rendu de l'utilisateur sans détail |
+| W3 | réussi | compte rendu de l'utilisateur sans détail ; au démarrage, le sceptre « Greater (Lvl 1-9) Empower » se crée sans erreur, là où l'erreur `m_Charges` apparaissait |
+| W4 | réussi | plus aucune ligne `get_BeltItemPrefab` (22 dans la session précédente), `m_Charges` ni `Failed to copy vanilla wand template` ; les quatre compteurs critiques à zéro ; `[CUSTOM_ENCHANTS]` à 44, soit les seuls messages d'inscription |
+
+Lecture du journal : la seule exception survient à la fermeture du jeu, dans `CameraRig.OnDisable` (code du jeu, aucune frame du mod). Elle figure déjà dans le journal de 22 h 45, donc antérieure au correctif, et sans conséquence : ne pas enquêter.

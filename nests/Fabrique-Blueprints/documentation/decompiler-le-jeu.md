@@ -40,7 +40,7 @@ Prérequis : SDK .NET installé (voir `../Mod-Moteur/documentation.md`) et jeu i
 
 ## Blueprints vanilla
 
-Les blueprints du jeu sont dans `<jeu>\blueprints.zip`, lisible directement par le `zipfile` de Python (la bibliothèque .NET échoue sur cette archive). `WOTR-code/blueprints-vanilla/extract_blueprints.py [motif]` y extrait les `.jbp` dont le nom correspond au motif, à côté de lui. Six blueprints de sceptres métamagiques y sont déjà extraits pour BUG-003 : Piercing et Intensified mineurs (objet, buff, capacité).
+Les blueprints du jeu sont dans `<jeu>\blueprints.zip`, lisible directement par le `zipfile` de Python (la bibliothèque .NET échoue sur cette archive). `WOTR-code/blueprints-vanilla/extract_blueprints.py` y travaille de trois façons, et écrit toujours à côté de lui : `[motif]` extrait les `.jbp` dont le nom correspond au motif ; `--asset-id <guid>` cherche par `AssetId` dans le contenu et affiche composants, enchantements et capacités ; `--scan-accessories <buyable_accessories.json>` bâtit le bilan de ce que confère chaque original d'une liste (rapport JSON). Six blueprints de sceptres métamagiques y sont extraits pour BUG-003 : Piercing et Intensified mineurs (objet, buff, capacité).
 
 ## Ce que la référence ne couvre pas
 

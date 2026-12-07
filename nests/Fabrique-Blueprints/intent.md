@@ -6,6 +6,8 @@ Spécialiste de la couche blueprints du jeu : scanners d'assets, cache de sorts,
 
 - [x] `WOTR-code/` contient la référence C# décompilée des assemblys du jeu que le mod référence, à jour de la version installée, et n'est ni compilé ni versionné.
 - [x] L'effet posé sur le porteur d'un sceptre métamagique (buff et capacité) porte le nom, la description et l'icône du sceptre, sans texte propre.
+- [x] Un accessoire « vierge » acheté à l'atelier ne confère rien de son original et n'en garde, parmi les restrictions d'équipement, que celle de contenu téléchargeable.
+- [ ] Un objet fabriqué (baguette, rouleau, potion, sceptre) placé en emplacement rapide ne lève aucune exception et garde son icône.
 
 ## Working rules
 

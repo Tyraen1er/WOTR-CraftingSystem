@@ -32,3 +32,10 @@ Nettoyage technique mis en réserve le 5 décembre 2026, après le défaut d'inf
 - La valeur `Official` de `DescriptionSource` recouvre à la fois le texte du jeu et le texte rédigé à la main ; une valeur `Manual` dédiée, avec ses branches dans `CraftingUI.cs`, donnerait une sémantique exacte (option 2 de `Redaction`).
 - Une description générée s'affiche aujourd'hui dans l'infobulle de l'objet même lorsque le jeu a son propre texte pour l'enchantement ; les dédoubonner serait un changement de comportement visible, à décider avec l'utilisateur.
 - Décision de l'utilisateur du 5 décembre 2026 : la note de développement inscrite par les créateurs du jeu dans le blueprint ne s'affiche pas dans l'infobulle d'un objet enchanté. Elle concerne 250 enchantements sans description officielle ; la liste de l'atelier continue de la montrer.
+
+### Journalisation de la réflexion
+
+Pistes mises en réserve le 7 décembre 2026, après BUG-026 et l'extension de la journalisation décidée par l'utilisateur.
+
+- Les erreurs de champ introuvable s'écrivent à chaque accès ; si un champ manque, une même ligne peut apparaître des centaines de fois au chargement. N'écrire qu'une fois par membre, chez `Fabrique-Blueprints` comme chez `Mod-Moteur`.
+- La journalisation couvre `CustomEnchantmentsBuilder.cs`, `ItemScanner.cs`, `CustomItemBuilder.cs` et `Helpers.cs`. `InventoryHandler.cs`, `CraftingCore.cs` et `DialogActions.cs` contiennent encore des accès par réflexion silencieux.

@@ -2,7 +2,7 @@
 
 Un bug par entrée, identifiant `BUG-NNN` incrémenté ; statut parmi ouvert, routé, corrigé, fermé ; consigner la version du correctif déployé.
 
-Lien vers un message : `https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1002?tab=posts&comment_id=<id>`. Sources : commentaires Nexus et traqueur de bugs, lus les 04 et 05/12/2026 ; historique Git (dernier tag : 1.9.5, 30/05/2026) ; comptes rendus des nids ; campagne de tests en jeu du 05/12/2026 (`tests/RegressionCampaign_1.9.5_to_unreleased.md`, tableau « Résultats »). Sauf mention contraire, les analyses citées sont des lectures de code, sans reproduction en jeu.
+Lien vers un message : `https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1002?tab=posts&comment_id=<id>`. Sources : commentaires Nexus et traqueur de bugs, lus les 04 et 05/12/2026 ; historique Git (dernier tag : 1.9.6, 05/12/2026) ; comptes rendus des nids ; campagne de tests en jeu du 05/12/2026 (`tests/RegressionCampaign_1.9.5_to_unreleased.md`, tableau « Résultats »). Sauf mention contraire, les analyses citées sont des lectures de code, sans reproduction en jeu.
 
 ## Bugs ouverts
 
@@ -27,9 +27,31 @@ Lien vers un message : `https://www.nexusmods.com/pathfinderwrathoftherighteous/
 - À vérifier plutôt qu'à corriger ; aucune reproduction, aucun signalement joueur.
 - Statut : ouvert (soupçon, à vérifier).
 
-## Corrigés dans le dépôt, non publiés
+### BUG-025 — Baguette fabriquée : icône de vêtement, surtout en slot rapide
 
-Correctifs du build en préparation : les joueurs ne les ont pas reçus. Validés en jeu ou non : indiqué par entrée.
+- Signalé le 07/12/2026 sur Nexus par un joueur (commentaire collé par l'utilisateur ; identifiant à relever à la prochaine relecture).
+- Contexte : 1.9.6 installée sur une partie où les baguettes avaient été fabriquées en 1.9.5 puis le mod réinstallé ; Wand of Mirror Image, niveau de lanceur 8. Le joueur se demande si une nouvelle campagne est nécessaire.
+- Symptôme : image de vêtement sur la baguette — le joueur l'a vue en la fabriquant et en la mettant à l'inventaire, et précise que le défaut apparaît surtout en slot d'utilisation rapide, selon lui « pour tout le monde ».
+- Analyses du 07/12/2026 (lectures de code, rien vu en jeu) :
+  - `Fabrique-Blueprints` : l'icône est posée sur le blueprint généré (`GetOrBuildWand`, `src/CustomEnchantmentsBuilder.cs`) ; aucun lien avec BUG-024. Le jeu remplace par `UIIcons.DefaultItemIcon` toute icône lue nulle en inventaire — si « l'image de vêtement » est cette icône par défaut, l'icône lue est nulle. Le slot rapide lit `MechanicSlot.GetIcon()` sans repli : non établi.
+  - `Mod-Moteur` : la sauvegarde ne garde de la baguette que l'objet et la référence au blueprint ; celui-ci est reconstruit à chaque chargement par le même code qu'à la fabrication, l'icône venant du sort. Exception : une icône personnalisée choisie par le joueur est stockée sur l'objet et prime. Le code de l'icône n'a pas changé entre 1.9.5 et 1.9.6 : si l'image est fausse, elle l'était déjà avant.
+  - Conséquences communes : une nouvelle campagne n'y changerait rien ; baguette ancienne et neuve ont le même aspect. Le test d'une fabrication neuve en 1.9.6 tranche : icône correcte → la cause est ailleurs (icône personnalisée, ou collision de sorts sur les quatre premiers octets du GUID — contrôler le nom de la baguette) ; icône fausse aussi → défaut de fabrication, pour `Fabrique-Blueprints`.
+- Test de l'utilisateur du 07/12/2026 : une Wand of Mirror Image CL 8 neuve, fabriquée en 1.9.6, porte l'icône du sort — conforme ; pas de vieilles baguettes disponibles pour comparer. La fabrication actuelle est donc hors de cause, et les pistes restantes sont côté signalement : icône personnalisée (stockée sur l'objet, elle prime), collision de sorts sur les quatre premiers octets du GUID (le nom de la baguette ne serait plus « Wand of Mirror Image »), ou lecture nulle propre à sa configuration — l'emplacement précis du symptôme en jeu restant à cerner, le signalant le situant surtout en slot d'utilisation rapide.
+- Demande envoyée au signalant le 07/12/2026 : l'icône fausse ou sa capture, le nom exact et les charges (50) de la baguette, et les lignes utiles de son journal : celles contenant `[WAND-BUILD]`, `[DYNAMIC_ENCHANT]` ou `[CRITICAL]`. Pas de pièce jointe possible sur Nexus : lignes collées en bloc de code, ou journal déposé sur un site de partage de texte avec le lien. Ligne la plus attendue : `[WAND-BUILD] Failed to copy vanilla wand template` (`src/CustomEnchantmentsBuilder.cs:1421`), dont l'échec priverait la baguette du visuel copié depuis le modèle du jeu et expliquerait l'icône par défaut.
+- Statut : ouvert, en attente des précisions du signalant.
+
+### BUG-026 — Accessoires « vierges » : pouvoirs de l'original conservés
+
+- Signalé le 07/12/2026 sur Nexus par un joueur (commentaire collé par l'utilisateur ; identifiant à relever à la prochaine relecture).
+- Symptôme : des accessoires achetés comme vierges (menu « Create Accessory », nommés « <original> (Blank) », 50 po) conféreraient certains pouvoirs de l'objet original. Exemple sûr selon le signalant : « Crushing Presence (Blank) » donne « Crushing Presence » trois fois par jour ; aussi remarqué, sans noms conservés, sur des bottes, des capes et des casques d'environ 50 po. Le signalant a revendu les objets touchés.
+- Élément fourni : GUID « c00984401a15a3ecf81c7fa1b95ae2fa » pour l'exemple ci-dessus.
+- Suggestion du signalant : s'inspirer du golem Prestidigipainter (qui donne aux objets l'apparence d'un autre) et partir d'une base très basique plutôt que de cloner l'original.
+- Piste initiale de ce nid, à valider : les accessoires vierges sont des clones à l'exécution des originaux (`ModConfig/buyable_accessories.json`) ; si le clonage conserve les composants actifs (capacités, enchantements) en ne changeant que nom et description, les pouvoirs passent avec.
+- Arbitrage d'`Organisateur` du 07/12/2026 : `Fabrique-Blueprints` réveillé pour l'enquête (clonage `CustomItemBuilder.cs`, enregistrement `ItemScanner.cs`), par hypothèses : confirmer que le clone conserve ce qui confère le pouvoir, compter les accessoires touchés, corriger dans ses fichiers si la correction ne change rien d'autre pour le joueur ; sinon, options à trancher. `Equilibrage` en réserve (si `buyable_accessories.json` contient des originaux magiques) ; `Mod-Moteur` écarté (les pouvoirs viennent de l'objet cloné, pas des mécaniques de fabrication).
+- Conséquences à noter : le mécanisme de clonage date de la 1.9.2, donc le défaut est dans la version sortie ; le correctif viserait une 1.9.7. Et les joueurs qui possèdent déjà ces objets « vierges » dotés de pouvoirs les perdront au chargement de leur sauvegarde : effet recherché, à annoncer dans la note de version pour éviter des signalements en sens inverse.
+- Statut : ouvert ; enquête en cours chez `Fabrique-Blueprints`, qui écrira le résultat dans l'`inbox.md` de ce nid.
+
+## Bugs fermés
 
 ### BUG-001 — Baguette fabriquée : pas de Spellstrike
 
@@ -38,42 +60,40 @@ Correctifs du build en préparation : les joueurs ne les ont pas reçus. Validé
 - Symptôme : la baguette lance le sort sans le transmettre à l'arme ; le même sort lancé par emplacement déclenche Spellstrike.
 - Correction retenue : le retrait du correctif proposé par le signalant (postfix sur le getter `AbilityData.Spellbook`), qui n'agissait pas sur la décision de Spellstrike et consommait des emplacements ; aucun patch du mod ne touche plus ce getter. La baguette fabriquée est construite comme une baguette du jeu, qui ne consomme aucun emplacement.
 - Validé en jeu par l'utilisateur le 05/12/2026 sur trois points : Spellstrike déclenché par une attaque à l'arme, aucun emplacement de sort consommé, baguette utilisable sans emplacement libre.
-- Annonce Nexus à préparer avec l'utilisateur — le signalant avait proposé ce correctif, c'est son retrait qui corrige — ; publication : la sienne. Détail : `../Mod-Moteur/documentation.md`, « Spellstrike et baguettes fabriquées ».
-- Statut : corrigé, validé en jeu, non publié.
+- Remerciement au signalant à formuler avec l'utilisateur pour la note de version : il avait proposé un correctif, c'est son retrait qui corrige. Détail : `../Mod-Moteur/documentation.md`, « Spellstrike et baguettes fabriquées ».
+- Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-003 — Sceptres métamagiques : effet anonyme posé sur le porteur
 
 - Signalé le 16/08/2026 par MrHildebrand (#173944464), sur 1.9.5.
 - Symptôme : l'effet `Rod_c2af` s'ajoute au personnage comme effet sans nom ni icône et casse les animations d'inventaire ; le retirer avec ToyBox ou déséquiper le sceptre rétablit les animations.
 - Cause et correctif (`Fabrique-Blueprints`, 05/12/2026) : `BuildComplexMetamagicRod` (`src/CustomEnchantmentsBuilder.cs`) clonait par JSON le buff et la capacité modèles sans réaffecter nom, description ni icône, que le clonage perd ; ces trois champs sont désormais posés explicitement, le format de GUID `c2af` restant inchangé. L'effet porte le nom et la description du sceptre, par décision de l'utilisateur : rien à attendre de `Redaction`.
-- Validé en jeu le 05/12/2026 (campagne, test A8 : effet nommé et icôné, inventaire fluide). Non commité, non publié.
-- Statut : corrigé, validé en jeu, non publié.
+- Validé en jeu le 05/12/2026 (campagne, test A8 : effet nommé et icôné, inventaire fluide).
+- Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-004 — Fer froid absent des enchantements proposés à la création
 
 - Signalé le 27/09/2026 par nexusno2000 (#176320077), sur 1.9.5 : pour obtenir une arme en fer froid, il faut partir d'une arme existante et la confier à Garms.
 - Cause (`Equilibrage`, 05/12/2026) : la ligne `ColdIronWeaponEnchantment` de `Enchantments.csv` portait `Source = Owlcat+`, masquée par le filtre de source réglé sur `TTRPG` par défaut ; le code de filtrage n'est pas en cause. La piste initiale (`Slots = Armor`) était un second défaut, réel mais sans effet sur l'affichage : pénalité d'emplacement, étiquette jaune.
 - Correctif (`Equilibrage`, 05/12/2026) : `Source` → `TTRPG`, `Slots` → `Weapon`, `Categories` → `Material`, comme les autres matériaux d'arme ; prix inchangé (2 000 po). Parade sur 1.9.5 : régler le filtre de source sur « Owlcat+ » ou « Tout ».
-- Validé en jeu le 05/12/2026 (campagne, test A4 : ligne présente avec son étiquette, application et infobulle correctes). Non publié.
-- Statut : corrigé, validé en jeu, non publié.
+- Validé en jeu le 05/12/2026 (campagne, test A4 : ligne présente avec son étiquette, application et infobulle correctes).
+- Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-007 — Blocages en tour par tour avec une arme modifiée
 
 - Signalé les 28 et 31/05/2026 par FinaluFlash (#170212439, #170328035), sur 1.8.5 puis 1.9.x ; confirmé le 02/06/2026 par jack1337 (#170422700), sur 1.9.5.
 - Symptôme : au début du tour du porteur d'une arme portant plusieurs modificateurs, le jeu rame fortement et les capacités ne s'affichent plus ; rien en temps réel. Contexte commun : personnages cumulant plusieurs classes et très gros grimoires.
 - Correctif : 4cd67ad puis 5b7fd20 (31/05/2026), cache des paramètres de lancer de sort par objet dans `src/SpellcastingPatches.cs`. Non testé en jeu par un joueur à ce jour.
-- Statut : corrigé, non publié.
+- Statut : corrigé en 1.9.6, sans retour joueur.
 
 ### BUG-023 — « Unarmed Agile » : emplacement, description, infobulle
 
 - Signalé le 05/12/2026 par l'utilisateur, en campagne de tests (A7) : « Unarmed Agile » proposé sur tous les objets merveilleux — brassards comme ceinture — avec une description « TODO ».
-- Corrigé et validé en jeu : emplacement réservé à l'amulette (`Slots` → `Neck` dans `Enchantments.csv`, décision de l'utilisateur) ; description en quatre langues (`Redaction`, clé `desc_UnarmedAgileEnchantment` dans `Localization.json`, lue par `DescriptionManager.cs`), qui s'affiche sur l'enchantement.
-- Validé en jeu le 05/12/2026 par l'utilisateur : l'infobulle de l'objet affiche la description (correctif d'`Atelier-interface` dans `src/TooltipPatches.cs`), l'enchantement ayant été posé sur une amulette pour ce test — son offre sur amulette est validée du même coup.
+- Corrigé : emplacement réservé à l'amulette (`Slots` → `Neck` dans `Enchantments.csv`, décision de l'utilisateur) ; description en quatre langues (`Redaction`, clé `desc_UnarmedAgileEnchantment` dans `Localization.json`, lue par `DescriptionManager.cs`).
+- Validé en jeu le 05/12/2026 par l'utilisateur : la description s'affiche sur l'enchantement et dans l'infobulle de l'objet (correctif d'`Atelier-interface` dans `src/TooltipPatches.cs`), l'enchantement ayant été posé sur une amulette pour ce test — son offre sur amulette est validée du même coup.
 - Il reste proposé sur les autres objets merveilleux, avec la pénalité d'emplacement de +50 % (`Equilibrage`) : système prévu, pas un défaut.
-- Mineur et incertain, à la demande de l'utilisateur. Non publié.
-- Statut : corrigé, validé en jeu, non publié.
-
-## Bugs fermés
+- Mineur et incertain, à la demande de l'utilisateur.
+- Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-005 — Objet équipé absent de la fenêtre de fabrication
 
@@ -100,7 +120,7 @@ FinaluFlash, 26/05/2026 (#170156882), sur 1.8.5. Statut : corrigé en 1.9.1 (de0
 
 ### BUG-011 — Pas d'accès au service en acte 4
 
-Agarity, 04/05/2026 (#169154318) : le PNJ de la tour des mages n'offre pas l'option ; réponse de l'auteur (#169184996) : prévu pour une version suivante. Analyse de `Mod-Moteur` (05/12/2026) : l'option de l'atelier est injectée dans trois listes de réponses du Conteur depuis le 28/04/2026, donc présente dès 1.8.0, sortie après le signalement ; `dff3624` (01/06, non publié) ne fait que subordonner son affichage aux conditions de la réponse « supplies » du Conteur. Test du Conteur en acte 1 (A10) non fait, par choix de l'utilisateur ; hub de l'acte 4 non testé. Statut : corrigé en 1.8.0, à confirmer en jeu par l'utilisateur.
+Agarity, 04/05/2026 (#169154318) : le PNJ de la tour des mages n'offre pas l'option ; réponse de l'auteur (#169184996) : prévu pour une version suivante. Analyse de `Mod-Moteur` (05/12/2026) : l'option de l'atelier est injectée dans trois listes de réponses du Conteur depuis le 28/04/2026, donc présente dès 1.8.0, sortie après le signalement ; `dff3624` (01/06) ne fait que subordonner son affichage aux conditions de la réponse « supplies » du Conteur. Test du Conteur en acte 1 (A10) non fait, par choix de l'utilisateur ; hub de l'acte 4 non testé. Statut : corrigé en 1.8.0, à confirmer en jeu par l'utilisateur.
 
 ### BUG-012 — Fenêtre plus grande que l'écran sous Windows à 250 %
 
