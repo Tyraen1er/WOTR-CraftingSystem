@@ -231,21 +231,13 @@ namespace CraftingSystem
                                             bp.AssetGuid = BlueprintGuid.Parse(clonedGuid);
 
                                             // Clear enchantments
-                                            var enchantmentsField = typeof(BlueprintItemEquipmentSimple).GetField("m_Enchantments", BindingFlags.NonPublic | BindingFlags.Instance);
-                                            if (enchantmentsField != null) enchantmentsField.SetValue(bp, new BlueprintEquipmentEnchantmentReference[0]);
+                                            CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItemEquipmentSimple), "m_Enchantments", bp, new BlueprintEquipmentEnchantmentReference[0], blueprintName: bp.name);
 
-                                            // Clear components
-                                            var componentsField = typeof(BlueprintScriptableObject).GetField("ComponentsArray", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-                                                               ?? typeof(BlueprintScriptableObject).GetField("m_Components", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                                            if (componentsField != null)
-                                            {
-                                                Type compType = typeof(BlueprintScriptableObject).Assembly.GetType("Kingmaker.Blueprints.BlueprintComponent");
-                                                if (compType != null) componentsField.SetValue(bp, Array.CreateInstance(compType, 0));
-                                            }
+                                            // Clear components and abilities (BUG-026)
+                                            StripBlankPowers(bp);
 
                                             // Set cost to 50 GP
-                                            var costField = typeof(BlueprintItem).GetField("m_Cost", BindingFlags.NonPublic | BindingFlags.Instance);
-                                            if (costField != null) costField.SetValue(bp, 50);
+                                            CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItem), "m_Cost", bp, 50, blueprintName: bp.name);
 
                                             // Set localized display name and description
                                             string suffix = Helpers.GetString("ui_blank_suffix", " (Blank)");
@@ -260,11 +252,9 @@ namespace CraftingSystem
                                             var displayNameText = Helpers.CreateString($"blank_item_name_{clonedGuid}", blankName);
                                             var descriptionText = Helpers.CreateString($"blank_item_desc_{clonedGuid}", blankDesc);
 
-                                            var displayNameField = typeof(BlueprintItem).GetField("m_DisplayNameText", BindingFlags.NonPublic | BindingFlags.Instance);
-                                            if (displayNameField != null) displayNameField.SetValue(bp, displayNameText);
+                                            CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItem), "m_DisplayNameText", bp, displayNameText, blueprintName: bp.name);
 
-                                            var descriptionField = typeof(BlueprintItem).GetField("m_DescriptionText", BindingFlags.NonPublic | BindingFlags.Instance);
-                                            if (descriptionField != null) descriptionField.SetValue(bp, descriptionText);
+                                            CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItem), "m_DescriptionText", bp, descriptionText, blueprintName: bp.name);
 
                                             // Add to cache
                                             ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(bp.AssetGuid, bp);
@@ -352,21 +342,13 @@ namespace CraftingSystem
                                     bp.AssetGuid = BlueprintGuid.Parse(clonedGuid);
 
                                     // Clear enchantments
-                                    var enchantmentsField = typeof(BlueprintItemEquipmentSimple).GetField("m_Enchantments", BindingFlags.NonPublic | BindingFlags.Instance);
-                                    if (enchantmentsField != null) enchantmentsField.SetValue(bp, new BlueprintEquipmentEnchantmentReference[0]);
+                                    CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItemEquipmentSimple), "m_Enchantments", bp, new BlueprintEquipmentEnchantmentReference[0], blueprintName: bp.name);
 
-                                    // Clear components
-                                    var componentsField = typeof(BlueprintScriptableObject).GetField("ComponentsArray", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-                                                       ?? typeof(BlueprintScriptableObject).GetField("m_Components", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                                    if (componentsField != null)
-                                    {
-                                        Type compType = typeof(BlueprintScriptableObject).Assembly.GetType("Kingmaker.Blueprints.BlueprintComponent");
-                                        if (compType != null) componentsField.SetValue(bp, Array.CreateInstance(compType, 0));
-                                    }
+                                    // Clear components and abilities (BUG-026)
+                                    StripBlankPowers(bp);
 
                                     // Set cost to 50 GP
-                                    var costField = typeof(BlueprintItem).GetField("m_Cost", BindingFlags.NonPublic | BindingFlags.Instance);
-                                    if (costField != null) costField.SetValue(bp, 50);
+                                    CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItem), "m_Cost", bp, 50, blueprintName: bp.name);
 
                                     // Set localized display name and description
                                     string suffix = Helpers.GetString("ui_blank_suffix", " (Blank)");
@@ -381,11 +363,9 @@ namespace CraftingSystem
                                     var displayNameText = Helpers.CreateString($"blank_item_name_{clonedGuid}", blankName);
                                     var descriptionText = Helpers.CreateString($"blank_item_desc_{clonedGuid}", blankDesc);
 
-                                    var displayNameField = typeof(BlueprintItem).GetField("m_DisplayNameText", BindingFlags.NonPublic | BindingFlags.Instance);
-                                    if (displayNameField != null) displayNameField.SetValue(bp, displayNameText);
+                                    CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItem), "m_DisplayNameText", bp, displayNameText, blueprintName: bp.name);
 
-                                    var descriptionField = typeof(BlueprintItem).GetField("m_DescriptionText", BindingFlags.NonPublic | BindingFlags.Instance);
-                                    if (descriptionField != null) descriptionField.SetValue(bp, descriptionText);
+                                    CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItem), "m_DescriptionText", bp, descriptionText, blueprintName: bp.name);
 
                                     // Add to cache
                                     ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(bp.AssetGuid, bp);
@@ -537,6 +517,28 @@ namespace CraftingSystem
                 }
                 return "c009" + sb.ToString().Substring(4);
             }
+        }
+
+        // BUG-026: a "blank" clone must not confer anything. CopyFields gives it the original's components and
+        // abilities (m_Ability, m_ActivatableAbility: private fields of BlueprintItemEquipment). The former component
+        // clearing looked for a "ComponentsArray" or "m_Components" field; in the game ComponentsArray is a property
+        // (backed by the private "Components" field), so it silently did nothing.
+        // Equipment restrictions of the original: only the DLC ones are kept (user's decisions, 7 December 2026).
+        private static void StripBlankPowers(BlueprintItemEquipmentSimple bp)
+        {
+            bp.ComponentsArray = bp.ComponentsArray
+                .Where(c => c != null && IsRestrictionKeptOnBlank(c.GetType()))
+                .ToArray();
+
+            CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItemEquipment), "m_Ability", bp, null, blueprintName: bp.name);
+            CustomEnchantmentsBuilder.SetFieldOrLog(typeof(BlueprintItemEquipment), "m_ActivatableAbility", bp, null, blueprintName: bp.name);
+        }
+
+        private static bool IsRestrictionKeptOnBlank(Type componentType)
+        {
+            string name = componentType.Name;
+            return name == "ItemDlcRestriction"   // DLC content
+                || name == "DlcCondition";        // DLC content
         }
 
         private static void CopyFields(object source, object target)
