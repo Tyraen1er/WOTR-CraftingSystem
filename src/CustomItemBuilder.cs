@@ -91,48 +91,33 @@ namespace CraftingSystem
             var equipType = typeof(BlueprintItemEquipment);
 
             // Copy fields from BlueprintItem
-            var m_Icon = itemType.GetField("m_Icon", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_Icon?.SetValue(bp, m_Icon.GetValue(template));
+            CopyFieldOrLog(itemType, "m_Icon", template, bp, name);
 
-            var m_Weight = itemType.GetField("m_Weight", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_Weight?.SetValue(bp, m_Weight.GetValue(template));
+            CopyFieldOrLog(itemType, "m_Weight", template, bp, name);
 
-            var m_InventoryPutSound = itemType.GetField("m_InventoryPutSound", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_InventoryPutSound?.SetValue(bp, m_InventoryPutSound.GetValue(template));
+            CopyFieldOrLog(itemType, "m_InventoryPutSound", template, bp, name);
 
-            var m_InventoryTakeSound = itemType.GetField("m_InventoryTakeSound", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_InventoryTakeSound?.SetValue(bp, m_InventoryTakeSound.GetValue(template));
+            CopyFieldOrLog(itemType, "m_InventoryTakeSound", template, bp, name);
 
             // Copy fields from BlueprintItemEquipmentSimple
-            var m_InventoryEquipSound = equipSimpleType.GetField("m_InventoryEquipSound", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_InventoryEquipSound?.SetValue(bp, m_InventoryEquipSound.GetValue(template));
+            CopyFieldOrLog(equipSimpleType, "m_InventoryEquipSound", template, bp, name);
 
             // Clear enchantments
-            var m_Enchantments = equipSimpleType.GetField("m_Enchantments", BindingFlags.Instance | BindingFlags.NonPublic);
-            if (m_Enchantments != null)
-            {
-                m_Enchantments.SetValue(bp, new BlueprintEquipmentEnchantmentReference[0]);
-            }
+            CustomEnchantmentsBuilder.SetFieldOrLog(equipSimpleType, "m_Enchantments", bp, new BlueprintEquipmentEnchantmentReference[0], blueprintName: name);
 
             // Copy fields from BlueprintItemEquipment
-            var m_EquipmentEntity = equipType.GetField("m_EquipmentEntity", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_EquipmentEntity?.SetValue(bp, m_EquipmentEntity.GetValue(template));
+            CopyFieldOrLog(equipType, "m_EquipmentEntity", template, bp, name);
 
-            var m_EquipmentEntityAlternatives = equipType.GetField("m_EquipmentEntityAlternatives", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_EquipmentEntityAlternatives?.SetValue(bp, m_EquipmentEntityAlternatives.GetValue(template));
+            CopyFieldOrLog(equipType, "m_EquipmentEntityAlternatives", template, bp, name);
 
-            var m_ForcedRampColorPresetIndex = equipType.GetField("m_ForcedRampColorPresetIndex", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_ForcedRampColorPresetIndex?.SetValue(bp, m_ForcedRampColorPresetIndex.GetValue(template));
+            CopyFieldOrLog(equipType, "m_ForcedRampColorPresetIndex", template, bp, name);
 
             // Set custom properties
-            var m_Cost = itemType.GetField("m_Cost", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_Cost?.SetValue(bp, 50); // 50 gold
+            CustomEnchantmentsBuilder.SetFieldOrLog(itemType, "m_Cost", bp, 50, blueprintName: name); // 50 gold
 
-            var m_DisplayNameText = itemType.GetField("m_DisplayNameText", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_DisplayNameText?.SetValue(bp, Helpers.CreateString(displayNameKey, defaultDisplayName));
+            CustomEnchantmentsBuilder.SetFieldOrLog(itemType, "m_DisplayNameText", bp, Helpers.CreateString(displayNameKey, defaultDisplayName), blueprintName: name);
 
-            var m_DescriptionText = itemType.GetField("m_DescriptionText", BindingFlags.Instance | BindingFlags.NonPublic);
-            m_DescriptionText?.SetValue(bp, Helpers.CreateString(descKey, defaultDesc));
+            CustomEnchantmentsBuilder.SetFieldOrLog(itemType, "m_DescriptionText", bp, Helpers.CreateString(descKey, defaultDesc), blueprintName: name);
 
             // Register in the cache
             ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(bp.AssetGuid, bp);
@@ -140,6 +125,14 @@ namespace CraftingSystem
             Main.ModEntry.Logger.Log($"[CustomItemBuilder] Cloned blank accessory '{name}' (GUID: {newGuid}) from template '{template.name}'.");
 
             return bp;
+        }
+
+        // Copies one field of the template onto the clone; a missing field is logged as an explicit error
+        // ([CUSTOM_ENCHANTS]) instead of being skipped in silence.
+        private static void CopyFieldOrLog(Type type, string fieldName, object template, object target, string blueprintName)
+        {
+            var field = CustomEnchantmentsBuilder.GetFieldOrLog(type, fieldName, target, blueprintName: blueprintName);
+            if (field != null) field.SetValue(target, field.GetValue(template));
         }
     }
 }

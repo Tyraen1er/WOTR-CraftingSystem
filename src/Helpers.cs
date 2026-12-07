@@ -120,14 +120,37 @@ namespace CraftingSystem
             return answer;
         }
 
+        // --- Réflexion surveillée (BUG-026) : un membre attendu introuvable est journalisé, jamais ignoré en silence ---
+
+        // Cherche un champ ; s'il manque, journalise une erreur et renvoie null.
+        private static FieldInfo GetFieldOrLog(Type type, string fieldName, BindingFlags flags, string operation)
+        {
+            var field = type.GetField(fieldName, flags);
+            if (field == null) LogMissingMember("Champ", fieldName, type, operation);
+            return field;
+        }
+
+        // Cherche une méthode ; sans signature demandée, cherche par le nom seul, comme GetMethod(string).
+        private static MethodInfo GetMethodOrLog(Type type, string methodName, Type[] parameterTypes, string operation)
+        {
+            var method = parameterTypes == null ? type.GetMethod(methodName) : type.GetMethod(methodName, parameterTypes);
+            if (method == null) LogMissingMember("Méthode", methodName, type, operation);
+            return method;
+        }
+
+        private static void LogMissingMember(string kind, string memberName, Type type, string operation)
+        {
+            Main.ModEntry?.Logger?.Error($"[CUSTOM_ENCHANTS] {kind} '{memberName}' introuvable sur '{type.FullName}' : {operation}.");
+        }
+
         public static LocalizedString CreateString(string key, string text)
         {
             var localizedString = new LocalizedString();
             
-            var keyField = typeof(LocalizedString).GetField("m_Key", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
+            var keyField = GetFieldOrLog(typeof(LocalizedString), "m_Key", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance, "clé non posée sur le texte dans CreateString");
             if (keyField != null) keyField.SetValue(localizedString, key);
             
-            var shared = typeof(LocalizedString).GetField("Shared", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
+            var shared = GetFieldOrLog(typeof(LocalizedString), "Shared", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance, "texte partagé non détaché dans CreateString");
             if (shared != null) shared.SetValue(localizedString, null);
 
             if (!CustomStrings.ContainsKey(key)) {
@@ -147,6 +170,7 @@ namespace CraftingSystem
         {
             try {
                 // Let's use clean dynamic dispatch if possible, or standard reflection
+                // Membre facultatif par conception : à défaut, le dictionnaire du pack est utilisé plus bas.
                 var putMethod = pack.GetType().GetMethod("PutString", new Type[] { typeof(string), typeof(string) });
                 if (putMethod != null) {
                     foreach (var kvp in CustomStrings) {
@@ -156,12 +180,12 @@ namespace CraftingSystem
                     return;
                 }
 
-                var stringsField = pack.GetType().GetField("m_Strings", BindingFlags.NonPublic | BindingFlags.Instance);
+                var stringsField = GetFieldOrLog(pack.GetType(), "m_Strings", BindingFlags.NonPublic | BindingFlags.Instance, "textes localisés non injectés dans le pack de langue");
                 if (stringsField == null) return;
                 var dict = stringsField.GetValue(pack);
                 if (dict == null) return;
                 
-                var put = dict.GetType().GetMethod("set_Item");
+                var put = GetMethodOrLog(dict.GetType(), "set_Item", null, "textes localisés non injectés dans le dictionnaire du pack de langue");
                 if (put == null) return;
 
                 var entryType = dict.GetType().GetGenericArguments()[1];
@@ -174,7 +198,7 @@ namespace CraftingSystem
                         put.Invoke(dict, new object[] { key, value });
                     } else {
                         var entry = Activator.CreateInstance(entryType);
-                        var textF = entryType.GetField("Text", BindingFlags.Public | BindingFlags.Instance);
+                        var textF = GetFieldOrLog(entryType, "Text", BindingFlags.Public | BindingFlags.Instance, "texte non posé sur une entrée du pack de langue");
                         if (textF != null) textF.SetValue(entry, value);
                         put.Invoke(dict, new object[] { key, entry });
                     }
@@ -209,10 +233,11 @@ namespace CraftingSystem
                 var field = typeof(BlueprintCue).GetField("m_Dialog", BindingFlags.NonPublic | BindingFlags.Instance) 
                          ?? typeof(BlueprintCue).GetField("m_ParentDialog", BindingFlags.NonPublic | BindingFlags.Instance);
                 
+                // Ni « m_Dialog » ni « m_ParentDialog » n'existent sur BlueprintCue dans le jeu actuel : la recherche
+                // échoue toujours et le dialogue parent n'est jamais relié à la réplique, sans défaut connu.
+                // Pas d'alerte (BUG-026) : ce membre manque au jeu, pas au mod.
                 if (field != null) {
                     field.SetValue(cue, dialogRef);
-                } else {
-                    // Main.ModEntry.Logger.Warning($"[Debug_storyteller] Could not find m_Dialog field on BlueprintCue via reflection.");
                 }
             }
 
@@ -250,6 +275,9 @@ namespace CraftingSystem
             bp.name = name;
 
             // Initialize minimum required fields to prevent WOTR UI exceptions
+            // « ComponentsArray » est une propriété publique adossée au champ privé « Components » : GetField,
+            // qui cherche parmi les champs, renvoie donc toujours null. Pas d'alerte (BUG-026) : son accesseur ne
+            // rend jamais null (« Components » ou tableau vide), l'initialisation est inutile.
             var componentsField = typeof(BlueprintScriptableObject).GetField("ComponentsArray", BindingFlags.Public | BindingFlags.Instance);
             if (componentsField != null && componentsField.GetValue(bp) == null) 
             {
@@ -267,6 +295,11 @@ namespace CraftingSystem
                          ?? cache.GetType().GetMethod("AddCachedBlueprint", new Type[] { typeof(SimpleBlueprint) })
                          ?? cache.GetType().GetMethod("AddCachedBlueprint", new Type[] { typeof(BlueprintGuid), typeof(SimpleBlueprint) });
 
+            if (addMethod == null)
+            {
+                // Trois signatures possibles selon la version du jeu : seule l'absence de toutes est une erreur.
+                Main.ModEntry?.Logger?.Error($"[CUSTOM_ENCHANTS] Méthodes 'AddBlueprint' et 'AddCachedBlueprint' introuvables sur '{cache.GetType().FullName}' : blueprint '{bp.name}' non enregistré dans CreateBlueprint.");
+            }
             if (addMethod != null)
             {
                 if (addMethod.GetParameters().Length == 1)
