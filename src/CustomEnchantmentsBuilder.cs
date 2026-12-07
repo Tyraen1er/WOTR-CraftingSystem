@@ -1333,6 +1333,9 @@ namespace CraftingSystem
             SetFieldOrLog(itemType, "m_Weight", bp, 0.2f);
             SetFieldOrLog(itemType, "m_Cost", bp, 10); // Prix de base symbolique, recalculé par le jeu
 
+            // Visuels de ceinture et porté (BUG-025)
+            ApplyUsableVisuals(bp, GetUsableVisualTemplate(UsableItemType.Scroll, bp.name));
+
             // Enregistrement
             ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(guid, bp);
             Main.ModEntry.Logger.Log($"[SCROLL-BUILD] Registered dynamic scroll GUID: {guid}");
@@ -1373,53 +1376,8 @@ namespace CraftingSystem
             SetFieldOrLog(itemType, "m_Weight", bp, 1.0f);
             SetFieldOrLog(itemType, "m_Cost", bp, 100);
 
-            // Fetch a vanilla wand to copy its vital components and visuals
-            try
-            {
-                var bpCache = ResourcesLibrary.BlueprintsCache;
-                var cacheType = bpCache.GetType();
-                var loadedField = GetFieldOrLog(cacheType, "m_LoadedBlueprints", bpCache, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, bp.name);
-                if (loadedField != null)
-                {
-                    var loadedDict = loadedField.GetValue(bpCache) as System.Collections.IDictionary;
-                    BlueprintItemEquipmentUsable template = null;
-                    if (loadedDict != null)
-                    {
-                        foreach (System.Collections.DictionaryEntry entry in loadedDict)
-                        {
-                            // Entry value is typically a BlueprintCacheEntry or directly the Blueprint
-                            object val = entry.Value;
-                            var bpProp = val?.GetType().GetProperty("Blueprint", BindingFlags.Public | BindingFlags.Instance);
-                            object actualBp = bpProp != null ? bpProp.GetValue(val) : val;
-
-                            if (actualBp is BlueprintItemEquipmentUsable wand && wand.Type == UsableItemType.Wand && wand.AssetGuid.ToString() != guid.ToString())
-                            {
-                                template = wand;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (template != null)
-                    {
-                        if (template.ComponentsArray != null)
-                        {
-                            bp.ComponentsArray = template.ComponentsArray.ToArray();
-                        }
-                        
-                        var equipmentType = typeof(Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipment);
-                        var visual = GetFieldOrLog(equipmentType, "m_EquipmentEntity", template, blueprintName: bp.name)?.GetValue(template);
-                        SetFieldOrLog(equipmentType, "m_EquipmentEntity", bp, visual);
-
-                        var visualAlt = GetFieldOrLog(equipmentType, "m_EquipmentEntityAlternatives", template, blueprintName: bp.name)?.GetValue(template);
-                        SetFieldOrLog(equipmentType, "m_EquipmentEntityAlternatives", bp, visualAlt);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Main.ModEntry.Logger.Error($"[WAND-BUILD] Failed to copy vanilla wand template: {ex.Message}");
-            }
+            // Visuals: fixed game template, no more live cache scan (BUG-025)
+            ApplyUsableVisuals(bp, GetUsableVisualTemplate(UsableItemType.Wand, bp.name));
 
             ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(guid, bp);
             return bp;
@@ -1456,8 +1414,50 @@ namespace CraftingSystem
             SetFieldOrLog(itemType, "m_DisplayNameText", bp, Helpers.CreateString($"{bp.name}.Name", $"Potion of {spell.Name}"));
             SetFieldOrLog(itemType, "m_DescriptionText", bp, spell.m_Description);
             SetFieldOrLog(itemType, "m_Weight", bp, 0.5f);
+
+            // Visuels de ceinture et porté (BUG-025)
+            ApplyUsableVisuals(bp, GetUsableVisualTemplate(UsableItemType.Potion, bp.name));
                     ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(guid, bp);
             return bp;
+        }
+
+        // BUG-025 : un objet bâti en mémoire n'a pas de visuel de ceinture. Le jeu lit m_BeltItemPrefab (PrefabLink)
+        // pour chaque objet en emplacement rapide (UnitViewHandsEquipment.UpdateBeltPrefabs) : nul, il lève une
+        // exception. Un blueprint chargé du jeu a toujours un PrefabLink, fût-il vide. On recopie les visuels d'un
+        // objet du jeu de même type ; sans modèle, un PrefabLink vide, que le jeu filtre sans erreur.
+        private static void ApplyUsableVisuals(BlueprintItemEquipmentUsable bp, BlueprintItemEquipmentUsable template)
+        {
+            var usableType = typeof(BlueprintItemEquipmentUsable);
+            var equipmentType = typeof(Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipment);
+
+            var beltPrefab = template != null
+                ? GetFieldOrLog(usableType, "m_BeltItemPrefab", bp, blueprintName: bp.name)?.GetValue(template) as Kingmaker.ResourceLinks.PrefabLink
+                : null;
+            SetFieldOrLog(usableType, "m_BeltItemPrefab", bp, beltPrefab ?? new Kingmaker.ResourceLinks.PrefabLink(), blueprintName: bp.name);
+
+            if (template != null)
+            {
+                SetFieldOrLog(equipmentType, "m_EquipmentEntity", bp, template.m_EquipmentEntity, blueprintName: bp.name);
+            }
+        }
+
+        // Modèles visuels du jeu, un par type d'objet utilisable fabriqué (jeu de base, hors DLC).
+        private static readonly Dictionary<UsableItemType, string> UsableVisualTemplates = new Dictionary<UsableItemType, string>
+        {
+            { UsableItemType.Wand, "a8db27761a048c54bbdc048e2c7a932e" },   // WandOfMagicMissile11
+            { UsableItemType.Potion, "d52566ae8cbe8dc4dae977ef51c27d91" }, // PotionOfCureLightWounds
+            { UsableItemType.Scroll, "cd635d5720937b044a354dba17abad8d" }   // ScrollOfCureLightWounds
+        };
+
+        private static BlueprintItemEquipmentUsable GetUsableVisualTemplate(UsableItemType type, string blueprintName)
+        {
+            if (!UsableVisualTemplates.TryGetValue(type, out string templateGuid)) return null;
+            var template = ResourcesLibrary.TryGetBlueprint(BlueprintGuid.Parse(templateGuid)) as BlueprintItemEquipmentUsable;
+            if (template == null)
+            {
+                Main.ModEntry.Logger.Error($"[ITEM-BUILD] Modèle visuel introuvable pour '{blueprintName}' ({type}, {templateGuid}) : visuel de ceinture vide.");
+            }
+            return template;
         }
 
         // Journalise un champ attendu introuvable (échec de réflexion) au lieu de le passer en silence.
@@ -1605,10 +1605,8 @@ namespace CraftingSystem
             var item = Helpers.CreateBlueprint<BlueprintItemEquipmentUsable>(guid.ToString(), baseName);
             item.Type = UsableItemType.Other;
             
-            // 6. CHARGES : Le champ 'Charges' public ne suffit pas toujours pour l'affichage/usage, 
-            // il faut forcer le champ interne 'm_Charges' via réflexion.
             item.Charges = charges;
-            SetFieldOrLog(typeof(BlueprintItemEquipmentUsable), "m_Charges", item, charges);
+            ApplyUsableVisuals(item, templateItem); // belt and worn visuals of the template (BUG-025)
             
             item.SpendCharges = true;
             item.RestoreChargesOnRest = true;
