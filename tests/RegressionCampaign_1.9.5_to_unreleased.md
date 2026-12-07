@@ -174,3 +174,16 @@ Le correctif est écrit (un fichier, `src/CustomEnchantmentsBuilder.cs`), non co
 | W4 | réussi | plus aucune ligne `get_BeltItemPrefab` (22 dans la session précédente), `m_Charges` ni `Failed to copy vanilla wand template` ; les quatre compteurs critiques à zéro ; `[CUSTOM_ENCHANTS]` à 44, soit les seuls messages d'inscription |
 
 Lecture du journal : la seule exception survient à la fermeture du jeu, dans `CameraRig.OnDisable` (code du jeu, aucune frame du mod). Elle figure déjà dans le journal de 22 h 45, donc antérieure au correctif, et sans conséquence : ne pas enquêter.
+
+### Reproduction de l'issue GitHub de NakedGranny (8 décembre 2026)
+
+Signalement reçu sur GitHub : une baguette de Cure Moderate Wounds (niveau de lanceur 3) fabriquée, placée en emplacement rapide, casse le papier-poupée (armes mal orientées, animation figée, réglages visuels inutilisables). Le jeu lit sur chaque objet porté une seconde référence, `m_EquipmentEntity`, que les objets fabriqués laissaient nulle ; le correctif de BUG-025 la recopie depuis un objet du jeu.
+
+| Test | À faire | Résultat |
+| --- | --- | --- |
+| X1 | fabriquer la baguette décrite et la placer en emplacement rapide ; ouvrir l'inventaire | réussi : papier-poupée normal |
+| X2 | ouvrir les réglages visuels du personnage (icône d'engrenage) | réussi : la fenêtre s'ouvre sans anomalie |
+| X3 | sauvegarder, revenir au menu principal, recharger | réussi : les personnages s'animent normalement ; deux chargements dans la session |
+| X4 | journal | réussi : aucune ligne `get_EquipmentEntity`, `CanChangeColor`, `RemoveItemEquipment`, `AddItemEquipment` ni `get_BeltItemPrefab`, dans le journal d'Unity comme dans celui de ToyBox ; seule l'exception de fermeture connue |
+
+« Tout normal » rapporté par l'utilisateur. Le journal confirme que la baguette « Cure Moderate Wounds (CL:3, SL:2) » a été fabriquée pendant la session. Visual Adjustments 2 n'est pas installé chez l'utilisateur : ce chemin repose sur la même référence, sans test direct.

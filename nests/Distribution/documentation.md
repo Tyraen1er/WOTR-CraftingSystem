@@ -36,6 +36,5 @@ Chaque étape est faite à la demande de l'utilisateur pour la version concerné
 2. Campagne de régression en jeu, propre à chaque version : celle de la 1.9.6 est `tests/RegressionCampaign_1.9.5_to_unreleased.md` (partie neuve, tests justifiés un par un, résultats renseignés dans le même fichier). La liste complète `tests/RegressionCampaign_HEAD_362a28d_to_HEAD.md` reste pour une mise à jour majeure. Toute nouvelle campagne s'écrit pour une exécution humaine : réalisable en acte 1, chaque test justifié, tout ce qui est prouvable hors du jeu prouvé hors du jeu.
 3. En cas d'échec : bloquer la release et notifier le nid responsable via son `inbox.md`.
 
-## Historique de la 1.9.6 (5 décembre 2026)
-
-Première release suivant cette procédure : tag `1.9.6` sur `9d94d0a`, archive SHA-256 `A13AD735…481D`, campagne réputée au vert par décision de l'utilisateur (B3 non d'actualité, A10 passé sans test). À retirer du nid une fois la release publiée.
+- Sortie avec tests non joués : la 1.9.7 est sortie alors que V7 et V8 de la campagne n'ont pas été testés, jugés redondants, sur ordre explicite de l'utilisateur. Les noter comme tels dans le tableau de résultats, sans les marquer réussis.
+- L'« identifiant du signalant » d'un bug (commentaire Nexus) est souvent absent du registre au moment de la release : ne pas inventer de nom dans le changelog, signaler le manque à l'utilisateur.

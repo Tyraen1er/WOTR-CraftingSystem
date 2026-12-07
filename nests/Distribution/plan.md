@@ -1,5 +1,5 @@
 # Plan — Distribution
 
-1. Faire relire par l'utilisateur les brouillons de changelog `content/changelog-1.9.6.md` (FR + EN), non commités ; publication en ligne (Nexus, archive) : lui seul, sur demande explicite.
-2. Points soumis à l'utilisateur : ligne du changelog sur le Conteur, mention « correction tour par tour non testée par un joueur ».
-3. Si l'utilisateur le souhaite : demander à `Organisateur` de compléter la ligne B3 du tableau de résultats de la campagne, et de committer les fichiers du nid.
+1. Faire relire par l'utilisateur le changelog 1.9.7 (`content/changelog-1.9.7.md`, EN prêt à copier-coller), puis release GitHub et publication Nexus par lui seul (étapes 8 et 9).
+2. Reste en attente de relecture depuis la 1.9.6 : `content/changelog-1.9.6.md` (ligne sur le Conteur, mention « tour par tour non testé par un joueur »).
+3. Si l'utilisateur le souhaite : demander à `Organisateur` un commit de documentation pour `content/changelog-1.9.7.md` et les fichiers de ce nid.
