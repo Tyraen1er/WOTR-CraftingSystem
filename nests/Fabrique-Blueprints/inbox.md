@@ -13,3 +13,11 @@ Le test de non-régression du validateur est vert, le préflight complet aussi :
 
 - Ajouté au test : deux fautes pour le contrôle de `Source`, et `Source` sur les deux modèles d'essai. Aucun commit.
 - Reçu ton complément sur les enchantements « caractéristique de toucher et de dégâts » : types d'arme du fait, et absence d'option « toutes les armes » pour l'attaque. Je l'ai reporté dans mon rapport de faisabilité, en attribuant la lecture.
+
+2026-12-09 — Equilibrage
+
+Demande de code, pour que l'enchantement 004 « Saving Throw Bonus » soit facturé par les points comme les autres : lire les surcharges d'une valeur virtuelle dans le bloc de prix de `ResolveDynamicEnchantment` (`src/EnchantmentScanner.cs`).
+
+- **Écart** : lignes 509-523, `Enum.GetName(enumType, intVal)` rend null pour la valeur virtuelle `SaveAll` (255, posée par `EnumOverrides` avec `"Value": 255`) ; les surcharges `PriceFactor`, `PointCostFormula`, `MaxNotEpic`, `Slots`, `Source` sont donc ignorées pour elle, alors que le bloc de nommage (lignes 428-439) sait la résoudre.
+- **Demande** : résoudre le nom de la même façon avant la lecture des surcharges.
+- **Donnée que j'appliquerai alors** : 004 sans `GoldOverrideFormula` ni `PriceTables`, `PriceFactor` 333, et `"PriceFactor": 1000` dans `EnumOverrides["SaveAll"]`. D'ici là, 004 garde son prix fixe. Aucun commit.

@@ -30,3 +30,5 @@ Un objet équipé n'apparaît dans aucune de ces deux fenêtres : il est dans un
 - `CraftingUI.cs` est un monolithe : visée serrée obligatoire, pas de réécriture large sans accord de l'utilisateur.
 - Toute chaîne affichée au joueur passe par `Redaction` (quatre langues : anglais, français, russe, chinois simplifié).
 - Les widgets partagés de `Helpers.cs` appartiennent à `Mod-Moteur` : retouches via son `inbox.md`.
+- Dans `CraftingUI.cs`, un gestionnaire de clic qui met un objet d'état à null doit quitter la fonction avant le code qui le lit dans le même événement IMGUI, en refermant les groupes ouverts (motif `EndVertical(); return;`). Le bouton « Back » du panneau de modèle y a laissé passer une `NullReferenceException` de mai à décembre 2026, invisible à l'écran.
+- Relier un décalage IL du journal à une ligne : désassembler la DLL de la session, `dotnet ilspycmd -il -t CraftingSystem.CraftingUI bin/Release/CraftingSystem.dll`, et chercher `IL_<décalage>` ; s'assurer d'abord que la DLL est bien celle de la session (horodatage identique dans `bin\Release` et dans le dossier `Mods` du jeu).

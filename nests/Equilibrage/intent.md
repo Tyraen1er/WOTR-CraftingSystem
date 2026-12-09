@@ -25,3 +25,4 @@ Gardien de la couche valeurs : formules de coût dynamiques, familles et paliers
 - Confirmer en jeu qu'« Unarmed Agile » est proposé sur une amulette, sans pénalité d'emplacement (ligne d'`Enchantments.csv` corrigée le 05/12/2026).
 - Tester en jeu l'enchantement d'arme « Attack and Damage Stat » (modèle 111), en mêlée et à distance, pour savoir si `WeaponDamageStatReplacement` et `AttackStatReplacement` fonctionnent.
 - Tester en jeu l'enchantement d'arme « Additional Force Damage » (modèle 113).
+- Confirmer en jeu que le prix des enchantements personnalisés suit le niveau de l'objet (correctif du 09/12/2026).

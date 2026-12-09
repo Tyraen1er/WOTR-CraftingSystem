@@ -203,10 +203,11 @@ Le filtre de source se règle dans l'atelier, « Source display » : TTRPG par d
 | Y5 | essayer +3d6, puis +5d6 | 4 points et 32 000 po, puis 6 points et 72 000 po |
 | Y6 | infobulle de l'arme enchantée | le nom complet (« … +1d6 ») et la description (« Ajoute 1d6 dégâts de force ») dans la langue du jeu |
 | Y7 | retirer « Additional Force Damage » de l'arme | l'arme reprend son nom et son infobulle d'avant, comme pour tout retrait |
-| Y8 | poser « Attack and Damage Stat » avec une caractéristique, puis lire l'infobulle | nom composé (« Toucher et dégâts : Force » en français) et description dans la langue du jeu ; prix : 2 points et 8 000 po |
+| Y8 | poser « Attack and Damage Stat » avec une caractéristique, puis lire l'infobulle | nom composé (« Toucher et dégâts : Force » en français) et description dans la langue du jeu ; 2 points, et un prix d'équivalent +2 qui suit le niveau de l'arme : 8 000 po sur une arme nue, 16 000 po sur une arme +1 |
 | Y9 | dans « Physical Attribute Bonus », ouvrir le sélecteur de caractéristique | les noms des caractéristiques sont traduits dans la langue du jeu |
 | Y10 | sur une amulette, puis sur un autre objet merveilleux, chercher « Unarmed Agile » | proposé sur l'amulette, sans pénalité d'emplacement ; absent ailleurs |
 | Y11 | journal du jeu, après la session | aucune ligne « has no Source » ; les quatre compteurs critiques à zéro |
+| Y12 | ouvrir le panneau d'un modèle (002, 109, 111 ou 113), régler un paramètre, presser « Back » | la liste des modèles revient, sans exception dans le journal |
 
 Non essayable en jeu à ce jour : le masquage d'une valeur d'énumération par sa source, aucune donnée ne l'utilisant. Limite connue : un modèle sélectionné avant un changement de filtre garde son panneau tant qu'on ne quitte pas l'onglet.
 
@@ -227,3 +228,12 @@ Jouée par l'utilisateur le 9 décembre 2026, session close à 21 h 19 ; journal
 | Y9 | réussi | |
 | Y10 | réussi | |
 | Y11 | en échec | aucune ligne « has no Source » ; mais cinq `NullReferenceException` dans `CraftingUI.DrawCustomEnchantmentGUI_Content` et trois envois automatiques de rapport, sans rien de visible à l'écran (BUG-028) |
+| Y12 | | |
+
+Seconde passe, après les correctifs du 9 décembre 2026 (BUG-028 : sortie propre du panneau par « Back » ; BUG-029 : neuf modèles facturés selon le niveau de l'objet). À rejouer : Y8, Y11 et Y12, plus un point de prix : « Additional Elemental Damage » +1d6 vaut 2 000 po sur une arme nue et 10 000 po sur une arme +2 ; « Additional Force Damage » +1d6, 8 000 po sur une arme nue et 16 000 po sur une arme +1. Multiplicateur de coût à 1.
+
+| Test | Résultat | Remarque |
+| --- | --- | --- |
+| Y8 (seconde passe) | | |
+| Y11 (seconde passe) | | |
+| Y12 (seconde passe) | | |

@@ -1,5 +1,5 @@
 # Plan
 
-1. Quand `Mod-Moteur` a adapté le test de non-régression à la règle de `Source` : relancer le validateur et son test, puis laisser `Fabrique-Blueprints` faire le prévol.
-2. Quand `Atelier-interface` écrit le filtre des modèles et des valeurs par source : fournir des données d'essai (109 en `TTRPG`, 111 et 113 en `Owlcat+`) et contrôler le résultat.
-3. [D5] pour le coût du 111 ; tests en jeu par l'utilisateur (`intent.md`, « One-off tasks ») ; commit par `Organisateur`.
+1. Quand `Fabrique-Blueprints` lit les surcharges d'une valeur virtuelle : écrire le 004 sans prix fixe ni table (`PriceFactor` 333, `"PriceFactor": 1000` dans `EnumOverrides["SaveAll"]`), lancer le validateur et son test.
+2. [D10] : selon le choix de l'utilisateur, laisser le 011 en prix fixe ou réécrire ses points et son facteur, puis lancer le validateur.
+3. Tests en jeu par l'utilisateur (`intent.md`, « One-off tasks ») ; commit par `Organisateur`.

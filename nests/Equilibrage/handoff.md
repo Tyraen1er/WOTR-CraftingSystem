@@ -1,5 +1,5 @@
 # Handoff — Equilibrage, 09/12/2026
 
-- État : fer froid (BUG-004) corrigé et validé en jeu ; « Unarmed Agile » réservé à l'amulette, à confirmer en jeu. Modèles 111 et 113 écrits avec leurs composants, textes de `Redaction` en quatre langues ; coût du 113 fixé par délégation de l'utilisateur (`DiceCount + 1` points, `2000 × (DiceCount + 1)²` po). `Source` sur tous les modèles, y compris les 13 du fichier legacy. Le validateur contrôle la `Source` et passe sur le dépôt ; le README dit la règle en une phrase. Aucun commit de ma part.
-- Prochaine étape : dès que `Mod-Moteur` a adapté le test de non-régression (au rouge depuis le contrôle de `Source`, comme prévu), le relancer ; puis prévol par `Fabrique-Blueprints` (`plan.md`).
-- Bloque : rien de mon côté. Reste chez les autres : test du validateur (`Mod-Moteur`), filtre de l'onglet des personnalisés (`Atelier-interface`), tests en jeu (111 en mêlée et à distance, 113, filtre, journal sans « has no Source »), commit (`Organisateur`). Décision ouverte : D5.
+- État : neuf modèles personnalisés (002, 003, 005, 010, 012, 109, 110, 111, 113) sont facturés par les points avec un `PriceFactor`, au lieu d'un prix fixe, selon la règle de l'utilisateur du 9 décembre ; prix inchangé sur un objet vierge, qui suit le niveau ailleurs. Préflight PASS, mod déployé. Le filtre par source de l'onglet des personnalisés est écrit, le test du validateur est adapté. Aucun commit de ma part.
+- Prochaine étape : le 004 dès que `Fabrique-Blueprints` lit les surcharges d'une valeur virtuelle ; le 011 selon D10 (`plan.md`).
+- Bloque : 004 (code du scanner, demandé par inbox) ; 011 (décision D10) ; tests en jeu du prix par l'utilisateur ; commit (`Organisateur`).
