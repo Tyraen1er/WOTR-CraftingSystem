@@ -2,11 +2,11 @@
 
 Session du 5 au 9 décembre 2026. `handoff.md` précédent lu puis vidé à l'arrivée.
 
-- **Enchantement personnalisé de dégâts de Force (source Owlcat+)** — ordre de l'utilisateur du 9/12 : composant écrit, prévol PASS, déclaration déposée chez `Equilibrage`, libellés demandés à `Redaction`, compte rendu à `Organisateur`.
-  - De moi : `src/WeaponForceDamageDice.cs` (dés de type `Force` sur l'arme enchantée, sans sous-type d'énergie) ; le lieur de types de la bibliothèque résout un type du mod lui-même. 109 inchangé.
-  - Attendu : `Equilibrage` écrit `Comp_AdditionalForceDamage` et le modèle 113 (aucun fait nécessaire) ; `Redaction` les textes. Puis prévol, test en jeu (dés de Force visibles, journal de combat).
-- **Enchantement 111 « Attack and Damage Stat »** : testé concluant ; source « Owlcat+ » sur 111 et 112 ; le filtre de source de l'onglet des personnalisés attend `Atelier-interface`.
-- **Règles de source** (décisions du 9/12) : code en place ; modèle sans `Source` masqué et journalisé ; surcharge par valeur. Le validateur d'`Equilibrage` doit suivre (voir sa boîte).
+- **Correctif livré le 9/12 (ordre de l'utilisateur)** : dans `src/EnchantmentScanner.cs` (+12 lignes), le bloc de prix de `ResolveDynamicEnchantment` résout les valeurs virtuelles d'énumération (`SaveAll`) avant de lire leurs surcharges, comme le bloc de nommage. Prévol PASS ; non commité ; compte rendu chez `Organisateur`.
+  - Effet nul avec la donnée actuelle ; il apparaît quand `Equilibrage` applique sa donnée sur 004 (facteur 333, `PriceFactor` 1000 dans `EnumOverrides["SaveAll"]`). À vérifier en jeu : « All Saves » vaut trois fois un jet seul en or.
+- **Enchantement 113 « Additional Force Damage »** : composant (`src/WeaponForceDamageDice.cs`), données d'`Equilibrage` et textes de `Redaction` en place et commités ; prévol PASS (41 modèles). Reste le test en jeu de l'utilisateur (dés de Force, mêlée et distance, journal de combat).
+- **Enchantement 111 « Attack and Damage Stat »** : testé concluant ; source « Owlcat+ » ; le filtre de source de l'onglet des personnalisés attend `Atelier-interface` ; textes définitifs écrits par `Redaction`.
+- **Règles de source** (décisions du 9/12) : code en place ; validateur d'`Equilibrage` aligné.
 - **BUG-025, BUG-026** : validés en jeu le 7/12, fonctionnalités cochées.
 - **En attente de l'utilisateur** : `[D2]` (soupçon BUG-024) dans `choices.md`.
-- **Git** : rien de commité ; `Organisateur` committera l'ensemble.
+- **Git** : seul `src/EnchantmentScanner.cs` est non commité.

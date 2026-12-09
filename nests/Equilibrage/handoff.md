@@ -1,5 +1,5 @@
 # Handoff — Equilibrage, 09/12/2026
 
-- État : neuf modèles personnalisés (002, 003, 005, 010, 012, 109, 110, 111, 113) sont facturés par les points avec un `PriceFactor`, au lieu d'un prix fixe, selon la règle de l'utilisateur du 9 décembre ; prix inchangé sur un objet vierge, qui suit le niveau ailleurs. Préflight PASS, mod déployé. Le filtre par source de l'onglet des personnalisés est écrit, le test du validateur est adapté. Aucun commit de ma part.
-- Prochaine étape : le 004 dès que `Fabrique-Blueprints` lit les surcharges d'une valeur virtuelle ; le 011 selon D10 (`plan.md`).
-- Bloque : 004 (code du scanner, demandé par inbox) ; 011 (décision D10) ; tests en jeu du prix par l'utilisateur ; commit (`Organisateur`).
+- État : tous les enchantements personnalisés dont le prix n'est pas fixe par conception sont facturés par les points avec un `PriceFactor` (002, 003, 004, 005, 010, 011, 012, 109, 110, 111, 113) : prix inchangé sur un objet vierge, qui suit le niveau ailleurs. 004 obtenu grâce à la lecture des surcharges d'une valeur virtuelle par le scanner (`Fabrique-Blueprints`) ; 011 limité à +5, +10, +15 et +20 par pas de 5. Préflight PASS, mod déployé. Aucun commit de ma part. Aucune décision ouverte.
+- Prochaine étape : tests en jeu par l'utilisateur (`intent.md`, « One-off tasks »), puis commit par `Organisateur`.
+- Bloque : rien de mon côté.

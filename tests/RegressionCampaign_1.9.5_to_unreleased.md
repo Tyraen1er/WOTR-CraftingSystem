@@ -230,7 +230,12 @@ Jouée par l'utilisateur le 9 décembre 2026, session close à 21 h 19 ; journal
 | Y11 | en échec | aucune ligne « has no Source » ; mais cinq `NullReferenceException` dans `CraftingUI.DrawCustomEnchantmentGUI_Content` et trois envois automatiques de rapport, sans rien de visible à l'écran (BUG-028) |
 | Y12 | | |
 
-Seconde passe, après les correctifs du 9 décembre 2026 (BUG-028 : sortie propre du panneau par « Back » ; BUG-029 : neuf modèles facturés selon le niveau de l'objet). À rejouer : Y8, Y11 et Y12, plus un point de prix : « Additional Elemental Damage » +1d6 vaut 2 000 po sur une arme nue et 10 000 po sur une arme +2 ; « Additional Force Damage » +1d6, 8 000 po sur une arme nue et 16 000 po sur une arme +1. Multiplicateur de coût à 1.
+Seconde passe, après les correctifs du 9 décembre 2026 (BUG-028 : sortie propre du panneau par « Back » ; BUG-029 : onze modèles facturés selon le niveau de l'objet, dont les jets de sauvegarde et le bonus de compétence). À rejouer : Y8, Y11 et Y12, plus des points de prix, multiplicateur de coût à 1 et hors majoration éventuelle d'objet merveilleux :
+
+- « Additional Elemental Damage » +1d6 : 2 000 po sur une arme nue, 10 000 po sur une arme +2.
+- « Additional Force Damage » +1d6 : 8 000 po sur une arme nue, 16 000 po sur une arme +1.
+- « Saving Throw Bonus » +2, sur un objet vierge : 4 000 po pour les trois sauvegardes, 1 332 po pour une seule.
+- « Skill Bonus » : quatre valeurs seulement (+5, +10, +15, +20), à 2 500, 10 000, 22 500 et 40 000 po sur un objet vierge.
 
 | Test | Résultat | Remarque |
 | --- | --- | --- |
