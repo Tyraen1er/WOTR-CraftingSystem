@@ -512,6 +512,18 @@ namespace CraftingSystem
                         try {
                             var enumType = Type.GetType(p.EnumTypeName);
                             if (enumType != null) enumName = Enum.GetName(enumType, intVal);
+                            // Valeur virtuelle (SaveAll...) : même résolution que le bloc de nommage, sinon ses surcharges sont ignorées.
+                            if (string.IsNullOrEmpty(enumName) && p.EnumOverrides != null)
+                            {
+                                foreach (var ovr in p.EnumOverrides)
+                                {
+                                    int? ovrValue = null;
+                                    if (ovr.Value is Newtonsoft.Json.Linq.JObject jo && jo["Value"] != null) ovrValue = (int)jo["Value"];
+                                    else if (ovr.Value is EnumOverrideData eod) ovrValue = eod.Value;
+                                    else if (ovr.Value is Dictionary<string, object> dict && dict.TryGetValue("Value", out object v)) ovrValue = Convert.ToInt32(v);
+                                    if (ovrValue.HasValue && ovrValue.Value == intVal) { enumName = ovr.Key; break; }
+                                }
+                            }
                         } catch {}
                     }
 
