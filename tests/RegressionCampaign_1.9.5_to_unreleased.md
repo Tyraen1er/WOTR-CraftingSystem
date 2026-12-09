@@ -237,8 +237,22 @@ Seconde passe, après les correctifs du 9 décembre 2026 (BUG-028 : sortie propr
 - « Saving Throw Bonus » +2, sur un objet vierge : 4 000 po pour les trois sauvegardes, 1 332 po pour une seule.
 - « Skill Bonus » : quatre valeurs seulement (+5, +10, +15, +20), à 2 500, 10 000, 22 500 et 40 000 po sur un objet vierge.
 
+Jouée par l'utilisateur le 9 décembre 2026, session close à 22 h 22 ; journal lu par `Organisateur`.
+
 | Test | Résultat | Remarque |
 | --- | --- | --- |
-| Y8 (seconde passe) | | |
-| Y11 (seconde passe) | | |
-| Y12 (seconde passe) | | |
+| Y8 (seconde passe) | réussi | « tout fonctionne » d'après l'utilisateur : les prix suivent le niveau de l'objet |
+| Y11 (seconde passe) | en échec | plus aucune exception dans l'onglet des personnalisés ; mais 33 aperçus fabriqués avec `Stat: 1 -> 'Strength'` (BUG-030), et 355 erreurs de formule `SpellMinCasterLevel` plus un échec de fabrication à l'ouverture du panneau de l'enchantement de sorts (BUG-031) |
+| Y12 (seconde passe) | réussi | aucune exception de `DrawCustomEnchantmentGUI_Content` dans le journal |
+
+Troisième passe, après le correctif attendu des deux défauts suivants :
+
+| Test | À faire | Attendu |
+| --- | --- | --- |
+| Y13 | ouvrir le panneau de « Saving Throw Bonus », de « Mental Attribute Bonus » et de « Skill Bonus », sans toucher au menu de caractéristique | la valeur proposée est la première de la liste : Fortitude, Intelligence, SkillMobility ; puis poser l'enchantement sans toucher au menu : il agit bien sur cette caractéristique |
+| Y14 | ouvrir le panneau de l'enchantement de sorts, choisir un sort, régler les valeurs | aucun ralentissement, et dans le journal aucune erreur `SpellMinCasterLevel` ni `Failed to construct custom blueprint` |
+
+| Test | Résultat | Remarque |
+| --- | --- | --- |
+| Y13 | | |
+| Y14 | | |

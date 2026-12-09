@@ -11,3 +11,11 @@ Deux défauts à inscrire au registre, trouvés par l'utilisateur dans sa campag
 - BUG-028 (numéro proposé) : exceptions dans l'onglet des enchantements personnalisés. Cinq `NullReferenceException` dans `CraftingUI.DrawCustomEnchantmentGUI_Content` pendant la session, après des aperçus de modèles (002, 109) et une pose d'enchantement ; rien de visible à l'écran pour l'utilisateur ; signature absente des journaux antérieurs. Routé vers `Atelier-interface`.
 - BUG-029 (numéro proposé) : le prix des enchantements personnalisés ignore le niveau d'altération de l'objet. « Attack and Damage Stat » est facturé 8 000 po fixes au lieu d'un équivalent +2 ; tous les modèles à prix fixe sont concernés. Routé vers `Equilibrage`.
 - Campagne de la 1.9.8 : neuf tests sur onze réussis ; résultats dans `tests/RegressionCampaign_1.9.5_to_unreleased.md`.
+
+2026-12-09 — Organisateur
+
+Deux autres défauts à inscrire au registre, trouvés par l'utilisateur puis par son journal en seconde passe de la campagne de la 1.9.8 (session close à 22 h 22) ; l'un et l'autre bloquent le tag.
+
+- BUG-030 (numéro proposé) : la valeur par défaut d'un sélecteur sans valeur déclarée est « Strength », hors de la liste. Vu dans « Saving Throw Bonus », « Mental Attribute Bonus » et « Skill Bonus ». Plus grave que l'affichage : l'aperçu, donc l'enchantement posé, est bâti sur cette valeur ; un joueur qui n'ouvre pas le menu obtient un bonus sur Strength. Cause : le « choix intelligent du défaut » de l'interface est inatteignable. Routé vers `Atelier-interface`.
+- BUG-031 (numéro proposé) : l'ouverture du panneau de l'enchantement de sorts produit 355 erreurs de formule (`SpellMinCasterLevel`) et un échec de fabrication de l'aperçu, remplacé par un blueprint de remplacement. Non vu par l'utilisateur, qui n'a rien noté ; routé vers `Atelier-interface` pour l'enquête.
+- BUG-028 et BUG-029 sont corrigés, non commités à cette heure : le bouton « Back » ne lève plus d'exception ; onze modèles sont facturés selon le niveau de l'objet.
