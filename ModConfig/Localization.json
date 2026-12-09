@@ -1536,6 +1536,18 @@
             "ruRU": "Характеристика",
             "zhCN": "属性"
         },
+        "ui_param_dicecount": {
+            "enGB": "Dice Count",
+            "frFR": "Nombre de dés",
+            "ruRU": "Количество костей",
+            "zhCN": "骰数"
+        },
+        "ui_param_dicetype": {
+            "enGB": "Dice Type",
+            "frFR": "Type de dé",
+            "ruRU": "Тип костей",
+            "zhCN": "骰型"
+        },
         "ui_param_descriptor": {
             "enGB": "Descriptor",
             "frFR": "Type de bonus",

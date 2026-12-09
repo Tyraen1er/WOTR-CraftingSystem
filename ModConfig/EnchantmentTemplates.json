@@ -357,6 +357,13 @@
     "zhCN": "<IncludeCategories>的威胁范围扩大<Value>"
   },
   {
+    "COMP_TYPE": "WeaponForceDamageDice",
+    "enGB": "Adds <ForceDamageDice> force damage",
+    "frFR": "Ajoute <ForceDamageDice> dégâts de force",
+    "ruRU": "Добавляет <ForceDamageDice> силового урона",
+    "zhCN": "附加<ForceDamageDice>力场伤害"
+  },
+  {
     "COMP_TYPE": "WeaponParametersAttackBonus",
     "enGB": "+<AttackBonus> <Descriptor> bonus to attack rolls with <m_WeaponBlueprint> <FlagCondition: Ranged, OnlyTwoHanded>",
     "frFR": "Bonus de <Descriptor> de +<AttackBonus> à l'attaque avec <m_WeaponBlueprint> <FlagCondition: Ranged, OnlyTwoHanded>",

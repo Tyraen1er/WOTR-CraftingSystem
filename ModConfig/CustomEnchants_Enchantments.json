@@ -1161,5 +1161,48 @@
         "FieldName": "Stat"
       }
     ]
+  },
+  {
+    "EnchantId": "113",
+    "BaseName": {
+      "enGB": "Additional Force Damage",
+      "frFR": "Dégâts de force supplémentaires",
+      "ruRU": "Дополнительный силовой урон",
+      "zhCN": "额外力场伤害"
+    },
+    "NameCompleted": {
+      "enGB": "Additional Force Damage +{DiceCount}{DiceType}",
+      "frFR": "Dégâts de force supplémentaires +{DiceCount}{DiceType}",
+      "ruRU": "Дополнительный силовой урон +{DiceCount}{DiceType}",
+      "zhCN": "额外力场伤害+{DiceCount}{DiceType}"
+    },
+    "Type": "Weapon",
+    "Source": "Owlcat+",
+    "Slots": [
+      "Weapon"
+    ],
+    "GoldOverrideFormula": "2000 * (DiceCount + 1) * (DiceCount + 1)",
+    "PointCostFormula": "DiceCount + 1",
+    "Components": [
+      "Comp_AdditionalForceDamage"
+    ],
+    "DynamicParams": [
+      {
+        "Name": "DiceCount",
+        "Min": 1,
+        "Max": 5,
+        "ComponentIndex": -1,
+        "FieldName": "ForceDamageDice.m_Rolls"
+      },
+      {
+        "Name": "DiceType",
+        "EnumTypeName": "Kingmaker.RuleSystem.DiceType, Assembly-CSharp",
+        "EnumOnly": [
+          "D6"
+        ],
+        "ComponentIndex": -1,
+        "FieldName": "ForceDamageDice.m_Dice"
+      }
+    ]
   }
 ]

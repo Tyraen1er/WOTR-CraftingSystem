@@ -334,6 +334,10 @@ namespace CraftingSystem
             try {
                 return base.BindToType(assemblyName, typeName);
             } catch {
+                // Type du mod lui-même (composant maison) : résolu dans notre assembly, quel que soit le nom d'assembly écrit.
+                var ownType = typeof(WOTRTypeBinder).Assembly.GetType(typeName);
+                if (ownType != null) return ownType;
+
                 // Si le type n'est pas trouvé, on essaie des namespaces alternatifs
                 var typesToTry = new List<string> {
                     typeName,

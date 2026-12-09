@@ -80,5 +80,12 @@
     "SubCategory": "None",
     "CheckWeaponTypes": true,
     "m_WeaponTypes": []
+  },
+  "Comp_AdditionalForceDamage": {
+    "$type": "CraftingSystem.WeaponForceDamageDice, CraftingSystem",
+    "ForceDamageDice": {
+      "m_Rolls": 0,
+      "m_Dice": "D6"
+    }
   }
 }
