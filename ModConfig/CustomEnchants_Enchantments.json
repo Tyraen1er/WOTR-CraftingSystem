@@ -59,7 +59,7 @@
     "Slots": [
       "Weapon"
     ],
-    "GoldOverrideFormula": "2000 * Bonus * Bonus",
+    "PriceFactor": 2000,
     "PointCostFormula": "Bonus",
     "Components": [
       "Comp_WeaponEnhancement"
@@ -92,7 +92,7 @@
     "Slots": [
       "Belt"
     ],
-    "GoldOverrideFormula": "1000 * Value * Value",
+    "PriceFactor": 1000,
     "PointCostFormula": "Value",
     "Components": [
       "Comp_EquipmentFeature"
@@ -306,7 +306,7 @@
     "Slots": [
       "Head"
     ],
-    "GoldOverrideFormula": "1000 * Value * Value",
+    "PriceFactor": 1000,
     "PointCostFormula": "Value",
     "Components": [
       "Comp_EquipmentFeature"
@@ -435,7 +435,7 @@
       "Neck",
       "Wrist"
     ],
-    "GoldOverrideFormula": "1000 * Value * Value",
+    "PriceFactor": 1000,
     "PointCostFormula": "Value",
     "Components": [
       "Comp_EquipmentFeature"
@@ -828,7 +828,7 @@
     "Slots": [
       "Weapon"
     ],
-    "GoldOverrideFormula": "2000 * DiceCount * DiceCount",
+    "PriceFactor": 2000,
     "PointCostFormula": "DiceCount",
     "Components": [
       "Comp_AdditionalDamage"
@@ -938,7 +938,7 @@
       "Wrist",
       "Weapon"
     ],
-    "GoldOverrideFormula": "2000 * Value * Value",
+    "PriceFactor": 2000,
     "PointCostFormula": "Value",
     "Components": [
       "Comp_EquipmentFeature"
@@ -1042,7 +1042,7 @@
     "Slots": [
       "Shoulders"
     ],
-    "GoldOverrideFormula": "1000 * Value * Value",
+    "PriceFactor": 1000,
     "PointCostFormula": "Value",
     "Components": [
       "Comp_EquipmentFeature"
@@ -1139,7 +1139,7 @@
     "Slots": [
       "Weapon"
     ],
-    "GoldOverrideFormula": "8000",
+    "PriceFactor": 2000,
     "PointCostFormula": "2",
     "Components": [
       "Comp_WeaponDamageStat",
@@ -1181,7 +1181,7 @@
     "Slots": [
       "Weapon"
     ],
-    "GoldOverrideFormula": "2000 * (DiceCount + 1) * (DiceCount + 1)",
+    "PriceFactor": 2000,
     "PointCostFormula": "DiceCount + 1",
     "Components": [
       "Comp_AdditionalForceDamage"
