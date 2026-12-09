@@ -3036,7 +3036,8 @@ namespace CraftingSystem
                             {
                                 var evalVars = GetEvaluationVariables(model);
                                 int defVal = p.GetMin(evalVars);
-                                object rawDefault = p.GetDefaultValue(evalVars);
+                                // Sans défaut déclaré, GetDefaultValue rend le minimum : on laisse la place aux choix ci-dessous
+                                object rawDefault = p.DefaultValue != null ? p.GetDefaultValue(evalVars) : null;
                                 if (rawDefault != null)
                                 {
                                     if (rawDefault is int rawInt)
