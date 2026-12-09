@@ -212,14 +212,18 @@ Non essayable en jeu à ce jour : le masquage d'une valeur d'énumération par s
 
 | Test | Résultat | Remarque |
 | --- | --- | --- |
-| Y1 | | |
-| Y2 | | |
-| Y3 | | |
-| Y4 | | |
-| Y5 | | |
-| Y6 | | |
-| Y7 | | |
-| Y8 | | |
-| Y9 | | |
-| Y10 | | |
-| Y11 | | |
+Jouée par l'utilisateur le 9 décembre 2026, session close à 21 h 19 ; journal lu par `Organisateur`.
+
+| Test | Résultat | Remarque |
+| --- | --- | --- |
+| Y1 | réussi | |
+| Y2 | réussi | |
+| Y3 | réussi | |
+| Y4 | réussi | |
+| Y5 | réussi | |
+| Y6 | réussi | |
+| Y7 | réussi | |
+| Y8 | en échec | prix faux : 8 000 po fixes, au lieu d'un équivalent +2 fonction du niveau de l'arme. Défaut commun aux enchantements personnalisés (BUG-029) |
+| Y9 | réussi | |
+| Y10 | réussi | |
+| Y11 | en échec | aucune ligne « has no Source » ; mais cinq `NullReferenceException` dans `CraftingUI.DrawCustomEnchantmentGUI_Content` et trois envois automatiques de rapport, sans rien de visible à l'écran (BUG-028) |

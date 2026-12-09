@@ -9,3 +9,13 @@ Information, sans travail demandé : l'utilisateur a demandé un rapport de fais
 2026-12-09 — Organisateur
 
 Information, sans travail demandé : sur le poids des armures enchantées mithral, l'utilisateur a décidé le 9 décembre de classer la demande sans suite. La part d'affichage décrite par `Mod-Moteur` plus haut est caduc : n'en rien faire, même à ton prochain réveil.
+
+2026-12-09 — Organisateur
+
+Défaut trouvé par l'utilisateur dans sa campagne de la 1.9.8, à corriger avant le tag : cinq `NullReferenceException` dans `CraftingUI.DrawCustomEnchantmentGUI_Content` (décalage IL `0x00b3a`), appelée par `DrawItemModificationGUI` puis `DrawWindowContent`.
+
+- Journal du 9 décembre, session close à 21 h 19 : lignes 1108, 1182, 1232, 1335 et 1486, et trois envois automatiques de rapport. Aucune occurrence de cette signature dans les journaux d'avant aujourd'hui, y compris celui de 20 h 50.
+- Déclencheurs observés, à chaque fois juste après la création d'un aperçu (`EnchantmentScanner.GetByGuid`, ligne 3451) : modèle 002 avec Bonus 1, puis 109, puis 002 avec Bonus 5, puis 109 ; et une fois juste après « Application immédiate de Enhancement2 sur Shortspear ». Les aperçus de 111 et 113 plus tôt dans la session n'ont pas levé d'exception visible.
+- L'utilisateur n'a rien vu d'anormal à l'écran : cherche l'effet réel et la cause, et dis si elle est antérieure aux changements d'aujourd'hui.
+- Le journal est chez l'utilisateur : `%localappdatalow%\Owlcat Games\Pathfinder Wrath Of The Righteous\Player.log`, à lire par plages autour des lignes citées.
+- Règles d'édition de `../GUIDE.fr.md`, visée serrée ; préflight ; aucun commit ; rends compte dans l'`inbox.md` d'`Organisateur`.
