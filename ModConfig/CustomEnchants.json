@@ -3,6 +3,7 @@
     "EnchantId": "001",
     "BaseName": "Model_EnergyResistance",
     "Type": "Other",
+    "Source": "TTRPG",
     "Components": [
       "Comp_EquipmentFeature"
     ],
@@ -28,6 +29,7 @@
     "EnchantId": "100",
     "BaseName": "Model_StatBonus_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Components": [
       "Comp_AddStatBonus"
     ],
@@ -60,6 +62,7 @@
     "EnchantId": "101",
     "BaseName": "Model_SaveBonus_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Components": [
       "Comp_AddStatBonus",
       "Comp_AddStatBonus",
@@ -92,6 +95,7 @@
     "EnchantId": "102",
     "BaseName": "Model_EnergyResistance_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Components": [
       "Comp_EnergyResistance"
     ],
@@ -117,6 +121,7 @@
     "EnchantId": "103",
     "BaseName": "Model_Metamagic_Ability",
     "Type": "ActivatableAbility",
+    "Source": "TTRPG",
     "Components": [],
     "DynamicParams": [
       { "Name": "MaxLevel", "Type": "Slider" },
@@ -128,6 +133,7 @@
     "EnchantId": "104",
     "BaseName": "Model_Metamagic_Buff",
     "Type": "Buff",
+    "Source": "TTRPG",
     "Components": [
       "Comp_MetamagicRod"
     ],
@@ -155,6 +161,7 @@
     "EnchantId": "105",
     "BaseName": "Métamagie à charges",
     "Type": "AbilityResource",
+    "Source": "TTRPG",
     "Components": [],
     "DynamicParams": [
       { "Name": "MaxLevel", "Type": "Slider" },
@@ -171,6 +178,7 @@
     "EnchantId": "106",
     "BaseName": "Métamagie à charges",
     "Type": "ActivatableAbility",
+    "Source": "TTRPG",
     "Components": [
       "Comp_ActivatableResource"
     ],
@@ -184,6 +192,7 @@
     "EnchantId": "107",
     "BaseName": "Métamagie à charges",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Components": [
       "Comp_AddFact"
     ],
@@ -197,6 +206,7 @@
     "EnchantId": "108",
     "BaseName": "Model_Metamagic_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Components": [
       "Comp_AutoMetamagic"
     ],
@@ -231,6 +241,7 @@
     "EnchantId": "109",
     "BaseName": "Model_AdditionalDamage",
     "Type": "WeaponEnchantment",
+    "Source": "TTRPG",
     "Components": [
       "Comp_AdditionalDamage"
     ],
@@ -265,6 +276,7 @@
     "EnchantId": "110",
     "BaseName": "Model_SpellDC",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Components": [
       "Comp_SpellSchoolDC"
     ],
@@ -308,6 +320,7 @@
     },
     "FeatureModelId": "101",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 5,
     "Slots": [
       "Shoulders"

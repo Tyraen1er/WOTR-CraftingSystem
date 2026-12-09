@@ -451,8 +451,10 @@ namespace CraftingSystem
                                                 : Helpers.GetString("ui_enum_" + enumName, enumName);
                                             resolvedVal = Helpers.GetLocalizedString(overrideObj, null, defaultFallback);
                                         }
-                                        else
+                                        else if (p.EnumTypeName.Contains("DamageEnergyType"))
                                             resolvedVal = Helpers.GetString("energy_" + enumName, enumName);
+                                        else
+                                            resolvedVal = Helpers.GetString("ui_enum_" + enumName, enumName);
                                     }
                                 }
                             }
@@ -497,6 +499,7 @@ namespace CraftingSystem
             int currentPriceFactor = model.PriceFactor;
             List<string> currentSlots = new List<string>(model.Slots);
             string currentPointFormula = model.PointCostFormula;
+            string currentSource = model.Source; // Surchargeable par valeur d'énumération (EnumOverrides)
 
             foreach (var p in model.DynamicParams)
             {
@@ -525,6 +528,7 @@ namespace CraftingSystem
                             if (jo["PriceFactor"] != null) currentPriceFactor = (int)jo["PriceFactor"];
                             if (jo["Slots"] != null) currentSlots = jo["Slots"].ToObject<List<string>>();
                             if (jo["PointCostFormula"] != null) currentPointFormula = (string)jo["PointCostFormula"];
+                            if (jo["Source"] != null) currentSource = (string)jo["Source"];
                         }
                         else if (ovrObj is EnumOverrideData eod)
                         {
@@ -532,6 +536,7 @@ namespace CraftingSystem
                             if (eod.PriceFactor.HasValue) currentPriceFactor = eod.PriceFactor.Value;
                             if (eod.Slots != null) currentSlots = eod.Slots;
                             if (!string.IsNullOrEmpty(eod.PointCostFormula)) currentPointFormula = eod.PointCostFormula;
+                            if (!string.IsNullOrEmpty(eod.Source)) currentSource = eod.Source;
                         }
                     }
                 }
@@ -542,7 +547,7 @@ namespace CraftingSystem
                 Guid = guid,
                 Name = fullDisplayName.Replace("  ", " ").Trim(),
                 Type = model.Type.Replace("Enchantment", ""),
-                Source = "Custom",
+                Source = string.IsNullOrEmpty(currentSource) ? "Custom" : currentSource,
                 PointString = model.EnchantmentCost.ToString(),
                 IsEnhancement = isEnhancement,
                 PriceFactor = currentPriceFactor,

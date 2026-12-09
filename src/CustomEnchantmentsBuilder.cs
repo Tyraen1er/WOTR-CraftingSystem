@@ -148,6 +148,7 @@ namespace CraftingSystem
         public string PointCostFormula;
         public int? Value;
         public int? MaskValue;
+        public string Source; // Surcharge de la source de l'enchantement pour cette valeur d'énumération
     }
 
     public class DynamicParam
@@ -305,6 +306,7 @@ namespace CraftingSystem
         public object BaseName;
         public object NameCompleted;
         public string Type; // WeaponEnchantment, ArmorEnchantment, Feature
+        public string Source; // Filtre de source de l'interface ("TTRPG", "Owlcat", "Owlcat+", "Mod") ; sans valeur : modèle masqué et journalisé au chargement
         public string EnchantNameKey;
         public string EnchantDescKey;
         public object Prefix;
@@ -459,6 +461,12 @@ namespace CraftingSystem
                     }
                     if (m.Type != "Feature" && (m.Slots == null || m.Slots.Count == 0)) {
                         Main.ModEntry.Logger.Warning($"[CUSTOM_ENCHANTS] VALIDATION WARNING: Model '{m.EnchantId}' has no slots defined. It will not appear in affinity displays.");
+                    }
+
+                    // Règle de l'utilisateur (9 décembre 2026) : un modèle sans Source ne doit pas apparaître.
+                    if (string.IsNullOrEmpty(m.Source)) {
+                        Main.ModEntry.Logger.Error($"[CUSTOM_ENCHANTS] Model '{m.EnchantId}' has no Source: it is hidden. Expected \"TTRPG\", \"Owlcat\", \"Owlcat+\" or \"Mod\".");
+                        m.Hidden = true;
                     }
                     
                     if (!isValid) {

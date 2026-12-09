@@ -5,7 +5,8 @@ Each formula is checked the way the game evaluates it (``FormulaEvaluator.Evalua
 ``EnchantmentScanner.ResolveDynamicEnchantment`` and ``CraftingUI.GetEvaluationVariables``
 in ``src/``): a formula rejected here would fail in game, where the only symptom is a
 value of -1. Every error names the file, the model and the field, quotes the formula,
-states the problem and says how to fix it.
+states the problem and says how to fix it. A model whose ``Source`` is missing or unknown is
+rejected too: the game hides it when the models are loaded.
 
 Run from the repository root:
 
@@ -33,6 +34,13 @@ FUNCTION_ORDER = ("MAX", "MIN", "ABS", "FLOOR", "CEIL", "ROUND")
 BOUND_FIELDS = ("Min", "Max", "DefaultValue")
 COST_FIELD = "PointCostFormula"
 GOLD_FIELD = "GoldOverrideFormula"
+
+# ---- Sources the game recognises (src/CustomEnchantmentsBuilder.cs, src/CraftingUI.cs) ----
+# A model without one is hidden when the models are loaded, with an error in the log.
+SOURCE_FIELD = "Source"
+ALLOWED_SOURCES = ("TTRPG", "Owlcat", "Owlcat+", "Mod")
+SOURCE_HINT = (f"set 'Source' to exactly one of {', '.join(ALLOWED_SOURCES)}: without a recognised "
+               "one, the model is hidden when the models are loaded and reported in the log")
 
 # ---- Variables the game provides (src/EnchantmentScanner.cs, src/CraftingUI.cs) ----
 # Min, Max and DefaultValue also receive the spell context, for a model that has a spell parameter.
@@ -349,7 +357,7 @@ class Report:
 
     def dump(self):
         for number, (location, where, formula, problem, fix) in enumerate(self.errors, 1):
-            print(f"  [ERROR {number}] {location}, {where}")
+            print(f"  [ERROR {number}] {location}{', ' + where if where else ''}")
             if formula:
                 print(f"      formula: {formula.strip()}")
             print(f"      problem: {problem}")
@@ -379,7 +387,26 @@ def check_formula(text, where, kind, allowed, model, param_names, has_spell_para
     return formula
 
 
+def check_source(source, where, report, location, required):
+    """The game hides a model whose Source is missing or unknown: say it before compilation."""
+    if source is None and not required:
+        return
+    missing = source is None or (isinstance(source, str) and not source.strip())
+    if missing and required:
+        problem = "the model has no 'Source'"
+    elif missing:
+        problem = "'Source' is empty"
+    elif not isinstance(source, str) or source not in ALLOWED_SOURCES:
+        problem = f"'Source' is {source!r}, which the game does not recognise"
+    else:
+        return
+    report.add(location, where, "", problem, SOURCE_HINT)
+
+
 def check_model(location, model, report):
+    # 0. The source decides whether the game shows the model at all
+    check_source(model.get(SOURCE_FIELD), "", report, location, required=True)
+
     params = [p for p in (model.get("DynamicParams") or []) if isinstance(p, dict)]
     param_names = {p.get("Name") for p in params}
     is_rod = str(model.get("EnchantId", "")).strip() == ROD_MODEL_ID
@@ -420,13 +447,18 @@ def check_model(location, model, report):
         if isinstance(text, str) and text.strip():
             check_formula(text, field, kind, allowed, model, param_names, has_spell_param, report, location)
 
-    # 3. Cost formulas hidden in the enumeration overrides of a parameter
+    # 3. Enumeration overrides of a parameter: their source, then their cost formula
     for param in params:
         overrides = param.get("EnumOverrides")
         if not isinstance(overrides, dict):
             continue
         for key, override in overrides.items():
-            text = override.get(COST_FIELD) if isinstance(override, dict) else None
+            if not isinstance(override, dict):
+                continue
+            if SOURCE_FIELD in override:
+                check_source(override[SOURCE_FIELD], f"parameter {param.get('Name')!r}, EnumOverrides[{key!r}]",
+                             report, location, required=False)
+            text = override.get(COST_FIELD)
             if isinstance(text, str) and text.strip():
                 where = f"parameter {param.get('Name')!r}, EnumOverrides[{key!r}], {COST_FIELD}"
                 check_formula(text, where, "cost", cost_allowed, model, param_names, has_spell_param,

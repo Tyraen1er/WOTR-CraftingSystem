@@ -13,6 +13,7 @@
     },
     "FeatureModelId": "102",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 30,
     "Slots": [
       "Body",
@@ -53,6 +54,7 @@
       "ruRU": "+{Bonus} Усиление"
     },
     "Type": "Weapon",
+    "Source": "TTRPG",
     "MaxNotEpic": 5,
     "Slots": [
       "Weapon"
@@ -85,6 +87,7 @@
     },
     "FeatureModelId": "100",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 6,
     "Slots": [
       "Belt"
@@ -167,6 +170,7 @@
     },
     "FeatureModelId": "101",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 5,
     "Slots": [
       "Shoulders"
@@ -297,6 +301,7 @@
     },
     "FeatureModelId": "100",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 6,
     "Slots": [
       "Head"
@@ -376,6 +381,7 @@
       "ruRU": "Метамагия {Metamagic} ({Charges} зар., Макс. ур. {MaxLevel})"
     },
     "Type": "WeaponEnchantment",
+    "Source": "TTRPG",
     "Slots": [],
     "FeatureModelId": "107",
     "GoldOverrideFormula": "2000 * MaxLevel * Charges",
@@ -421,6 +427,7 @@
     },
     "FeatureModelId": "100",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 5,
     "Slots": [
       "Armor",
@@ -538,6 +545,7 @@
     },
     "FeatureModelId": "100",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 10,
     "Slots": [
       "Head",
@@ -684,6 +692,7 @@
       "ruRU": "Постоянная {Metamagic} {Metamagic2} {Metamagic3}"
     },
     "Type": "WeaponEnchantment",
+    "Source": "TTRPG",
     "Slots": [
       "Weapon",
       "Armor",
@@ -728,6 +737,7 @@
       "ruRU": "Метамагический скипетр {Metamagic} ({Grade}, {Charges} зар.)"
     },
     "Type": "UsableItem",
+    "Source": "TTRPG",
     "Slots": [
       "Other"
     ],
@@ -814,6 +824,7 @@
       "ruRU": "+{DiceCount}{DiceType} урона {Element}"
     },
     "Type": "Weapon",
+    "Source": "TTRPG",
     "Slots": [
       "Weapon"
     ],
@@ -919,6 +930,7 @@
       "ruRU": "+{Value} к СЛ ({School}, {Descriptor})"
     },
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 5,
     "Slots": [
       "Head",
@@ -1025,6 +1037,7 @@
     },
     "FeatureModelId": "101",
     "Type": "Other",
+    "Source": "TTRPG",
     "MaxNotEpic": 5,
     "Slots": [
       "Shoulders"
@@ -1059,6 +1072,7 @@
       "ruRU": "{Spell} ({Charges}/день, УКС {CasterLevel}, СЛ {DC})"
     },
     "Type": "Other",
+    "Source": "TTRPG",
     "Slots": [],
     "GoldOverrideFormula": "SpellLevel * CasterLevel * 1800 * Charges / 5",
     "PointCostFormula": "MAX(SpellLevel, 1)",

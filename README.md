@@ -108,6 +108,7 @@ The GUID encoding structure (32 hex characters):
 
 ### Data Configurations (ModConfig/)
 - `CustomEnchants.json` (and split files `CustomEnchants_*.json`): Configures dynamic enchantment models, their components, editable properties, and cost formulas.
+- Every model of the `CustomEnchants` files carries a `Source` (`TTRPG`, `Owlcat`, `Owlcat+` or `Mod`), which an enum value may override through a `Source` in its `EnumOverrides` entry; a model without one is hidden at load and reported in the log.
 - `Enchantments.json`: Core index of vanilla and homebrew static enchantments (compiled from `Enchantments.csv`).
 - `EnchantmentTemplates.json`: Mapping of blueprint component types to string templates with placeholders used to generate descriptions.
 - `EnchantmentDescriptionGlossary.json`: Translation mappings for technical terms, stats, and enums used in generated descriptions.

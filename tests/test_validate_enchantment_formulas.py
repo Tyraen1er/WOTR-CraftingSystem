@@ -42,13 +42,15 @@ FAULTS = [
     ("110", "Value.Min", "= School + 1", "in a loop"),
     ("110", "School.None", "Value * Bar", "unknown variable 'Bar'"),
     ("012", "Value.Min", "= SpellLevel", "no parameter of type 'Spell'"),
+    ("004", "Source", "owlcat+", "does not recognise"),
+    ("013", "Source", None, "has no 'Source'"),
 ]
 EXPECTED_ERRORS = len(FAULTS) - 1
 
 # Forms the game accepts: the validator must let them through.
 TOLERATED = [
     {
-        "EnchantId": "T1", "BaseName": {"enGB": "Tolerated"}, "Type": "Other",
+        "EnchantId": "T1", "BaseName": {"enGB": "Tolerated"}, "Type": "Other", "Source": "TTRPG",
         "DynamicParams": [
             {"Name": "Max", "Type": "Slider", "Min": 1, "Max": 10},
             {"Name": "Value", "Type": "Slider", "Min": "1 + 1", "Max": "10", "DefaultValue": "5."},
@@ -61,7 +63,7 @@ TOLERATED = [
                                "+ MetamagicCount + PriceTable.T.Value",
     },
     {
-        "EnchantId": "T2", "Type": "Other",
+        "EnchantId": "T2", "Type": "Other", "Source": "TTRPG",
         "DynamicParams": [{"Name": "Value", "Type": "Slider"}, {"Name": "Spell", "Type": "Spell"}],
         "PointCostFormula": " ", "GoldOverrideFormula": "",
     },

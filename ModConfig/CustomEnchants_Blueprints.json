@@ -3,6 +3,7 @@
     "EnchantId": "100",
     "BaseName": "Model_StatBonus_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_AddStatBonus"
@@ -31,6 +32,7 @@
     "EnchantId": "101",
     "BaseName": "Model_SavingThrows_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_AddStatBonus",
@@ -86,6 +88,7 @@
     "EnchantId": "102",
     "BaseName": "Model_Resist_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_EnergyResist"
@@ -112,6 +115,7 @@
     "EnchantId": "103",
     "BaseName": "Model_Metamagic_Ability",
     "Type": "ActivatableAbility",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [],
     "DynamicParams": []
@@ -120,6 +124,7 @@
     "EnchantId": "104",
     "BaseName": "Model_Metamagic_Buff",
     "Type": "Buff",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_MetamagicRod"
@@ -149,6 +154,7 @@
     "EnchantId": "105",
     "BaseName": "Model_Metamagic_Resource",
     "Type": "AbilityResource",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [],
     "DynamicParams": [
@@ -164,6 +170,7 @@
     "EnchantId": "106",
     "BaseName": "Model_Metamagic_Ability_Charged",
     "Type": "ActivatableAbility",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_ActivatableResource"
@@ -174,6 +181,7 @@
     "EnchantId": "107",
     "BaseName": "Model_Metamagic_Feature_Charged",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_AddFact"
@@ -191,6 +199,7 @@
     "EnchantId": "108",
     "BaseName": "Model_Metamagic_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_AutoMetamagic"
@@ -226,6 +235,7 @@
     "EnchantId": "110",
     "BaseName": "Model_SpellDC_Feature",
     "Type": "Feature",
+    "Source": "TTRPG",
     "Hidden": true,
     "Components": [
       "Comp_SpellSchoolDC"
@@ -263,6 +273,7 @@
     },
     "FeatureModelId": "100",
     "Type": "Other",
+    "Source": "TTRPG",
     "Hidden": true,
     "MaxNotEpic": 100,
     "Slots": [
