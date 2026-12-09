@@ -4,6 +4,20 @@
 
 D5 d'`Equilibrage` (`../Equilibrage/choices.md`), à trancher après le test en jeu du modèle, en mêlée et à distance.
 
+### E5 — Faut-il livrer l'enchantement d'essai 111 « Attack and Damage Stat » dans la 1.9.8 ?
+
+Faits : il est sur `main`, en `Owlcat+`, avec son coût provisoire (2 points et 8 000 po, l'équivalent d'une altération +2) ; son effet a été confirmé en jeu par l'utilisateur auprès de `Fabrique-Blueprints` ; son coût définitif (`E3`) n'est pas tranché ; il ne paraît que sous les filtres « Owlcat+ » et « Tout ».
+
+- Option a : le livrer tel quel, dit « en essai » dans le changelog ; son coût pourra changer dans une version ultérieure. À choisir si le coût provisoire ne gêne pas.
+- Option b : le masquer avant le tag (une ligne de donnée, `Equilibrage`), et le dévoiler quand son coût est tranché.
+
+### E6 — Tag et archive de la 1.9.8 : maintenant, ou après les tests en jeu ?
+
+Faits : les nouveautés de la 1.9.8 (filtre de source, « Additional Force Damage ») n'ont pas été essayées en jeu (tests Y1 à Y7 de la campagne). La procédure de release place la campagne avant le tag ; l'étape 2 de la checklist est la seule décision de l'utilisateur.
+
+- Option a : tout préparer maintenant (version, tag, archive, changelog) ; l'utilisateur publie après ses tests ; en cas de défaut, correctif puis remplacement du tag avant publication. À choisir s'il teste bientôt.
+- Option b : préparer maintenant le préflight et le changelog seulement ; version, tag et archive après les tests.
+
 ## Projects on hold
 
 ### Campagne de tests en partie neuve (1.9.5 → version en préparation)

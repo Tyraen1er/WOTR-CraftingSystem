@@ -12,3 +12,10 @@ Idée de l'utilisateur des 7 et 8 décembre 2026, à l'image de Death's Consonan
 
 - Faisable, sans patch : dégâts sur toute arme par la donnée seule ; attaque par un fait imbriqué, avec une dizaine de lignes chez `Fabrique-Blueprints` pour toutes les armes. Puis le coût et les textes. Rapport : `content/rapport-faisabilite-caracteristique-attaque-degats.md`.
 - L'enchantement vanilla de Death's Consonant est déjà au catalogue (`MapPlaningBardicheEnchantment`, source « Owlcat+ »), avec son attaque limitée à la bardiche et à la pioche lourde.
+
+### Poids des armures enchantées mithral
+
+Idée de l'utilisateur du 9 décembre 2026 : moitié du poids tant que le mithral est posé, poids normal au retrait ; aucun travail autorisé à ce stade.
+
+- Faisable par un petit patch chez `Mod-Moteur` (postfix existant sur `ItemEntity.TotalWeight`), plus un complément d'affichage chez `Atelier-interface` ; souple au retrait par construction. Rapport : `content/rapport-faisabilite-poids-mithral.md`.
+- Décision de l'utilisateur du 9 décembre 2026 : classé sans suite, le gain étant jugé mince face au coût (une armure portée ne compte pas dans l'encombrement ; l'enchantement du jeu se comporte pareil). Il répondra lui-même au joueur qui l'a demandé ; pas de ligne de FAQ. Ne pas relancer sans sa demande.
