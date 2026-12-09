@@ -5,6 +5,7 @@ Gardien de la couche valeurs : formules de coût dynamiques, familles et paliers
 ## Lasting features
 
 - [x] `validate_enchantment_formulas.py` refuse avant toute compilation toute formule qui échouerait en jeu (variable inconnue, syntaxe hors de portée de l'évaluateur, boucle de dépendance) et, pour chaque erreur, dit où elle se trouve, ce qui est faux et comment corriger.
+- [ ] Chaque enchantement issu d'un modèle personnalisé porte la source de son modèle, que la valeur d'une énumération peut surcharger ; un modèle sans source ne paraît pas et laisse un message dans les journaux ; le filtre de source masque les modèles et les valeurs qu'il n'autorise pas. Les modèles existants sont en `TTRPG`, « Additional Elemental Damage » (109) compris ; une variante « Force Damage », du même type de dégâts que « Force Missile », est voulue en `Owlcat+`.
 
 ## Working rules
 
@@ -16,8 +17,11 @@ Gardien de la couche valeurs : formules de coût dynamiques, familles et paliers
 - `validate_enchantment_formulas.py` doit passer (aucune variable inconnue, aucune dépendance circulaire) avant toute compilation ; le préflight de `Mod-Moteur` l'exécute. Il reproduit le jeu (`FormulaEvaluator`, `ResolveDynamicEnchantment`, `CraftingUI.GetEvaluationVariables`) : toute variable de formule nouvelle s'y ajoute en même temps qu'elle est négociée avec `Mod-Moteur`, `Fabrique-Blueprints` ou `Atelier-interface`, selon le nid propriétaire du code qui la fournit.
 - Le build ne déploie que les fichiers scindés `CustomEnchants_*.json` (la liste `ModFiles` du `.csproj` ne comprend pas `CustomEnchants.json`) : toute répartition de contenu doit tenir compte de cette liste.
 - Un bug routé se résout par hypothèses : cause probable, vérification ciblée, correctif minimal dans les données. Son origine se lit dans `../Retours-Utilisateurs/content/bugs.md`, pas sur le web ; les fichiers de données volumineux (`Enchantments.csv`, `CustomEnchants_*.json`) se consultent par grep et plages de lignes, jamais en entier ; sans hypothèse qui tienne après une trentaine d'appels d'outils, consigner l'état dans `handoff.md` et demander à l'utilisateur.
+- Édition des données : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche (ni reformatage ni réordonnancement de `Enchantments.csv` ni des `CustomEnchants_*.json`), style du fichier, contrats entre nids, escalade par `inbox.md`. Contrats de ce nid : colonnes de `Enchantments.csv` que lit `convert_csv_to_json.py`, schémas des `CustomEnchants_*.json` et de `buyable_accessories.json`, lus par `Fabrique-Blueprints`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
 ## One-off tasks
 
 - Confirmer en jeu qu'« Unarmed Agile » est proposé sur une amulette, sans pénalité d'emplacement (ligne d'`Enchantments.csv` corrigée le 05/12/2026).
+- Tester en jeu l'enchantement d'arme « Attack and Damage Stat » (modèle 111), en mêlée et à distance, pour savoir si `WeaponDamageStatReplacement` et `AttackStatReplacement` fonctionnent.
+- Tester en jeu l'enchantement d'arme « Additional Force Damage » (modèle 113).

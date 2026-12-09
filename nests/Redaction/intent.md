@@ -14,6 +14,7 @@ Rédaction et localisation des textes joueur : Localization.json (anglais, fran�
 - Notifier `Atelier-interface` via son `inbox.md` quand une clé nouvelle doit s'afficher dans l'interface, et `Mod-Moteur` quand un texte de log est concerné.
 - Lire avec parcimonie : chercher d'abord (grep) dans `EnchantmentTemplates.json`, `Localization.json` et `EnchantmentDescriptionGenerator.cs`, puis lire la seule plage utile (offset/limit). Pour vérifier un type de composant ou un champ utilisé dans un gabarit, consulter de la même façon `WOTR-code/`, la référence C# décompilée du jeu (méthode : `../Fabrique-Blueprints/documentation/decompiler-le-jeu.md`).
 - La terminologie respecte Pathfinder 1e dans chaque langue (dons, sorts, objets, caractéristiques).
+- Édition des textes : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche, style du fichier, contrats entre nids, escalade par `inbox.md`. Contrats de ce nid : clés de `Localization.json` que lit le code des autres nids.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
 ## One-off tasks

@@ -1,7 +1,7 @@
-# Session du 5 décembre 2026
+# Session du 9 décembre 2026
 
-- `BuffDescriptorImmunity` : second gabarit mort supprimé d'`EnchantmentTemplates.json` (option A) ; 251 gabarits.
-- `UnarmedAgileEnchantment` : description manuelle en quatre langues (`desc_UnarmedAgileEnchantment`, `Localization.json` à 329 clés), lue par l'étape 2 de `DescriptionManager.cs` (restituée `Official`) ; affichage validé en jeu, dans l'atelier comme dans l'infobulle (filtre corrigé par `Atelier-interface`).
-- Clôture : D1 close, valeur `Manual` mise en projet en réserve ; note de développement exclue de l'infobulle sur décision de l'utilisateur (notée dans `documentation.md`) ; textes ruRU et zhCN publiés tels quels.
-- En attente : relecture de `desc_UnarmedAgileEnchantment` par Tyrtyt21 et NoFires après publication (étape du plan).
-- Boîte de réception vide ; rien commité (politique Git) ; script de contrôle : `C:\Users\emman\AppData\Local\Temp\opencode\redaction-check.ps1`, hors dépôt.
+- Ordre de l'utilisateur, chaîne `Fabrique-Blueprints` → Redaction : enchantement « Additional Force Damage » (modèle 113, Owlcat+).
+- Écrit dans mes fichiers : gabarit `WeaponForceDamageDice` dans `EnchantmentTemplates.json` (l. 359-365, « Adds <ForceDamageDice> force damage », 252 gabarits) ; clés `ui_param_dicecount`/`ui_param_dicetype` dans `Localization.json` (l. 1539-1550, 332 clés) ; « force damage » = dégâts de force / силовой урон / 力场伤害, termes du jeu.
+- Libellés du 113 (`BaseName`, `NameCompleted`) et textes définitifs du 111 déposés dans l'`inbox.md` d'`Equilibrage` ; `EnumOverrides` inutile pour `D6` ; `desc_custom_111` inchangée, sa sémantique confirmée par `Equilibrage`.
+- Préflight PASS ; compte rendu déposé dans l'`inbox.md` d'`Organisateur` ; ma boîte de réception vidée (trois messages traités).
+- RuRU et zhCN des textes neufs : relecture par Tyrtyt21 et NoFires après publication (étape du plan). Rien commité (politique Git).

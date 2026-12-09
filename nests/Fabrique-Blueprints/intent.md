@@ -7,13 +7,15 @@ Spécialiste de la couche blueprints du jeu : scanners d'assets, cache de sorts,
 - [x] `WOTR-code/` contient la référence C# décompilée des assemblys du jeu que le mod référence, à jour de la version installée, et n'est ni compilé ni versionné.
 - [x] L'effet posé sur le porteur d'un sceptre métamagique (buff et capacité) porte le nom, la description et l'icône du sceptre, sans texte propre.
 - [x] Un accessoire « vierge » acheté à l'atelier ne confère rien de son original et n'en garde, parmi les restrictions d'équipement, que celle de contenu téléchargeable.
-- [ ] Un objet fabriqué (baguette, rouleau, potion, sceptre) placé en emplacement rapide ne lève aucune exception et garde son icône.
+- [x] Un objet fabriqué (baguette, rouleau, potion, sceptre) placé en emplacement rapide ne lève aucune exception et garde son icône.
+- [x] Un enchantement d'arme fait toucher et blesser avec la caractéristique de son choix, en mêlée et à distance (modèle 111).
+- [ ] Un enchantement personnalisé de dégâts de Force, source « Owlcat+ », inflige des dés de type Force.
 
 ## Working rules
 
 ### Frontières
 
-- Périmètre technique strict : `src/` UnifiedScanner.cs, EnchantmentScanner.cs, ItemScanner.cs, SpellScanner.cs, CustomEnchantmentsBuilder.cs, DynamicGuidHelper.cs, CustomItemBuilder.cs, SpellcastingPatches.cs, BlueprintDumper.cs, EnchantmentDumper.cs, StorytellerDumper.cs, WeaponDump.cs, EnchantmentDebug.cs ; `ModConfig/SpellCache.json` ; `tests/Decompile-GameReference.ps1` et `dotnet-tools.json` ; `WOTR-code/`.
+- Périmètre technique strict : `src/` UnifiedScanner.cs, EnchantmentScanner.cs, ItemScanner.cs, SpellScanner.cs, CustomEnchantmentsBuilder.cs, WeaponForceDamageDice.cs, DynamicGuidHelper.cs, CustomItemBuilder.cs, SpellcastingPatches.cs, BlueprintDumper.cs, EnchantmentDumper.cs, StorytellerDumper.cs, WeaponDump.cs, EnchantmentDebug.cs ; `ModConfig/SpellCache.json` ; `tests/Decompile-GameReference.ps1` et `dotnet-tools.json` ; `WOTR-code/`.
 - Ne jamais toucher aux mécaniques de craft ni à la suite de vérification (`Mod-Moteur`), à l'interface (`Atelier-interface`), aux valeurs du catalogue (`Equilibrage`) ni aux textes (`Redaction`) : communiquer via `inbox.md`.
 - Avec `Equilibrage`, le schéma JSON des modèles (`CustomEnchants_*.json`) se négocie : ce nid lit, `Equilibrage` rédige les valeurs ; ne jamais les modifier soi-même. Toute variable nouvelle offerte aux formules (`ResolveDynamicEnchantment`) lui est annoncée, son validateur devant la reproduire.
 - Le format de GUID `c2af` est un invariant de compatibilité des sauvegardes (le mod ne se désinstalle pas proprement) : aucune évolution du format sans décision explicite de l'utilisateur.
@@ -27,6 +29,9 @@ Spécialiste de la couche blueprints du jeu : scanners d'assets, cache de sorts,
 - Lire avec parcimonie, dans `WOTR-code/` comme dans le mod : chercher d'abord (grep, glob), puis lire la seule plage utile (offset/limit). Ne pas lire en entier `CustomEnchantmentsBuilder.cs`, un type du jeu ni `WOTR-code/blueprint_dumps.txt`, et ne pas relire deux fois un même fichier en entier.
 - L'origine d'un bug routé se lit dans `../Retours-Utilisateurs/content/bugs.md` ; ni le web ni les journaux de Steam n'en sont des sources. Un complément se demande à `Retours-Utilisateurs` ; le journal du jeu ne se lit jamais en entier.
 - Résoudre un bug par hypothèses : formuler une cause probable, la vérifier par un moyen ciblé, corriger au plus près. Sans hypothèse qui tient après une trentaine d'appels d'outils, consigner l'état dans `handoff.md` et demander à l'utilisateur plutôt que d'élargir l'exploration ; tenir `handoff.md` à jour à chaque étape du plan.
+- Édition du code : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche, style du fichier, contrats entre nids, escalade par `inbox.md`. Contrats de ce nid : format de GUID `c2af`, lecture des `CustomEnchants_*.json` et de `buyable_accessories.json`, dont `Equilibrage` est rédacteur.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
 ## One-off tasks
+
+- Enchantement personnalisé de dégâts de Force, source « Owlcat+ » (ordre du 9 décembre 2026) : des dés de type Force sur l'arme, sans sous-type d'énergie.

@@ -1,5 +1,9 @@
 ## Open decisions
 
+### E3 — Coût définitif du modèle d'essai 111 ?
+
+D5 d'`Equilibrage` (`../Equilibrage/choices.md`), à trancher après le test en jeu du modèle, en mêlée et à distance.
+
 ## Projects on hold
 
 ### Campagne de tests en partie neuve (1.9.5 → version en préparation)

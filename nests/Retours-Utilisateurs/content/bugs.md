@@ -44,6 +44,7 @@ Lien vers un message : `https://www.nexusmods.com/pathfinderwrathoftherighteous/
 - Correctif et décisions de l'utilisateur du 07/12 : le clone vierge ne garde que la restriction de contenu téléchargeable (8 originaux) ; celles de classe, d'alignement, de personnage principal et de caractéristique sont retirées (26 originaux) ; tout champ attendu introuvable produit une erreur `[CUSTOM_ENCHANTS]` dans `src/ItemScanner.cs` et `src/CustomItemBuilder.cs`. Prévol PASS.
 - Validé en jeu par l'utilisateur le 07/12/2026 (V1 à V6, V9, V10 réussis ; V7 et V8 non testés, jugés redondants).
 - À annoncer en note de version : les accessoires vierges déjà possédés perdent leurs pouvoirs et leurs restrictions au chargement de la sauvegarde.
+- Réponse préparée le 08/12/2026 et remise à l'utilisateur pour publication.
 - Statut : corrigé en 1.9.7, validé en jeu.
 
 ### BUG-027 — Issue GitHub #8 : animation du personnage figée, armes désorientées

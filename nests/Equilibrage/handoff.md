@@ -1,5 +1,5 @@
-# Handoff — Equilibrage, 05/12/2026
+# Handoff — Equilibrage, 09/12/2026
 
-- État : fer froid (BUG-004) corrigé dans `Enchantments.csv` et validé en jeu par l'utilisateur (test A4) ; « Unarmed Agile » réservé à l'amulette (`Slots` → `Neck`), préflight passé, mod déployé. Validateur étendu, testé, exécuté par le préflight ; évaluateur laissé tel quel par décision de l'utilisateur. `choices.md` et `inbox.md` vides. Aucun commit.
-- Prochaine étape : si l'utilisateur teste en jeu « Unarmed Agile », écrire le résultat à `Retours-Utilisateurs` (`plan.md`).
-- Bloque : rien de mon côté. `Redaction` doit fournir le texte d'« Unarmed Agile ».
+- État : fer froid (BUG-004) corrigé et validé en jeu ; « Unarmed Agile » réservé à l'amulette, à confirmer en jeu. Modèles 111 et 113 écrits avec leurs composants, textes de `Redaction` en quatre langues ; coût du 113 fixé par délégation de l'utilisateur (`DiceCount + 1` points, `2000 × (DiceCount + 1)²` po). `Source` sur tous les modèles, y compris les 13 du fichier legacy. Le validateur contrôle la `Source` et passe sur le dépôt ; le README dit la règle en une phrase. Aucun commit de ma part.
+- Prochaine étape : dès que `Mod-Moteur` a adapté le test de non-régression (au rouge depuis le contrôle de `Source`, comme prévu), le relancer ; puis prévol par `Fabrique-Blueprints` (`plan.md`).
+- Bloque : rien de mon côté. Reste chez les autres : test du validateur (`Mod-Moteur`), filtre de l'onglet des personnalisés (`Atelier-interface`), tests en jeu (111 en mêlée et à distance, 113, filtre, journal sans « has no Source »), commit (`Organisateur`). Décision ouverte : D5.

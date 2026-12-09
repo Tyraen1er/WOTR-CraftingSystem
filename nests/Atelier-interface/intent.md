@@ -4,6 +4,8 @@ Développeur de l'interface joueur : fenêtre d'atelier IMGUI, listes paginées,
 
 ## Lasting features
 
+- [ ] Le filtre de source (« Source display ») s'applique à la liste classique et à l'onglet des personnalisés, valeurs d'énumération comprises : ce qu'il n'autorise pas est masqué (décision de l'utilisateur du 9 décembre 2026).
+
 ## Working rules
 
 - Périmètre technique strict : `src/` CraftingUI.cs, NamingItem.cs, TooltipPatches.cs.
@@ -13,6 +15,7 @@ Développeur de l'interface joueur : fenêtre d'atelier IMGUI, listes paginées,
 - Ne jamais toucher aux mécaniques (`Mod-Moteur`), à la couche blueprints (`Fabrique-Blueprints`), aux valeurs (`Equilibrage`) ni aux textes (`Redaction`) : communiquer via `inbox.md`.
 - Zone grise `Helpers.cs` : les widgets UI qu'il contient appartiennent à `Mod-Moteur` ; proposer les retouches via son `inbox.md`, jamais en direct.
 - Toute nouvelle chaîne affichée au joueur passe par `Redaction` (clé de localisation, quatre langues) : aucune chaîne brute en français ou en anglais dans le code d'interface.
+- Édition du code : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche, style du fichier, contrats entre nids, escalade par `inbox.md`. Elles font pendant à la visée serrée imposée à `CraftingUI.cs`. Contrats de ce nid : clés de localisation de `Redaction`, widgets de `Helpers.cs` appartenant à `Mod-Moteur`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
 ## One-off tasks

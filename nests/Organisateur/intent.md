@@ -6,7 +6,7 @@ Organise et veille à la cohérence du système de nids du dépôt : périmètre
 
 - [x] Le projet est réparti en 8 nids opérationnels aux périmètres stricts et sans duplication (`Mod-Moteur`, `Fabrique-Blueprints`, `Atelier-interface`, `Equilibrage`, `Redaction`, `Distribution`, `Retours-Utilisateurs`, `Backup-GLM`), plus `Organisateur`.
 - [x] La section Developer Guide du README décrit l'installation de l'environnement en ligne de commande, présente l'organisation du travail par nids sous Trieste — recommandée pour travailler avec des LLM — et renvoie vers `nests/`.
-- [x] Les règles communes du projet figurent dans `nests/GUIDE.fr.md` : `handoff.md` de 15 lignes au plus, `intent.md` limité à la définition, aux volontés et aux règles, environnement de travail inchangé sans l'accord de l'utilisateur.
+- [x] Les règles communes du projet figurent dans `nests/GUIDE.fr.md` : `handoff.md` de 15 lignes au plus, `intent.md` limité à la définition, aux volontés et aux règles, environnement de travail inchangé sans l'accord de l'utilisateur, règles d'édition communes aux nids qui modifient du code, des données ou des textes (décision du 9 décembre 2026).
 - [x] Le test de non-régression du validateur de formules est lancé par le préflight.
 - [x] Aucun fichier extrait du jeu n'est versionné : la référence C# et les dumps vivent dans `WOTR-code/`, hors Git.
 - [ ] La documentation des réglages du joueur a une référence unique, chez `Mod-Moteur`.

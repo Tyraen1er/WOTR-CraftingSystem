@@ -148,3 +148,13 @@ Ajoutées le 5 décembre 2026 par décision de l'utilisateur, après l'audit des
 - **`handoff.md` fait 15 lignes au plus** : état, prochaine étape, ce qui bloque. Ce qu'un agent devra savoir demain part dans `documentation.md` ; l'historique de session se jette.
 - **`intent.md` ne porte que la définition, les volontés et les règles** : frontières et façon de travailler. L'outillage et les procédures détaillées vivent dans `documentation.md`, vers laquelle l'intention renvoie.
 - **On ne modifie pas l'environnement de travail** : aucune installation d'outil, de SDK ou de paquet, aucune décompilation du jeu, sans l'accord explicite de l'utilisateur. Un outil ou une information qui manque se demande à `Organisateur`.
+
+### Règles d'édition de code source
+
+Communes à tout nid qui modifie du code, des données ou des textes ; chaque nid concerné en porte l'application dans son `intent.md`.
+
+- **Diff le plus petit qui corrige la cause** : ne modifier que les lignes nécessaires à la correction ; ni rustine, ni duplication, ni symptôme masqué. Un repli défensif explicite n'est pas une rustine.
+- **Aucun bruit hors de la tâche** : pas de reformatage, ni code ni import touché sans lien avec la tâche ; les commentaires existants ne se réécrivent pas, sauf ceux que le changement rend faux.
+- **Style du fichier modifié** : en reprendre le style, le nommage et les motifs, sauf le motif qui cause le défaut.
+- **Contrats entre nids** : ne pas changer seul ce que d'autres nids lisent (format de GUID `c2af`, schémas JSON convenus avec `Equilibrage`, API de localisation de `Helpers.cs`, signatures d'un fichier partagé) ; passer par la règle de coordination du nid propriétaire ou par une décision de l'utilisateur.
+- **Hors périmètre, on s'arrête et on écrit** : une correction propre qui exige le code ou les données d'un autre nid, ou un refactoring structurel, ne s'improvise pas. Consigner l'état dans `handoff.md`, déposer un message précis dans l'`inbox.md` du nid propriétaire, et poser la question à trancher dans `choices.md`. Corriger la documentation d'un autre nid devenue fausse reste la règle (voir « En travaillant »).
