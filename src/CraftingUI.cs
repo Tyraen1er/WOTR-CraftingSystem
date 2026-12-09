@@ -2553,10 +2553,7 @@ namespace CraftingSystem
                 if (!string.IsNullOrEmpty(lastSearch) && !displayName.ToLower().Contains(lastSearch.ToLower())) continue;
 
                 // --- FILTRE SOURCE ---
-                if (CraftingSettings.Instance.CurrentSourceFilter == SourceFilter.TTRPG && data.Source != "TTRPG") continue;
-                if (CraftingSettings.Instance.CurrentSourceFilter == SourceFilter.Owlcat && data.Source != "TTRPG" && data.Source != "Owlcat") continue;
-                if (CraftingSettings.Instance.CurrentSourceFilter == SourceFilter.OwlcatPlus && data.Source != "TTRPG" && data.Source != "Owlcat" && data.Source != "Owlcat+") continue;
-                if (CraftingSettings.Instance.CurrentSourceFilter == SourceFilter.Mods && (data.Source == "TTRPG" || data.Source == "Owlcat" || data.Source == "Owlcat+")) continue;
+                if (!IsSourceAllowed(data.Source)) continue;
 
                 result.Add(data);
             }
@@ -2565,6 +2562,17 @@ namespace CraftingSystem
             cachedFilteredEnchantments = result
                 .OrderBy(e => e.Name)
                 .ToList();
+        }
+
+        // Règle de source commune aux deux listes d'enchantements (classique et personnalisés)
+        private static bool IsSourceAllowed(string source)
+        {
+            var filter = CraftingSettings.Instance.CurrentSourceFilter;
+            if (filter == SourceFilter.TTRPG && source != "TTRPG") return false;
+            if (filter == SourceFilter.Owlcat && source != "TTRPG" && source != "Owlcat") return false;
+            if (filter == SourceFilter.OwlcatPlus && source != "TTRPG" && source != "Owlcat" && source != "Owlcat+") return false;
+            if (filter == SourceFilter.Mods && (source == "TTRPG" || source == "Owlcat" || source == "Owlcat+")) return false;
+            return true;
         }
 
         private void Div(float scale)
@@ -2981,7 +2989,7 @@ namespace CraftingSystem
                 DrawTypeFilters(scale);
                 GUILayout.Space(5);
 
-                var models = CustomEnchantmentsBuilder.AllModels.Where(m => !m.Hidden).ToList();
+                var models = CustomEnchantmentsBuilder.AllModels.Where(m => !m.Hidden && IsSourceAllowed(m.Source)).ToList();
 
                 // Filtrage par type (basé sur les slots d'affinité)
                 if (activeTypes.Count > 0)
@@ -3581,6 +3589,17 @@ namespace CraftingSystem
             GUILayout.EndVertical();
         }
 
+        // Valeur d'énumération que le filtre de source masque : sa surcharge `EnumOverrides[<valeur>]` porte une `Source` non autorisée
+        // (même lecture que le scanner : objet JSON ou `EnumOverrideData`)
+        private static bool IsEnumValueMasked(DynamicParam p, string name)
+        {
+            if (p.EnumOverrides == null || name == null || !p.EnumOverrides.TryGetValue(name, out object ovr)) return false;
+            string source = null;
+            if (ovr is Newtonsoft.Json.Linq.JObject jo) source = jo["Source"] != null ? (string)jo["Source"] : null;
+            else if (ovr is EnumOverrideData eod) source = eod.Source;
+            return !string.IsNullOrEmpty(source) && !IsSourceAllowed(source);
+        }
+
         private void DrawEnumSelector(DynamicParam p, float scale, string currentlyOpenParam)
         {
             var enumType = Type.GetType(p.EnumTypeName);
@@ -3598,6 +3617,7 @@ namespace CraftingSystem
                 string name = allNames[i];
                 if (p.EnumOnly != null && p.EnumOnly.Count > 0 && !p.EnumOnly.Any(eo => eo.Equals(name, StringComparison.OrdinalIgnoreCase))) continue;
                 if (p.EnumExclude != null && p.EnumExclude.Count > 0 && p.EnumExclude.Any(ee => ee.Equals(name, StringComparison.OrdinalIgnoreCase))) continue;
+                if (IsEnumValueMasked(p, name)) continue;
 
                 filteredNames.Add(name);
                 
@@ -3617,6 +3637,7 @@ namespace CraftingSystem
                     if (!filteredNames.Contains(kvp.Key))
                     {
                         if (p.EnumOnly != null && p.EnumOnly.Count > 0 && !p.EnumOnly.Any(eo => eo.Equals(kvp.Key, StringComparison.OrdinalIgnoreCase))) continue;
+                        if (IsEnumValueMasked(p, kvp.Key)) continue;
                         if (kvp.Value is Newtonsoft.Json.Linq.JObject jo && jo["Value"] != null)
                         {
                             filteredNames.Add(kvp.Key);
@@ -3679,6 +3700,13 @@ namespace CraftingSystem
                             break;
                         }
                     }
+                }
+
+                // Une valeur courante masquée par le filtre de source bascule sur la première valeur autorisée
+                if (IsEnumValueMasked(p, currentName) && values.Length > 0)
+                {
+                    dynamicParamValues[p.Name] = values[0];
+                    currentName = names[0];
                 }
 
                 string displayName = currentName ?? "";
