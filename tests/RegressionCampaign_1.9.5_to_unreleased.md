@@ -188,21 +188,25 @@ Signalement reçu sur GitHub : une baguette de Cure Moderate Wounds (niveau de l
 
 « Tout normal » rapporté par l'utilisateur. Le journal confirme que la baguette « Cure Moderate Wounds (CL:3, SL:2) » a été fabriquée pendant la session. Visual Adjustments 2 n'est pas installé chez l'utilisateur : ce chemin repose sur la même référence, sans test direct.
 
-## Pour la version qui suit la 1.9.7 : filtre de source et « Additional Force Damage » (9 décembre 2026)
+## Campagne de la 1.9.8 : filtre de source et « Additional Force Damage » (9 décembre 2026)
 
-Prouvé hors du jeu : préflight au vert (compilation, JSON, validateur à 41 modèles et son test de non-régression) ; composant de Force comparé à son modèle dans le jeu ; textes en quatre langues. Non prouvé, donc à essayer ci-dessous : l'effet en jeu du nouvel enchantement, le filtre dans l'onglet des personnalisés, et le journal.
+À jouer avant le tag. Prouvé hors du jeu : préflight au vert (compilation, JSON, validateur à 41 modèles et son test de non-régression) ; composant de Force comparé à son modèle dans le jeu ; textes en quatre langues. Non prouvé, donc à essayer ci-dessous : l'effet en jeu du nouvel enchantement, le filtre dans l'onglet des personnalisés, l'affichage, et le journal.
 
-Le filtre de source se règle dans l'atelier, « Source display » : TTRPG par défaut, puis Owlcat, Owlcat+, Mod, Tout. Deux modèles sont en `Owlcat+` : « Attack and Damage Stat » (111) et « Additional Force Damage » (113).
+Le filtre de source se règle dans l'atelier, « Source display » : TTRPG par défaut, puis Owlcat, Owlcat+, Mod, Tout. Deux modèles sont en `Owlcat+` : « Attack and Damage Stat » (111) et « Additional Force Damage » (113). Les tests se jouent dans cet ordre, sur une sauvegarde existante.
 
 | Test | À faire | Attendu |
 | --- | --- | --- |
-| Y1 | ouvrir l'onglet des enchantements personnalisés, filtre sur TTRPG, puis Owlcat, puis Mod | ni « Attack and Damage Stat » ni « Additional Force Damage » dans la liste |
+| Y1 | ouvrir l'atelier sur une arme, onglet des enchantements personnalisés ; passer le filtre sur TTRPG, puis Owlcat, puis Mod | ni « Attack and Damage Stat » ni « Additional Force Damage » dans la liste ; sous TTRPG, les modèles habituels sont tous là, par exemple « Additional Elemental Damage » et « Spell DC Bonus » |
 | Y2 | passer le filtre sur Owlcat+, puis sur Tout | les deux figurent dans la liste |
 | Y3 | sur un objet enchantable, parcourir la liste classique avec chaque filtre | rien ne change par rapport à avant |
 | Y4 | filtre sur Owlcat+ : poser « Additional Force Damage +1d6 » sur une arme de mêlée, puis sur une arme à distance, et frapper avec chacune | à chaque coup, 1d6 de dégâts de force en plus dans le journal de combat ; prix : 2 points et 8 000 po |
 | Y5 | essayer +3d6, puis +5d6 | 4 points et 32 000 po, puis 6 points et 72 000 po |
 | Y6 | infobulle de l'arme enchantée | le nom complet (« … +1d6 ») et la description (« Ajoute 1d6 dégâts de force ») dans la langue du jeu |
-| Y7 | journal du jeu, après la session | aucune ligne « has no Source » ; les quatre compteurs critiques à zéro |
+| Y7 | retirer « Additional Force Damage » de l'arme | l'arme reprend son nom et son infobulle d'avant, comme pour tout retrait |
+| Y8 | poser « Attack and Damage Stat » avec une caractéristique, puis lire l'infobulle | nom composé (« Toucher et dégâts : Force » en français) et description dans la langue du jeu ; prix : 2 points et 8 000 po |
+| Y9 | dans « Physical Attribute Bonus », ouvrir le sélecteur de caractéristique | les noms des caractéristiques sont traduits dans la langue du jeu |
+| Y10 | sur une amulette, puis sur un autre objet merveilleux, chercher « Unarmed Agile » | proposé sur l'amulette, sans pénalité d'emplacement ; absent ailleurs |
+| Y11 | journal du jeu, après la session | aucune ligne « has no Source » ; les quatre compteurs critiques à zéro |
 
 Non essayable en jeu à ce jour : le masquage d'une valeur d'énumération par sa source, aucune donnée ne l'utilisant. Limite connue : un modèle sélectionné avant un changement de filtre garde son panneau tant qu'on ne quitte pas l'onglet.
 
@@ -215,3 +219,7 @@ Non essayable en jeu à ce jour : le masquage d'une valeur d'énumération par s
 | Y5 | | |
 | Y6 | | |
 | Y7 | | |
+| Y8 | | |
+| Y9 | | |
+| Y10 | | |
+| Y11 | | |
