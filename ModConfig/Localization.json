@@ -1602,37 +1602,37 @@
             "ruRU": "Дистанция",
             "zhCN": "距离"
         },
-        "ui_enum_strength": {
+        "ui_enum_Strength": {
             "enGB": "Strength",
             "frFR": "Force",
             "ruRU": "Сила",
             "zhCN": "力量"
         },
-        "ui_enum_dexterity": {
+        "ui_enum_Dexterity": {
             "enGB": "Dexterity",
             "frFR": "Dextérité",
             "ruRU": "Ловкость",
             "zhCN": "敏捷"
         },
-        "ui_enum_constitution": {
+        "ui_enum_Constitution": {
             "enGB": "Constitution",
             "frFR": "Constitution",
-            "ruRU": "Выносливость",
+            "ruRU": "Телосложение",
             "zhCN": "体质"
         },
-        "ui_enum_intelligence": {
+        "ui_enum_Intelligence": {
             "enGB": "Intelligence",
             "frFR": "Intelligence",
             "ruRU": "Интеллект",
             "zhCN": "智力"
         },
-        "ui_enum_wisdom": {
+        "ui_enum_Wisdom": {
             "enGB": "Wisdom",
             "frFR": "Sagesse",
             "ruRU": "Мудрость",
             "zhCN": "感知"
         },
-        "ui_enum_charisma": {
+        "ui_enum_Charisma": {
             "enGB": "Charisma",
             "frFR": "Charisme",
             "ruRU": "Харизма",
@@ -1913,6 +1913,12 @@
             "frFR": "Prérequis : Attaque en finesse. Les dégâts des attaques à mains nues utilisent le modificateur de Dextérité au lieu de celui de Force.",
             "ruRU": "Требование: Искусное владение оружием. Урон безоружных ударов использует модификатор Ловкости вместо Силы.",
             "zhCN": "先决条件：武器娴熟。徒手击打的伤害使用敏捷调整值而非力量。"
+        },
+        "desc_custom_111": {
+            "enGB": "The weapon uses the chosen characteristic for attack and damage when its modifier is better than the weapon's own (attack: equal or better; damage: strictly better). Otherwise, nothing changes.",
+            "frFR": "L'arme utilise la caractéristique choisie pour toucher et pour les dégâts quand son modificateur est meilleur que celui de l'arme (toucher : supérieur ou égal ; dégâts : strictement supérieur). Sinon, rien ne change.",
+            "ruRU": "Оружие использует выбранную характеристику для атак и урона, если её модификатор лучше, чем у самого оружия (атака: не хуже; урон: строго лучше). В противном случае ничего не меняется.",
+            "zhCN": "当所选属性的调整值优于武器原本的属性时（攻击：大于等于；伤害：严格大于），该武器使用该属性进行攻击与伤害检定；否则无任何变化。"
         }
     }
 }

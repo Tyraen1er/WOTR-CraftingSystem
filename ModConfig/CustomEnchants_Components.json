@@ -68,5 +68,17 @@
     "School": "None",
     "BonusDC": 0,
     "Descriptor": "UntypedStackable"
+  },
+  "Comp_WeaponDamageStat": {
+    "$type": "Kingmaker.Designers.Mechanics.WeaponEnchants.WeaponDamageStatReplacement, Assembly-CSharp",
+    "Stat": "Intelligence",
+    "RequiresFinesse": false
+  },
+  "Comp_AttackStat": {
+    "$type": "Kingmaker.UnitLogic.FactLogic.AttackStatReplacement, Assembly-CSharp",
+    "ReplacementStat": "Intelligence",
+    "SubCategory": "None",
+    "CheckWeaponTypes": true,
+    "m_WeaponTypes": []
   }
 }

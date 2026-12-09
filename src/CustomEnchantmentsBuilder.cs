@@ -889,6 +889,32 @@ namespace CraftingSystem
 
             bp.ComponentsArray = components.ToArray();
 
+            // Règle : un AttackStatReplacement (fait) dont la liste de types d'arme est vide vaut « toutes les armes ».
+            // Le composant du jeu n'a pas d'option « toutes les armes » : sans liste (CheckWeaponTypes faux), il exige
+            // une sous-catégorie. On y pose tous les types d'arme chargés dans le cache du jeu.
+            if (bp is BlueprintUnitFact)
+            {
+                foreach (var attackStat in bp.ComponentsArray.OfType<Kingmaker.UnitLogic.FactLogic.AttackStatReplacement>())
+                {
+                    if (!attackStat.CheckWeaponTypes || attackStat.WeaponTypes.Length > 0) continue;
+                    var weaponTypes = new List<BlueprintWeaponTypeReference>();
+                    try
+                    {
+                        ResourcesLibrary.BlueprintsCache.ForEachLoaded((loadedGuid, loaded) =>
+                        {
+                            if (loaded is Kingmaker.Blueprints.Items.Weapons.BlueprintWeaponType weaponType)
+                                weaponTypes.Add(weaponType.ToReference<BlueprintWeaponTypeReference>());
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        Main.ModEntry.Logger.Error($"[CUSTOM_ENCHANTS] Types d'arme incomplets pour '{bp.name}' : {ex.Message}");
+                    }
+                    SetFieldOrLog(typeof(Kingmaker.UnitLogic.FactLogic.AttackStatReplacement), "m_WeaponTypes", attackStat, weaponTypes.ToArray(), blueprintName: bp.name);
+                    Main.ModEntry.Logger.Log($"[DYNAMIC_ENCHANT] '{bp.name}' : caractéristique d'attaque remplacée sur {weaponTypes.Count} types d'arme.");
+                }
+            }
+
             Main.ModEntry.Logger.Log($"[DYNAMIC_ENCHANT] BP {bp.name} has {bp.ComponentsArray.Length} components.");
 
             // Appel de l'initialisation globale sur le blueprint (cela réveille les composants)

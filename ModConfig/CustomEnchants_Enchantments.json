@@ -1118,5 +1118,48 @@
         "ComponentIndex": -1
       }
     ]
+  },
+  {
+    "EnchantId": "111",
+    "BaseName": {
+      "enGB": "Attack and Damage Stat",
+      "frFR": "Caractéristique de toucher et de dégâts",
+      "ruRU": "Характеристика атак и урона",
+      "zhCN": "攻击与伤害属性"
+    },
+    "NameCompleted": {
+      "enGB": "Attack and Damage with {Stat}",
+      "frFR": "Toucher et dégâts : {Stat}",
+      "ruRU": "Атака и урон: {Stat}",
+      "zhCN": "攻击与伤害：{Stat}"
+    },
+    "FeatureModelId": "112",
+    "Type": "WeaponEnchantment",
+    "Source": "Owlcat+",
+    "Slots": [
+      "Weapon"
+    ],
+    "GoldOverrideFormula": "8000",
+    "PointCostFormula": "2",
+    "Components": [
+      "Comp_WeaponDamageStat",
+      "Comp_EquipmentFeature"
+    ],
+    "DynamicParams": [
+      {
+        "Name": "Stat",
+        "EnumTypeName": "Kingmaker.EntitySystem.Stats.StatType, Assembly-CSharp",
+        "EnumOnly": [
+          "Strength",
+          "Dexterity",
+          "Constitution",
+          "Intelligence",
+          "Wisdom",
+          "Charisma"
+        ],
+        "ComponentIndex": 0,
+        "FieldName": "Stat"
+      }
+    ]
   }
 ]

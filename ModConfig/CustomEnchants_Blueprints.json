@@ -262,6 +262,32 @@
     ]
   },
   {
+    "EnchantId": "112",
+    "BaseName": "Model_AttackStat_Feature",
+    "Type": "Feature",
+    "Source": "Owlcat+",
+    "Hidden": true,
+    "Components": [
+      "Comp_AttackStat"
+    ],
+    "DynamicParams": [
+      {
+        "Name": "Stat",
+        "EnumTypeName": "Kingmaker.EntitySystem.Stats.StatType, Assembly-CSharp",
+        "EnumOnly": [
+          "Strength",
+          "Dexterity",
+          "Constitution",
+          "Intelligence",
+          "Wisdom",
+          "Charisma"
+        ],
+        "ComponentIndex": 0,
+        "FieldName": "ReplacementStat"
+      }
+    ]
+  },
+  {
     "EnchantId": "999",
     "BaseName": {
       "enGB": "Stat Explorer",
