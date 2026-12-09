@@ -3153,6 +3153,8 @@ namespace CraftingSystem
                 }
                 GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
+                // Après « Back », selectedModel est nul : on referme le groupe ouvert en tête de fonction et on s'arrête ici
+                if (selectedModel == null) { GUILayout.EndVertical(); return; }
 
                 GUILayout.Space(10 * scale);
 
