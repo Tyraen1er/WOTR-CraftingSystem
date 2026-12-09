@@ -175,14 +175,8 @@
     "Slots": [
       "Shoulders"
     ],
-    "GoldOverrideFormula": "PriceTable.Stat * Value * Value",
+    "PriceFactor": 333,
     "PointCostFormula": "Value",
-    "PriceTables": {
-      "Stat": {
-        "SaveAll": 1000,
-        "DEFAULT": 333
-      }
-    },
     "Components": [
       "Comp_EquipmentFeature"
     ],
@@ -220,7 +214,8 @@
             "frFR": "sauvegarde (tous)",
             "ruRU": "спасброски (все)",
             "Value": 255,
-            "MaskValue": 2
+            "MaskValue": 2,
+            "PriceFactor": 1000
           }
         },
         "ComponentIndex": -1,
@@ -554,7 +549,7 @@
       "Neck",
       "Other"
     ],
-    "GoldOverrideFormula": "Value * Value * 100",
+    "PriceFactor": 2500,
     "PointCostFormula": "Value / 5",
     "Components": [
       "Comp_EquipmentFeature"
@@ -673,7 +668,9 @@
       },
       {
         "Name": "Value",
+        "Min": 5,
         "Max": 20,
+        "Step": 5,
         "ComponentIndex": -1,
         "FieldName": "Value"
       }
