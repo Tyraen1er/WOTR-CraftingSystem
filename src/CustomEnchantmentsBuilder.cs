@@ -1173,6 +1173,10 @@ namespace CraftingSystem
 
                 if (p.Type == "Spell") continue; // Les paramètres de sort sont gérés via Harmony, pas via injection de composant
 
+                // Paramètre sans champ cible (Charges, CasterLevel, SpellLevel, DC du 013) : consommé par les formules
+                // et par les patches de sortilèges via le GUID ; rien à poser sur un composant.
+                if (string.IsNullOrEmpty(p.FieldName)) continue;
+
                 if (p.ComponentIndex == -1)
                 {
                     // Injection dans TOUS les composants actifs
@@ -1218,9 +1222,17 @@ namespace CraftingSystem
             if (bp is BlueprintItemEnchantment itemEnch)
             {
                 var featureComp = itemEnch.ComponentsArray.OfType<AddUnitFeatureEquipment>().FirstOrDefault();
+                string targetId = model.FeatureModelId ?? model.EnchantId;
+                // Sans modèle de fait pour la cible (cas du 013, dont le sort vient des patches de sortilèges), le
+                // composant n'ajouterait au porteur qu'un fait de remplacement « [Missing Feature] » : on le retire.
+                if (featureComp != null && GetModelById(targetId, true) == null)
+                {
+                    itemEnch.ComponentsArray = itemEnch.ComponentsArray.Where(c => c != featureComp).ToArray();
+                    Main.ModEntry.Logger.Log($"[DYNAMIC_ENCHANT] No feature model '{targetId}' for '{bp.name}': equipment feature component removed.");
+                    featureComp = null;
+                }
                 if (featureComp != null)
                 {
-                    string targetId = model.FeatureModelId ?? model.EnchantId;
                     var featGuid = DynamicGuidHelper.GenerateGuid(targetId, paramValues.ToArray(), true, mask);
                     Main.ModEntry.Logger.Log($"[DYNAMIC_ENCHANT] Linking to Feature GUID: {featGuid}");
                     
