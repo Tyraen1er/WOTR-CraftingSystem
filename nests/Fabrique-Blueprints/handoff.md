@@ -1,12 +1,12 @@
 # Handoff — Fabrique-Blueprints
 
-Session du 5 au 9 décembre 2026. `handoff.md` précédent lu puis vidé à l'arrivée.
+Session du 5 au 10 décembre 2026. `handoff.md` précédent lu puis vidé à l'arrivée.
 
-- **Correctif livré le 9/12 (ordre de l'utilisateur)** : dans `src/EnchantmentScanner.cs` (+12 lignes), le bloc de prix de `ResolveDynamicEnchantment` résout les valeurs virtuelles d'énumération (`SaveAll`) avant de lire leurs surcharges, comme le bloc de nommage. Prévol PASS ; non commité ; compte rendu chez `Organisateur`.
-  - Effet nul avec la donnée actuelle ; il apparaît quand `Equilibrage` applique sa donnée sur 004 (facteur 333, `PriceFactor` 1000 dans `EnumOverrides["SaveAll"]`). À vérifier en jeu : « All Saves » vaut trois fois un jet seul en or.
-- **Enchantement 113 « Additional Force Damage »** : composant (`src/WeaponForceDamageDice.cs`), données d'`Equilibrage` et textes de `Redaction` en place et commités ; prévol PASS (41 modèles). Reste le test en jeu de l'utilisateur (dés de Force, mêlée et distance, journal de combat).
-- **Enchantement 111 « Attack and Damage Stat »** : testé concluant ; source « Owlcat+ » ; le filtre de source de l'onglet des personnalisés attend `Atelier-interface` ; textes définitifs écrits par `Redaction`.
-- **Règles de source** (décisions du 9/12) : code en place ; validateur d'`Equilibrage` aligné.
-- **BUG-025, BUG-026** : validés en jeu le 7/12, fonctionnalités cochées.
+- **Correctif livré le 10/12 (ordre de l'utilisateur, avant le tag 1.9.8)** : le modèle 013 « Spellcasting » se fabrique de nouveau. `src/CustomEnchantmentsBuilder.cs`, +13/−1, seul fichier non commité ; prévol PASS ; compte rendu chez `Organisateur`, qui est réveillé avec la permission de l'utilisateur d'aller jusqu'au tag s'il n'a plus besoin de lui.
+  - Cause : la boucle d'injection des paramètres posait `Charges`, `CasterLevel`, `SpellLevel`, `DC` sur tous les composants avec un chemin nul. Ces valeurs sont lues depuis le GUID par les patches de sortilèges et par les formules, jamais depuis un champ.
+  - Second point : le composant d'équipement du 013 visait un fait sans modèle ; il est retiré à la construction, sinon fait « [Missing Feature] » sur le porteur.
+  - Ancienneté : défaut présent depuis le commit fondateur du 013 (29 mai 2026, tag 1.9.3), par lecture de code.
+  - Reste : test en jeu par l'utilisateur (fabriquer un 013, équiper, journal), puis tag par `Organisateur`.
+- **En chantier chez l'utilisateur** : test en jeu de 113 « Additional Force Damage » ; donnée de prix du 004 puis vérification (`Equilibrage`) ; filtre de source de l'onglet des personnalisés (`Atelier-interface`).
+- **Fait** : BUG-003, BUG-025, BUG-026 corrigés et validés ; enchantement 111 validé ; règles de source et surcharge par valeur en place.
 - **En attente de l'utilisateur** : `[D2]` (soupçon BUG-024) dans `choices.md`.
-- **Git** : seul `src/EnchantmentScanner.cs` est non commité.

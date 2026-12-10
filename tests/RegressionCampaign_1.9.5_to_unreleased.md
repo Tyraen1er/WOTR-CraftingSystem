@@ -245,14 +245,16 @@ Jouée par l'utilisateur le 9 décembre 2026, session close à 22 h 22 ; journal
 | Y11 (seconde passe) | en échec | plus aucune exception dans l'onglet des personnalisés ; mais 33 aperçus fabriqués avec `Stat: 1 -> 'Strength'` (BUG-030), et 355 erreurs de formule `SpellMinCasterLevel` plus un échec de fabrication à l'ouverture du panneau de l'enchantement de sorts (BUG-031) |
 | Y12 (seconde passe) | réussi | aucune exception de `DrawCustomEnchantmentGUI_Content` dans le journal |
 
-Troisième passe, après le correctif attendu des deux défauts suivants :
+Troisième passe, après le correctif attendu des deux défauts suivants. Les deux sont corrigés dans le code et le préflight passe ; ils ne sont pas testés en jeu. Le tag de la 1.9.8 est posé sur consigne de l'utilisateur (10 décembre 2026) ; cette passe reste à jouer avant la publication.
 
 | Test | À faire | Attendu |
 | --- | --- | --- |
 | Y13 | ouvrir le panneau de « Saving Throw Bonus », de « Mental Attribute Bonus » et de « Skill Bonus », sans toucher au menu de caractéristique | la valeur proposée est la première de la liste : Fortitude, Intelligence, SkillMobility ; puis poser l'enchantement sans toucher au menu : il agit bien sur cette caractéristique |
 | Y14 | ouvrir le panneau de l'enchantement de sorts, choisir un sort, régler les valeurs | aucun ralentissement, et dans le journal aucune erreur `SpellMinCasterLevel` ni `Failed to construct custom blueprint` |
+| Y15 | fabriquer un enchantement de sorts (par exemple « Bless Weapon », 3 fois par jour, niveau de lanceur 1), équiper l'objet | le sort apparaît comme aptitude avec ces charges, ce niveau et ce dd ; aucune ligne `[CRITICAL]` ni « Missing » dans le journal ; pas de « [Missing Feature] » sur le personnage. Défaut ancien : par lecture de code, aucun enchantement de sorts n'avait pu être fabriqué depuis le 30 mai 2026 |
 
 | Test | Résultat | Remarque |
 | --- | --- | --- |
 | Y13 | | |
 | Y14 | | |
+| Y15 | | |
