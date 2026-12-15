@@ -1,0 +1,2 @@
+
+- **2026-12-15 — Organisateur** : Suite à l'audit permissions (validé par l'utilisateur), `GUIDE.fr.md` et ton `intent.md` ont été ajustés (`EnchantmentScanner.cs`, `CraftingUI.cs` et `decompiler-le-jeu.md` en `READ-ONLY` ; `WOTR-code/**` reste `NO-READ` → déléguer les vérifs de blueprints vanilla à `Fabrique-Blueprints` ; `test_validate_enchantment_formulas.py` reste `READ-ONLY`, propriété `Mod-Moteur`). À ton prochain réveil : aligner `documentation.md` sur ces deux points et marquer `clean_enchantments.py` dormant (sorties dans `content/` si réactivé).

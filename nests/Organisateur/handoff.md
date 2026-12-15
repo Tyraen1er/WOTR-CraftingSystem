@@ -1,12 +1,7 @@
-# Session des 4 au 10 décembre 2026
+# Session du 15 décembre 2026
 
-- Réseau de 9 nids créé et outillé (carte et règles dans `documentation.md`) ; environnement de compilation installé et vérifié ; référence C# du jeu dans `WOTR-code/` (hors Git).
-- Audit des nids (`documentation/audit-des-nids-2026-12-05.md`) : décisions D4 à D8 prises en option A et appliquées ; règles propres au projet dans `nests/GUIDE.fr.md` ; protocole d'intervention en vigueur.
-- Release 1.9.6 puis 1.9.7 (publiée sur GitHub) : BUG-001, 003, 004, 023, 025, 026 corrigés et validés en jeu ; issue GitHub #8 inscrite comme BUG-027.
-- 9 décembre : règles d'édition communes dans `nests/GUIDE.fr.md`, appliquées dans les intents des cinq nids producteurs ; filtre de source des enchantements personnalisés et enchantement « Additional Force Damage » (113) réalisés ; prix des enchantements personnalisés alignés sur les natifs (niveau de l'objet pris en compte, onze modèles) ; poids du mithral classé sans suite.
-- Campagne de la 1.9.8 (`tests/RegressionCampaign_1.9.5_to_unreleased.md`) : deux passes jouées par l'utilisateur les 9 décembre ; quatre défauts trouvés et corrigés (BUG-028 bouton « Back », BUG-029 prix, BUG-030 valeur par défaut « Strength », BUG-031 enchantement de sorts, dont la fabrication était en panne depuis le 30 mai 2026 par lecture de code).
-- État Git : tag `1.9.8` sur `fc44566` ; `main` = `origin/main`, en avance sur le tag d'un commit de documentation ; arbre propre.
-- Prochaine étape, par l'utilisateur : troisième passe de la campagne (Y13 à Y15), puis release GitHub depuis le tag et publication Nexus. Si un test casse : correctif par le nid responsable, puis remplacement du tag par `Distribution` avant publication.
-- Le mod installé chez l'utilisateur est le build exact de l'archive 1.9.8.
-- Ce que la campagne n'a pas prouvé en jeu : les valeurs par défaut des sélecteurs, la fabrication et le fonctionnement d'un enchantement de sorts ; le masquage d'une valeur d'énumération par sa source (aucune donnée) ; les traductions russe et chinoise des nouveaux textes (relecture des contributeurs).
-- `Fabrique-Blueprints` travaille dans `tri-chga478p`, `Distribution` dans `tri-qywt3qkj`, `Retours-Utilisateurs` dans `tri-fhhk4he4`, `Redaction` dans `tri-bvj5w1v3`, `Equilibrage` dans `tri-2qxq8gy1`, `Mod-Moteur` dans `tri-fqsnbc08`, `Atelier-interface` dans `tri-a4qvz0k2` ; l'ancienne conversation de `Fabrique-Blueprints` (`tri-24bysh72`), trop chargée, est à fermer par l'utilisateur.
+- Système de permissions `EDIT` / `READ-ONLY` / `NO-READ` (`NO-READ` par défaut) mis en place, audité par les 8 autres nids, puis finalisé sur accord de l'utilisateur dans `nests/GUIDE.fr.md` et les 9 `intent.md` (D10 clos).
+- Clarifications ajoutées au `GUIDE.fr.md` : doc tierce via `inbox.md`, `inbox.md` en ajout seul, E/S internes des scripts/builds autorisés exemptées, lecture Git (métadonnées pour tous, diffs bornés aux droits du nid), hors-dépôt précisé.
+- Ajustements ciblés appliqués par nid (empaquetage `Distribution`, campagnes pour `Retours-Utilisateurs`, `EnchantmentScanner`/`CraftingUI` pour `Equilibrage`, `FAQ.md` pour `Atelier-interface`, `Main.cs` pour `Redaction`, `CustomEnchants.json` pour `Fabrique-Blueprints`, amorçage délégation `Backup-GLM`, resserrages `Mod-Moteur`/`Atelier-interface`/`Distribution`).
+- Messages d'alignement mineur déposés dans les `inbox.md` de `Mod-Moteur`, `Atelier-interface`, `Equilibrage` et `Redaction`.
+- En attente : D9 (carquois) dans `choices.md` ; release 1.9.8 (3e passe de campagne et publication).

@@ -20,6 +20,14 @@ Gardien de la couche valeurs : formules de coût dynamiques, familles et paliers
 - Édition des données : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche (ni reformatage ni réordonnancement de `Enchantments.csv` ni des `CustomEnchants_*.json`), style du fichier, contrats entre nids, escalade par `inbox.md`. Contrats de ce nid : colonnes de `Enchantments.csv` que lit `convert_csv_to_json.py`, schémas des `CustomEnchants_*.json` et de `buyable_accessories.json`, lus par `Fabrique-Blueprints`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
+### Permissions (EDIT / READ-ONLY / NO-READ)
+
+Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
+
+- **EDIT** : `nests/Equilibrage/**`, `nests/*/inbox.md` (ajout seul), `Enchantments.csv`, `ModConfig/CustomEnchants.json`, `ModConfig/CustomEnchants_*.json`, `ModConfig/buyable_accessories.json` (modification de valeurs avec validation utilisateur), `clean_enchantments.py`, `validate_enchantment_formulas.py`.
+- **READ-ONLY** : `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Retours-Utilisateurs/content/bugs.md`, `nests/Fabrique-Blueprints/documentation/decompiler-le-jeu.md`, `nests/*/intent.md`, `nests/*/documentation.md`, `src/FormulaEvaluator.cs`, `src/CraftingCalculator.cs`, `src/CustomEnchantmentsBuilder.cs`, `src/EnchantmentScanner.cs`, `src/CraftingUI.cs` (ciblé : variables/formules, prix et schéma JSON), `convert_csv_to_json.py`, `ModConfig/Enchantments.json`, `CraftingSystem.csproj`, `tests/RunPreflightChecks.ps1`, `tests/test_validate_enchantment_formulas.py`.
+- **NO-READ** : `WOTR-code/**` (déléguer toute vérification de blueprint vanilla à `Fabrique-Blueprints` via `inbox.md`), tous les autres fichiers de `src/**`, `ModConfig/Localization.json`, `ModConfig/EnchantmentTemplates.json`, `ModConfig/EnchantmentDescriptionGlossary.json`, `ModConfig/SpellCache.json`, `ModConfig/Info.json`, `tests/Decompile-GameReference.ps1`, `tests/Regression*.md`, `tests/ExtractCraftingLogSignals.ps1`, `README.md`, `UserConfig.props`, `bin/**`, `obj/**`, `.trieste-nests/**`, `nests/<autres>/plan.md`, `nests/<autres>/choices.md`, `nests/<autres>/handoff.md`, `nests/<autres>/content/**` (sauf `Retours-Utilisateurs/content/bugs.md`), et tout autre fichier non listé.
+
 ## One-off tasks
 
 - Confirmer en jeu qu'« Unarmed Agile » est proposé sur une amulette, sans pénalité d'emplacement (ligne d'`Enchantments.csv` corrigée le 05/12/2026).

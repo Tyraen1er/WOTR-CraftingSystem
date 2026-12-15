@@ -2,7 +2,7 @@
 
 Un bug par entrée, identifiant `BUG-NNN` incrémenté ; statut parmi ouvert, routé, corrigé, fermé ; consigner la version du correctif déployé.
 
-Lien vers un message : `https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1002?tab=posts&comment_id=<id>`. Sources : commentaires Nexus et traqueur de bugs, lus les 04 et 05/12/2026 ; issues GitHub, suivies seulement à la demande de l'utilisateur ; historique Git (dernier tag publié : 1.9.6, 05/12/2026 ; la 1.9.7 est prête, publication par l'utilisateur) ; comptes rendus des nids ; campagne de tests en jeu du 05/12/2026 (`tests/RegressionCampaign_1.9.5_to_unreleased.md`, tableau « Résultats »). Sauf mention contraire, les analyses citées sont des lectures de code, sans reproduction en jeu.
+Lien vers un message : `https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1002?tab=posts&comment_id=<id>`. Sources : commentaires Nexus et traqueur de bugs, lus les 04 et 05/12/2026 ; issues GitHub, suivies seulement à la demande de l'utilisateur ; historique Git (tags 1.9.6 le 05/12, 1.9.7 le 08/12, 1.9.8 le 10/12 ; la publication Nexus de chaque version revient à l'utilisateur) ; comptes rendus des nids ; campagnes de tests en jeu (`tests/RegressionCampaign_1.9.5_to_unreleased.md`). Sauf mention contraire, les analyses citées sont des lectures de code, sans reproduction en jeu.
 
 ## Bugs ouverts
 
@@ -27,64 +27,86 @@ Lien vers un message : `https://www.nexusmods.com/pathfinderwrathoftherighteous/
 - À vérifier plutôt qu'à corriger ; aucune reproduction, aucun signalement joueur.
 - Statut : ouvert (soupçon, à vérifier).
 
+## Corrigés en 1.9.8, en attente de validation ou de publication
+
+### BUG-030 — Valeur par défaut hors liste dans les sélecteurs
+
+- Trouvé le 09/12/2026 par l'utilisateur en campagne de la 1.9.8 (journal de la session close à 22 h 22). Bloquait le tag.
+- Symptôme : la valeur par défaut d'un sélecteur sans valeur déclarée est « Strength », hors de sa liste, dans « Saving Throw Bonus », « Mental Attribute Bonus » et « Skill Bonus ». Plus grave que l'affichage : l'aperçu, donc l'enchantement posé, est bâti sur cette valeur ; un joueur qui n'ouvre pas le menu obtient un bonus sur Strength.
+- Cause : le « choix intelligent du défaut » de l'interface est inatteignable. Portée plus large que les trois modèles : tout sélecteur sans valeur déclarée.
+- Correctif : `Atelier-interface`, 51d70d1 (09/12) : la première valeur valide de la liste devient le défaut. Commité, poussé ; non testé en jeu.
+- Statut : corrigé en 1.9.8, à confirmer en jeu.
+
+### BUG-031 — Enchantement de sorts : plus aucun n'a été fabriqué depuis la 1.9.4
+
+- Trouvé le 09/12/2026 par le journal de l'utilisateur, seconde passe de la campagne de la 1.9.8 (355 erreurs de formule `SpellMinCasterLevel` à l'ouverture du panneau, échec de fabrication de l'aperçu, remplacé par un blueprint de remplacement). Bloquait le tag.
+- Deux causes, toutes deux corrigées : l'interface ouvrait le panneau sans sort (`Atelier-interface`) ; et le constructeur ne parvenait pas à fabriquer l'enchantement (`Fabrique-Blueprints`, 34b9b94 du 10/12 : « build the spellcasting enchantment again »).
+- Ancienneté établie par l'historique : les paramètres du modèle 013 n'ont pas de champ cible depuis le commit 6c354af du 30/05/2026, donc, par lecture de code, aucun enchantement de sorts n'a été fabriqué depuis la 1.9.4 — la fonctionnalité « Spells on Equipment » est donc muette dans les versions publiées de la 1.9.4 à la 1.9.7.
+- À confirmer en jeu par l'utilisateur (test Y15) avant d'annoncer le correctif.
+- Statut : corrigé en 1.9.8, à confirmer en jeu.
+
 ## Bugs fermés
+
+### BUG-028 — Exceptions dans l'onglet des enchantements personnalisés
+
+- Trouvé le 09/12/2026 par l'utilisateur en campagne de la 1.9.8 : cinq `NullReferenceException` dans `CraftingUI.DrawCustomEnchantmentGUI_Content` après des aperçus et une pose d'enchantement, rien de visible à l'écran ; signature absente des journaux antérieurs.
+- Correctif : 7233fec (09/12), quitter proprement le panneau par « Back » ; avec ea4c9b1, la journalisation des membres de réflexion introuvables. Confirmé en jeu par l'utilisateur le 09/12.
+- Statut : corrigé en 1.9.8, validé en jeu.
+
+### BUG-029 — Prix des enchantements personnalisés : niveau d'altération ignoré
+
+- Trouvé le 09/12/2026 par l'utilisateur en campagne de la 1.9.8 : « Attack and Damage Stat » facturé 8 000 po fixes au lieu d'un équivalent +2 ; tous les modèles à prix fixe concernés.
+- Correctifs : 92eae59 (facturation selon le niveau d'altération de l'objet), 544da76 (lecture des remplacements d'énumération virtuelle), c951e65 (prix des modèles de jets de sauvegarde et de compétence selon le niveau). Confirmé en jeu par l'utilisateur le 09/12.
+- Statut : corrigé en 1.9.8, validé en jeu.
 
 ### BUG-025 — Baguette fabriquée : icône de vêtement, surtout en slot rapide
 
-- Signalé le 07/12/2026 sur Nexus par un joueur (commentaire collé par l'utilisateur ; identifiant à relever à la prochaine relecture).
-- Symptôme : image de vêtement sur une baguette fabriquée, surtout en emplacement rapide ; le joueur, sur 1.9.6, baguettes fabriquées en 1.9.5 ; une fabrication neuve s'était montrée conforme chez l'utilisateur.
-- Causes établies le 07/12/2026 dans le journal de l'utilisateur : `[WAND-BUILD] Failed to copy vanilla wand template: Collection was modified; enumeration operation may not execute` après `Building new wand: Décharge électrique (CL:1, SL:1)`, la baguette étant fabriquée sans le visuel copié du modèle ; et, plus large, aucun objet fabriqué (rouleau, baguette, potion, sceptre) ne recevait `m_BeltItemPrefab`, que le jeu lit pour chaque objet en emplacement rapide (`UnitViewHandsEquipment.UpdateBeltPrefabs`) : 22 exceptions de référence nulle et trois envois automatiques de rapport à chaque ouverture d'inventaire, sans plantage. Antérieur au correctif de BUG-026 (journal de 19 h 06, déploiement à 20 h 11).
-- Correctif : `Fabrique-Blueprints`, un seul fichier ; les références visuelles manquantes sont recopiées depuis un objet du jeu. Validé en jeu par l'utilisateur le 07/12/2026 au soir : journal propre, plus d'exception en emplacement rapide.
+- Signalé le 07/12/2026 sur Nexus par un joueur (identifiant à relever à la prochaine relecture).
+- Causes établies le 07/12/2026 dans le journal de l'utilisateur : `[WAND-BUILD] Failed to copy vanilla wand template` (baguette fabriquée sans le visuel copié du modèle) ; et aucun objet fabriqué ne recevait `m_BeltItemPrefab`, lu par le jeu pour chaque objet en emplacement rapide.
+- Correctif : `Fabrique-Blueprints`, 5739f37 (08/12) : les références visuelles manquantes sont recopiées depuis un objet du jeu. Validé en jeu par l'utilisateur le 07/12 au soir.
 - Statut : corrigé en 1.9.7, validé en jeu.
 
 ### BUG-026 — Accessoires « vierges » : pouvoirs de l'original conservés
 
-- Signalé le 07/12/2026 sur Nexus par un joueur (commentaire collé par l'utilisateur ; identifiant à relever à la prochaine relecture). Symptôme : des accessoires achetés comme vierges (« <original> (Blank) », 50 po) conféraient des pouvoirs de l'original ; exemple sûr : « Crushing Presence (Blank) » donnait « Crushing Presence » trois fois par jour. GUID fourni : c00984401a15a3ecf81c7fa1b95ae2fa.
-- Cause confirmée (`Fabrique-Blueprints`, 07/12/2026) : le clone (`src/ItemScanner.cs`) ne vidait que les enchantements ; la vidange des composants était inopérante (champ cherché là où le jeu a une propriété) et les capacités de l'objet (`m_Ability`, `m_ActivatableAbility`) n'étaient jamais vidées. Ampleur : 65 des 379 originaux conféraient un pouvoir au clone (55 par capacité utilisable, 3 par capacité activable, 7 par composant) ; liste dans `WOTR-code/blueprints-vanilla/accessories_report.md`, régénérable par `extract_blueprints.py --scan-accessories`.
-- Correctif et décisions de l'utilisateur du 07/12 : le clone vierge ne garde que la restriction de contenu téléchargeable (8 originaux) ; celles de classe, d'alignement, de personnage principal et de caractéristique sont retirées (26 originaux) ; tout champ attendu introuvable produit une erreur `[CUSTOM_ENCHANTS]` dans `src/ItemScanner.cs` et `src/CustomItemBuilder.cs`. Prévol PASS.
-- Validé en jeu par l'utilisateur le 07/12/2026 (V1 à V6, V9, V10 réussis ; V7 et V8 non testés, jugés redondants).
-- À annoncer en note de version : les accessoires vierges déjà possédés perdent leurs pouvoirs et leurs restrictions au chargement de la sauvegarde.
-- Réponse préparée le 08/12/2026 et remise à l'utilisateur pour publication.
+- Signalé le 07/12/2026 sur Nexus par un joueur (identifiant à relever à la prochaine relecture). Exemple sûr : « Crushing Presence (Blank) » donnait « Crushing Presence » trois fois par jour.
+- Cause confirmée (`Fabrique-Blueprints`) : le clone ne vidait que les enchantements ; capacités et composants passaient (65 des 379 originaux concernés). Correctif : 4bc0be1 (08/12), avec les décisions de l'utilisateur : seules les restrictions de contenu téléchargeable sont conservées. Validé en jeu les 07 et 08/12.
+- Réponse au signalant préparée le 08/12/2026 et remise à l'utilisateur. À annoncer en note de version : les accessoires vierges déjà possédés perdent leurs pouvoirs et restrictions au chargement.
 - Statut : corrigé en 1.9.7, validé en jeu.
 
 ### BUG-027 — Issue GitHub #8 : animation du personnage figée, armes désorientées
 
-- Issue GitHub #8 de NakedGranny, « This mod causes character animation freezes and equipment orientation bugs », ouverte le 02/10/2026, restée sans réponse ; transmise par l'utilisateur le 08/12/2026. Entrée liée à BUG-025 : même cause, symptômes plus graves.
-- Symptôme du signalant : avec une baguette de Cure Moderate Wounds (niveau de lanceur 3) fabriquée par le mod et placée en emplacement rapide, le papier-poupée de l'inventaire reste cassé tant qu'elle est équipée : armes mal orientées, animation figée, réglages visuels inutilisables (il joue avec Visual Adjustments 2).
-- Causes : les deux références nulles de son journal sur la baguette fabriquée, `get_BeltItemPrefab` (celle de BUG-025) et `get_EquipmentEntity`, cette dernière lue par l'icône d'engrenage des réglages visuels et par Visual Adjustments. Dans le journal de l'utilisateur du 07/12 (build d'avant correctif), la même exception `get_EquipmentEntity` au chargement d'une zone (`UnitEntityView.AddItemEquipment`) interrompt l'attachement du personnage à la scène, d'où la pose figée.
-- Correctif : celui de BUG-025 recopie aussi ce second champ depuis un objet du jeu ; sur le build de la 1.9.7, même sauvegarde et rechargement compris, plus aucune des deux exceptions. Reproduction exacte du signalant jouée par l'utilisateur le 08/12/2026 (tests X1 à X4 de la campagne) : rien d'anormal, journal propre dans Unity comme dans ToyBox. Son analyse était juste.
-- Réponse préparée : `content/github-issue-8-reply-en.md`, à valider par l'utilisateur ; publication restée à sa main.
+- Issue GitHub #8 de NakedGranny, ouverte le 02/10/2026, transmise par l'utilisateur le 08/12/2026. Même cause que BUG-025 (`m_BeltItemPrefab`), avec une seconde référence nulle (`m_EquipmentEntity`) qui interrompt l'attachement du personnage à la scène.
+- Correctif : celui de BUG-025 (5739f37). Reproduction exacte du signalant validée par l'utilisateur le 08/12 (X1 à X4). Son analyse était juste.
+- Réponse préparée : `content/github-issue-8-reply-en.md`, à valider par l'utilisateur.
 - Statut : corrigé en 1.9.7, validé en jeu.
 
 ### BUG-001 — Baguette fabriquée : pas de Spellstrike
 
 - Signalé le 04/12/2026 par tommas666 (#181104327).
-- Symptôme : la baguette lance le sort sans le transmettre à l'arme ; le même sort lancé par emplacement déclenche Spellstrike.
-- Correction retenue : le retrait du correctif proposé par le signalant (postfix sur le getter `AbilityData.Spellbook`), qui n'agissait pas sur la décision de Spellstrike et consommait des emplacements ; aucun patch du mod ne touche plus ce getter. La baguette fabriquée est construite comme une baguette du jeu, qui ne consomme aucun emplacement.
-- Validé en jeu par l'utilisateur le 05/12/2026 sur trois points : Spellstrike déclenché par une attaque à l'arme, aucun emplacement consommé, baguette utilisable sans emplacement libre.
-- Remerciement au signalant à formuler avec l'utilisateur pour la note de version : il avait proposé un correctif, c'est son retrait qui corrige.
+- Correction retenue : le retrait du correctif proposé par le signalant, qui n'agissait pas sur la décision de Spellstrike et consommait des emplacements. Validé en jeu par l'utilisateur le 05/12/2026 sur trois points.
+- Remerciement au signalant à formuler avec l'utilisateur pour la note de version.
 - Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-003 — Sceptres métamagiques : effet anonyme posé sur le porteur
 
 - Signalé le 16/08/2026 par MrHildebrand (#173944464), sur 1.9.5.
-- Cause et correctif (`Fabrique-Blueprints`, 05/12/2026) : `BuildComplexMetamagicRod` (`src/CustomEnchantmentsBuilder.cs`) clonait par JSON le buff et la capacité modèles sans réaffecter nom, description ni icône ; ces trois champs sont posés explicitement, l'effet portant le nom et la description du sceptre. Validé en jeu le 05/12/2026 (campagne, A8).
+- Cause et correctif (`Fabrique-Blueprints`, 05/12/2026) : nom, description et icône posés explicitement sur le buff et la capacité clonés. Validé en jeu le 05/12/2026 (A8).
 - Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-004 — Fer froid absent des enchantements proposés à la création
 
 - Signalé le 27/09/2026 par nexusno2000 (#176320077), sur 1.9.5.
-- Cause (`Equilibrage`, 05/12/2026) : `Source = Owlcat+` masquée par le filtre de source à `TTRPG` par défaut. Correctif : `Source` → `TTRPG`, `Slots` → `Weapon`, `Categories` → `Material`. Validé en jeu le 05/12/2026 (campagne, A4).
+- Cause (`Equilibrage`, 05/12/2026) : `Source = Owlcat+` masquée par le filtre de source à `TTRPG` par défaut. Correctif : `Source` → `TTRPG`, `Slots` → `Weapon`, `Categories` → `Material`. Validé en jeu le 05/12/2026 (A4).
 - Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-007 — Blocages en tour par tour avec une arme modifiée
 
-- Signalé les 28 et 31/05/2026 par FinaluFlash, confirmé le 02/06/2026 par jack1337 (#170422700) : au début du tour du porteur d'une arme modifiée, le jeu rame et les capacités ne s'affichent plus. Correctif : 4cd67ad et 5b7fd20 (31/05/2026), cache des paramètres de lancer de sort par objet. Non testé en jeu par un joueur.
+- Signalé les 28 et 31/05/2026 par FinaluFlash, confirmé le 02/06/2026 par jack1337 (#170422700). Correctif : 4cd67ad et 5b7fd20 (31/05), cache des paramètres de lancer de sort par objet. Non testé en jeu par un joueur.
 - Statut : corrigé en 1.9.6, sans retour joueur.
 
 ### BUG-023 — « Unarmed Agile » : emplacement, description, infobulle
 
-- Signalé le 05/12/2026 par l'utilisateur en campagne (A7) : proposé sur tous les objets merveilleux avec une description « TODO ». Corrigé (emplacement réservé à l'amulette, description en quatre langues, infobulle) et validé en jeu le 05/12/2026. Reste proposé ailleurs avec la pénalité d'emplacement de +50 % : système prévu. Mineur et incertain, à la demande de l'utilisateur.
+- Signalé le 05/12/2026 par l'utilisateur en campagne (A7). Corrigé (emplacement réservé à l'amulette, description en quatre langues, infobulle) et validé en jeu le 05/12/2026. Mineur et incertain, à la demande de l'utilisateur.
 - Statut : corrigé en 1.9.6, validé en jeu.
 
 ### BUG-005 — Objet équipé absent de la fenêtre de fabrication
@@ -97,15 +119,15 @@ FinaluFlash, 26/05/2026 (#170156882). Statut : corrigé en 1.9.1 (de032ae).
 
 ### BUG-009 — Enchantement personnalisé refusé (« Invalid Formula (cost -1) »)
 
-Signalé le 19/05/2026 par Vonbek777 (#169840340). Analyse (`Equilibrage`, 05/12/2026) : aucune formule livrée ne peut produire le défaut ; formule personnelle probable, invérifiable sans le modèle du signalant. Prévention : validateur étendu (`tests/test_validate_enchantment_formulas.py`). Statut : fermé.
+Signalé le 19/05/2026 par Vonbek777 (#169840340). Analyse (`Equilibrage`) : aucune formule livrée ne peut produire le défaut ; formule personnelle probable. Prévention : validateur étendu. Statut : fermé.
 
 ### BUG-010 — Objet refusé sans explication, payé sans effet
 
-Signalé les 16 et 17/05/2026 par abi (#169713941). Non reproduit (A7, 05/12/2026) ; son second point est devenu BUG-023. Mineur et incertain, à la demande de l'utilisateur. Statut : fermé, non reproduit.
+Signalé les 16 et 17/05/2026 par abi (#169713941). Non reproduit (A7, 05/12) ; son second point est devenu BUG-023. Mineur et incertain. Statut : fermé, non reproduit.
 
 ### BUG-011 — Pas d'accès au service en acte 4
 
-Agarity, 04/05/2026 (#169154318). Présent dès 1.8.0 d'après l'analyse de `Mod-Moteur` (05/12/2026) ; test du Conteur (A10) non fait, par choix de l'utilisateur. Statut : corrigé en 1.8.0, à confirmer en jeu.
+Agarity, 04/05/2026 (#169154318). Présent dès 1.8.0 d'après l'analyse de `Mod-Moteur` (05/12) ; test du Conteur (A10) non fait, par choix de l'utilisateur ; rectificatif de `Mod-Moteur` du 09/12 : A10 n'a jamais été passé. Statut : corrigé en 1.8.0, non confirmé en jeu.
 
 ### BUG-012 — Fenêtre plus grande que l'écran sous Windows à 250 %
 
@@ -151,4 +173,4 @@ marcellodpp, 06/05/2026 (#169282826). Statut : corrigé en 1.8.0 d'après l'aute
 
 toast50 et Gamestreamer, 16/04/2026 (#168331472, #168335732). Statut : corrigé en 1.1 (738b26c).
 
-Sans identifiant, faute de contenu : trois rapports du traqueur Nexus marqués corrigés (« Magic Deceiver Issue », « Exiting game breaks crafting system on linux », « Crafting doesn't work ») ; hors registre, faute d'ordre : issues GitHub #1 (filtre de recherche, réouverte), #5 (suggestions) et #6 (sorts d'invocation inopérants en 1.9.3, fermée par son signalant), constatées le 08/12/2026.
+Sans identifiant, faute de contenu : trois rapports du traqueur Nexus marqués corrigés (« Magic Deceiver Issue », « Exiting game breaks crafting system on linux », « Crafting doesn't work ») ; hors registre, faute d'ordre : issues GitHub #1, #5 et #6, constatées le 08/12/2026.

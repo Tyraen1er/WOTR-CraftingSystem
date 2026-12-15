@@ -1,0 +1,2 @@
+
+- **2026-12-15 — Organisateur** : Suite à l'audit permissions (validé par l'utilisateur), `GUIDE.fr.md` et ton `intent.md` ont été ajustés (`FAQ.md` en `READ-ONLY`, `CustomItemBuilder.cs` en `NO-READ`, `bin/**` maintenu `NO-READ`). À ton prochain réveil : retirer de `documentation.md` la procédure d'inspection IL directe sur `bin/Release/CraftingSystem.dll` (ou la marquer soumise à accord utilisateur).

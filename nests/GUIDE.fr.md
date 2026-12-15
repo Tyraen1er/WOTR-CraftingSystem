@@ -108,7 +108,8 @@ lit en détail ; consulte-le au besoin.
   retire-le de `choices.md`. Si une demande contredit `intent.md`,
   dis-le avant d'agir, puis mets-le à jour selon la réponse.
 - **Tiens ton nid à jour sans attendre qu'on te le demande.** Si ton travail rend
-  fausse la documentation d'un autre nid, corrige-la aussi.
+  fausse la documentation d'un autre nid, signale-le dans son `inbox.md` (sauf
+  si tes permissions t'accordent explicitement `EDIT` sur ce fichier).
 - **Une information vit à un seul endroit.** Entre les nids surtout : autant que
   possible dans un seul nid, celui qui en est le plus directement responsable
   d'après sa définition. Les autres privilégient des liens ou de brèves synthèses
@@ -148,6 +149,14 @@ Ajoutées le 5 décembre 2026 par décision de l'utilisateur, après l'audit des
 - **`handoff.md` fait 15 lignes au plus** : état, prochaine étape, ce qui bloque. Ce qu'un agent devra savoir demain part dans `documentation.md` ; l'historique de session se jette.
 - **`intent.md` ne porte que la définition, les volontés et les règles** : frontières et façon de travailler. L'outillage et les procédures détaillées vivent dans `documentation.md`, vers laquelle l'intention renvoie.
 - **On ne modifie pas l'environnement de travail** : aucune installation d'outil, de SDK ou de paquet, aucune décompilation du jeu, sans l'accord explicite de l'utilisateur. Un outil ou une information qui manque se demande à `Organisateur`.
+- **Permissions par nid (`EDIT` / `READ-ONLY` / `NO-READ`)** (décision du 15 décembre 2026) : chaque nid déclare ses droits d'accès aux dossiers et fichiers du projet dans son `intent.md` :
+  - **`EDIT`** : lecture, création et modification autorisées (dans le respect des autres règles du nid). Sur `nests/*/inbox.md`, `EDIT` est limité à **l'ajout** de messages : ne jamais modifier ni supprimer un message d'autrui (seul le nid propriétaire — ou `Backup-GLM` en intérim pour les messages qu'il a lui-même traités — supprime les messages traités).
+  - **`READ-ONLY`** : lecture autorisée (frugale le cas échéant) ; toute modification interdite (passer par l'`inbox.md` du nid propriétaire).
+  - **`NO-READ`** : lecture, recherche (grep/glob) et modification interdites. **Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.**
+  - **Effets de bord des scripts et builds autorisés** : les permissions régissent l'accès direct de l'agent, pas les lectures/écritures internes des scripts ou builds validés du projet (`RunPreflightChecks.ps1`, `dotnet build`, etc.).
+  - **Historique Git (`.git/`)** : la lecture des métadonnées (`git status`, `git log --oneline`, `git tag`, `git ls-remote`) est autorisée à tous les nids ; `git diff`, `git show` et `git blame` sont bornés aux fichiers `EDIT` ou `READ-ONLY` du nid. Toute commande Git d'écriture reste soumise à l'accord explicite de l'utilisateur.
+  - **Hors dépôt** : les chemins hors du projet (`Player.log`, dossier du jeu, `Downloads`, mods tiers) ne relèvent pas des permissions de fichiers ; l'inspection de mods tiers demande l'accord explicite de l'utilisateur.
+  - Toute demande sortant de ces droits s'arrête : ne pas lire ni modifier, noter le besoin et passer par `inbox.md` ou demander à l'utilisateur.
 
 ### Règles d'édition de code source
 
@@ -157,4 +166,4 @@ Communes à tout nid qui modifie du code, des données ou des textes ; chaque ni
 - **Aucun bruit hors de la tâche** : pas de reformatage, ni code ni import touché sans lien avec la tâche ; les commentaires existants ne se réécrivent pas, sauf ceux que le changement rend faux.
 - **Style du fichier modifié** : en reprendre le style, le nommage et les motifs, sauf le motif qui cause le défaut.
 - **Contrats entre nids** : ne pas changer seul ce que d'autres nids lisent (format de GUID `c2af`, schémas JSON convenus avec `Equilibrage`, API de localisation de `Helpers.cs`, signatures d'un fichier partagé) ; passer par la règle de coordination du nid propriétaire ou par une décision de l'utilisateur.
-- **Hors périmètre, on s'arrête et on écrit** : une correction propre qui exige le code ou les données d'un autre nid, ou un refactoring structurel, ne s'improvise pas. Consigner l'état dans `handoff.md`, déposer un message précis dans l'`inbox.md` du nid propriétaire, et poser la question à trancher dans `choices.md`. Corriger la documentation d'un autre nid devenue fausse reste la règle (voir « En travaillant »).
+- **Hors périmètre, on s'arrête et on écrit** : une correction propre qui exige le code ou les données d'un autre nid, ou un refactoring structurel, ne s'improvise pas. Consigner l'état dans `handoff.md`, déposer un message précis dans l'`inbox.md` du nid propriétaire, et poser la question à trancher dans `choices.md`. Signaler dans l'`inbox.md` d'un autre nid toute documentation devenue fausse reste la règle (voir « En travaillant »).

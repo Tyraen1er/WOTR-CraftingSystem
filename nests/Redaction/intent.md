@@ -17,4 +17,12 @@ Rédaction et localisation des textes joueur : Localization.json (anglais, fran�
 - Édition des textes : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche, style du fichier, contrats entre nids, escalade par `inbox.md`. Contrats de ce nid : clés de `Localization.json` que lit le code des autres nids.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
+### Permissions (EDIT / READ-ONLY / NO-READ)
+
+Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
+
+- **EDIT** : `nests/Redaction/**`, `nests/*/inbox.md` (ajout seul), `ModConfig/Localization.json`, `ModConfig/EnchantmentTemplates.json`, `ModConfig/EnchantmentDescriptionGlossary.json`, `src/DescriptionManager.cs`, `src/EnchantmentDescriptionGenerator.cs`.
+- **READ-ONLY** : `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Retours-Utilisateurs/content/bugs.md`, `nests/Fabrique-Blueprints/documentation/decompiler-le-jeu.md`, `nests/*/intent.md`, `nests/*/documentation.md`, `src/Main.cs`, `src/Helpers.cs`, `src/CraftingUI.cs`, `src/TooltipPatches.cs`, `src/NamingItem.cs`, `src/CraftingSettings.cs`, `src/DialogActions.cs` (vérification des clés de localisation appelées et du postfix), `ModConfig/CustomEnchants_*.json`, `Enchantments.csv` (libellés/noms à localiser), `WOTR-code/**` (lecture frugale pour composants/champs des gabarits), `tests/RunPreflightChecks.ps1`.
+- **NO-READ** : tous les autres fichiers de `src/**`, `ModConfig/SpellCache.json`, `ModConfig/buyable_accessories.json`, `ModConfig/Info.json`, `ModConfig/Enchantments.json`, `clean_enchantments.py`, `validate_enchantment_formulas.py`, `convert_csv_to_json.py`, `CraftingSystem.csproj`, `UserConfig.props`, `tests/Decompile-GameReference.ps1`, `tests/Regression*.md`, `tests/ExtractCraftingLogSignals.ps1`, `tests/test_validate_enchantment_formulas.py`, `README.md`, `bin/**`, `obj/**`, `.trieste-nests/**`, `nests/<autres>/plan.md`, `nests/<autres>/choices.md`, `nests/<autres>/handoff.md`, `nests/<autres>/content/**` (sauf `Retours-Utilisateurs/content/bugs.md`), et tout autre fichier non listé.
+
 ## One-off tasks

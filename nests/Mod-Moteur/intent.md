@@ -18,4 +18,12 @@ Chef développeur des mécaniques du mod : projets de craft, calculs de coût et
 - Édition du code : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche, style du fichier, contrats entre nids, escalade par `inbox.md`. Contrats de ce nid : API de localisation et widgets UI de `Helpers.cs`, colonnes de `Enchantments.csv` que lit `convert_csv_to_json.py`.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
+### Permissions (EDIT / READ-ONLY / NO-READ)
+
+Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
+
+- **EDIT** : `nests/Mod-Moteur/**`, `nests/*/inbox.md` (ajout seul), `src/Main.cs`, `src/CraftingCore.cs`, `src/CraftingCalculator.cs`, `src/FormulaEvaluator.cs`, `src/CraftingSettings.cs`, `src/DialogActions.cs`, `src/InventoryHandler.cs`, `src/Helpers.cs`, `tests/RunPreflightChecks.ps1`, `tests/ExtractCraftingLogSignals.ps1`, `tests/test_validate_enchantment_formulas.py`, `convert_csv_to_json.py`, `CraftingSystem.csproj`, `README.md` (sections environnement et tests uniquement).
+- **READ-ONLY** : `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Retours-Utilisateurs/content/bugs.md`, `nests/Fabrique-Blueprints/documentation/decompiler-le-jeu.md`, `nests/*/intent.md`, `nests/*/documentation.md`, autres fichiers de `src/**` (vérification de signatures/appels), `ModConfig/**`, `Enchantments.csv`, `validate_enchantment_formulas.py`, `CraftingSystem.sln`, `UserConfig.props` (édition sur demande explicite uniquement), `WOTR-code/**` (lecture frugale uniquement).
+- **NO-READ** : `bin/**`, `obj/**`, `.trieste-nests/**`, `tests/Decompile-GameReference.ps1`, `tests/Regression*.md`, `clean_enchantments.py`, `dotnet-tools.json`, `nests/<autres>/plan.md`, `nests/<autres>/choices.md`, `nests/<autres>/handoff.md`, `nests/<autres>/content/**` (sauf `Retours-Utilisateurs/content/bugs.md`), et tout autre fichier non listé.
+
 ## One-off tasks

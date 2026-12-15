@@ -32,6 +32,14 @@ Spécialiste de la couche blueprints du jeu : scanners d'assets, cache de sorts,
 - Édition du code : appliquer les règles d'édition de `../GUIDE.fr.md` (« Règles propres à ce projet ») : diff le plus petit qui corrige la cause, aucun bruit hors de la tâche, style du fichier, contrats entre nids, escalade par `inbox.md`. Contrats de ce nid : format de GUID `c2af`, lecture des `CustomEnchants_*.json` et de `buyable_accessories.json`, dont `Equilibrage` est rédacteur.
 - Politique Git : ne jamais faire de `git commit` ni de `git push` de sa propre initiative (la coordination relève d'`Organisateur`, sur demande explicite de l'utilisateur).
 
+### Permissions (EDIT / READ-ONLY / NO-READ)
+
+Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
+
+- **EDIT** : `nests/Fabrique-Blueprints/**`, `nests/*/inbox.md` (ajout seul), `src/UnifiedScanner.cs`, `src/EnchantmentScanner.cs`, `src/ItemScanner.cs`, `src/SpellScanner.cs`, `src/CustomEnchantmentsBuilder.cs`, `src/WeaponForceDamageDice.cs`, `src/DynamicGuidHelper.cs`, `src/CustomItemBuilder.cs`, `src/SpellcastingPatches.cs`, `src/BlueprintDumper.cs`, `src/EnchantmentDumper.cs`, `src/StorytellerDumper.cs`, `src/WeaponDump.cs`, `src/EnchantmentDebug.cs`, `ModConfig/SpellCache.json`, `tests/Decompile-GameReference.ps1`, `dotnet-tools.json`, `WOTR-code/**` (régénération uniquement sur accord utilisateur ; `READ-ONLY` en usage courant).
+- **READ-ONLY** : `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Retours-Utilisateurs/content/bugs.md`, `nests/*/intent.md`, `nests/*/documentation.md`, autres fichiers de `src/**` (vérification de signatures/appels), `ModConfig/CustomEnchants.json`, `ModConfig/CustomEnchants_*.json`, `ModConfig/buyable_accessories.json`, `ModConfig/Enchantments.json`, `ModConfig/Localization.json`, `tests/RunPreflightChecks.ps1`, `tests/ExtractCraftingLogSignals.ps1`, `CraftingSystem.csproj`.
+- **NO-READ** : `Enchantments.csv`, `clean_enchantments.py`, `validate_enchantment_formulas.py`, `convert_csv_to_json.py`, `ModConfig/Info.json`, `ModConfig/EnchantmentTemplates.json`, `ModConfig/EnchantmentDescriptionGlossary.json`, `README.md`, `UserConfig.props`, `tests/Regression*.md`, `tests/test_validate_enchantment_formulas.py`, `bin/**`, `obj/**`, `.trieste-nests/**`, `nests/<autres>/plan.md`, `nests/<autres>/choices.md`, `nests/<autres>/handoff.md`, `nests/<autres>/content/**` (sauf `Retours-Utilisateurs/content/bugs.md`), et tout autre fichier non listé.
+
 ## One-off tasks
 
 - Enchantement personnalisé de dégâts de Force, source « Owlcat+ » (ordre du 9 décembre 2026) : des dés de type Force sur l'arme, sans sous-type d'énergie.
