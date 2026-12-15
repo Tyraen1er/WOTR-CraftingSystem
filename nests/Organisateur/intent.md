@@ -24,8 +24,8 @@ Organise et veille à la cohérence du système de nids du dépôt : périmètre
 
 Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
 
-- **EDIT** : `nests/Organisateur/**`, `nests/*/inbox.md` (ajout seul), `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/APP.md` (sur décision utilisateur), `nests/*/intent.md` et `nests/*/documentation.md` (uniquement sur décision utilisateur ou correction factuelle), `.trieste-nests/**`, `README.md` (section « Developer Guide » / « Maintainer Notes » uniquement).
-- **READ-ONLY** : `nests/**` (audit et coordination), `README.md` (reste du fichier), `ModConfig/Info.json`, `CraftingSystem.csproj`, `.gitignore`, `.gitattributes`, `LICENSE`, `tests/Regression*.md`.
+- **EDIT** : `nests/Organisateur/**`, `nests/*/inbox.md` (ajout seul), `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/APP.md`, `.gitignore`, `.gitattributes` (sur décision utilisateur), `nests/*/intent.md` et `nests/*/documentation.md` (uniquement sur décision utilisateur ou correction factuelle), `.trieste-nests/**`, `README.md` (section « Developer Guide » / « Maintainer Notes » uniquement).
+- **READ-ONLY** : `nests/**` (audit et coordination), `README.md` (reste du fichier), `ModConfig/Info.json`, `CraftingSystem.csproj`, `LICENSE`, `tests/Regression*.md`.
 - **NO-READ** : `src/**`, `WOTR-code/**`, `ModConfig/**` (sauf `Info.json`), `Enchantments.csv`, `*.py`, `bin/**`, `obj/**`, et tout autre fichier non listé.
 
 ## One-off tasks
