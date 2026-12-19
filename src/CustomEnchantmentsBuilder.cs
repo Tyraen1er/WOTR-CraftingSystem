@@ -14,9 +14,11 @@ using Kingmaker.UnitLogic.Buffs.Blueprints;
 using Kingmaker.UnitLogic.Mechanics.Components;
 using Kingmaker.UnitLogic.Mechanics;
 using Kingmaker.Designers.Mechanics.Facts;
+using Kingmaker.Designers.EventConditionActionSystem.Actions;
 using Kingmaker.Designers.Mechanics.EquipmentEnchants;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.TargetCheckers;
 using Kingmaker.ElementsSystem;
 using Kingmaker.UnitLogic.Alignments;
 using Kingmaker.UnitLogic.Mechanics.Actions;
@@ -24,9 +26,13 @@ using Kingmaker.Utility;
 using Kingmaker.Localization;
 using Kingmaker.EntitySystem.Stats;
 using Kingmaker.Blueprints.Classes;
+using Kingmaker.Blueprints.Classes.Spells;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Equipment;
+using Kingmaker.Blueprints.Items.Components;
 using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.ActivatableAbilities.Restrictions;
+using Kingmaker.UI.GenericSlot;
 using UnityEngine;
 using System.Security.Cryptography;
 using System.Text;
@@ -369,6 +375,513 @@ namespace CraftingSystem
         public List<CustomEnchantmentData> Models = new List<CustomEnchantmentData>();
     }
 
+    public static class QuiverBlueprints
+    {
+        internal const string ItemId = "904";
+        internal const string ToggleId = "905";
+        internal const string BuffId = "906";
+        internal const string ImpactId = "907";
+        internal const string AllyShotId = "908";
+        internal const string HinderingId = "909";
+        private static readonly BlueprintGuid NativeTemplate = BlueprintGuid.Parse("25f9b5ef564cbef49a1e54c48e67dfc1");
+        private static readonly (string Key, string Guid)[] weaponEffects =
+        {
+            ("ColdIron", "e5990dc76d2a613409916071c898eee8"), ("Silver", "9012b1095c9645e0a6152f673fc07d0a"),
+            ("Adamantine", "ab39e7d59dd12f4429ffef5dca88dc7b"), ("Holy", "28a9964d81fedae44bae3ca45710c140"),
+            ("Axiomatic", "0ca43051edefcad4b9b2240aa36dc8d4"), ("Unholy", "d05753b8df780fc4bb55b318f06af453"),
+            ("Anarchic", "57315bc1e1f62a741be0efde688087e9"), ("Fire", "30f90becaaac51f41bf56641966c4121"),
+            ("Cold", "421e54078b7719d40915ce0672511d0b"), ("Acid", "633b38ff1d11de64a91d490c683ab1c8"),
+            ("Electricity", "7bda5277d36ad114f9f9fd21d0dab658"), ("Sonic", "690e762f7704e1f4aa1ac69ef0ce6a96")
+        };
+        private static object indexedCache;
+        private static Dictionary<ulong, BlueprintGuid> effectsByFingerprint;
+
+        public static bool IsQuiver(BlueprintItem blueprint) =>
+            blueprint != null && blueprint.AssetGuid.ToString().StartsWith("c2af" + ItemId, StringComparison.OrdinalIgnoreCase);
+
+        internal static bool IsBlueprintId(string id) =>
+            id == ItemId || id == ToggleId || id == BuffId || id == ImpactId || id == AllyShotId || id == HinderingId;
+
+        internal static bool IsAllyShot(BlueprintAbility blueprint) => blueprint != null &&
+            blueprint.AssetGuid.ToString().StartsWith("c2af" + AllyShotId, StringComparison.OrdinalIgnoreCase);
+
+        public static Kingmaker.UnitLogic.Abilities.Ability GetAllyShotAbility(Kingmaker.Items.ItemEntity quiver) =>
+            quiver?.Wielder?.Abilities.Visible.FirstOrDefault(ability => ability.SourceItem == quiver && IsAllyShot(ability.Blueprint));
+
+        public static BlueprintItemEquipmentUsable GetOrBuild(BlueprintGuid effectGuid, int capacity, int? spellLevel = null,
+            int? casterLevel = null, int? difficultyClass = null)
+        {
+            var guid = GetItemGuid(effectGuid, capacity, spellLevel, casterLevel, difficultyClass);
+            return guid == BlueprintGuid.Empty ? null :
+                CustomEnchantmentsBuilder.GetOrBuildDynamicBlueprint(guid) as BlueprintItemEquipmentUsable;
+        }
+
+        public static BlueprintGuid GetItemGuid(BlueprintGuid effectGuid, int capacity, int? spellLevel = null,
+            int? casterLevel = null, int? difficultyClass = null)
+        {
+            if (effectGuid == BlueprintGuid.Empty || capacity < 1 || capacity > 255) return BlueprintGuid.Empty;
+            if (spellLevel.HasValue || casterLevel.HasValue || difficultyClass.HasValue)
+            {
+                if (!spellLevel.HasValue || spellLevel < 0 || spellLevel > 255 ||
+                    !casterLevel.HasValue || casterLevel < 1 || casterLevel > 255 ||
+                    difficultyClass < 0 || difficultyClass > 255)
+                    return BlueprintGuid.Empty;
+
+                var spell = ResourcesLibrary.TryGetBlueprint(effectGuid) as BlueprintAbility;
+                if (!CanBindSpell(spell)) return BlueprintGuid.Empty;
+                var parameters = FingerprintBytes(effectGuid).Concat(new[] { capacity, casterLevel.Value, difficultyClass ?? 0 }).ToArray();
+                return DynamicGuidHelper.GenerateGuid(ItemId, parameters, mask: spellLevel.Value);
+            }
+
+            if (DynamicGuidHelper.TryDecodeGuid(effectGuid, out string id, out var values, out int mask))
+            {
+                if (values.Count < 1 || values.Count > 7 || values[0] != 0 || (IsBlueprintId(id) && id != HinderingId))
+                    return BlueprintGuid.Empty;
+                int modelId = Convert.ToInt32(id, 16);
+                var parameters = new[] { modelId >> 8, modelId & 255, capacity }.Concat(values.Skip(1)).ToArray();
+                return DynamicGuidHelper.GenerateGuid(ItemId, parameters, isFeature: true, mask: mask);
+            }
+
+            return ResourcesLibrary.TryGetBlueprint(effectGuid) is BlueprintWeaponEnchantment
+                ? DynamicGuidHelper.GenerateGuid(ItemId, FingerprintBytes(effectGuid).Append(capacity).ToArray(), mask: 0)
+                : BlueprintGuid.Empty;
+        }
+
+        public static IEnumerable<(BlueprintAbility Spell, int SpellLevel, int CasterLevel)> GetSpellRecipes()
+        {
+            var seen = new HashSet<BlueprintGuid>();
+            foreach (var data in SpellScanner.AvailableSpells.Values.ToArray().OrderBy(s => s.MinLevel))
+            {
+                if (!Guid.TryParse(data.Guid, out _)) continue;
+                var guid = BlueprintGuid.Parse(data.Guid);
+                var spell = ResourcesLibrary.TryGetBlueprint(guid) as BlueprintAbility;
+                if (spell == null) continue;
+                foreach (var branch in GetCastableBranches(spell))
+                {
+                    int level = data.MinLevel;
+                    if (level < 0 || level == 99)
+                        level = branch.GetComponents<SpellListComponent>().Concat(spell.GetComponents<SpellListComponent>())
+                            .Select(entry => entry.SpellLevel).Where(value => value >= 0).DefaultIfEmpty(0).Min();
+                    if (CanBindSpell(branch) && seen.Add(branch.AssetGuid))
+                        yield return (branch, level, data.MinCasterLevel < 99 ? Math.Max(1, data.MinCasterLevel) : Math.Max(1, 2 * level - 1));
+                }
+            }
+        }
+
+        internal static IEnumerable<QuiverRecipe> GetCatalog()
+        {
+            foreach (var (key, guid) in weaponEffects)
+            {
+                var price = QuiverPricing.GetEffect(key);
+                var enchantment = ResourcesLibrary.TryGetBlueprint(BlueprintGuid.Parse(guid)) as BlueprintWeaponEnchantment;
+                if (price != null && enchantment != null)
+                    yield return WeaponRecipe(key, enchantment.AssetGuid, enchantment.Name, enchantment.Description, price,
+                        EnchantmentScanner.GetByGuid(guid)?.Source);
+            }
+
+            var forcePrice = QuiverPricing.GetEffect("Force");
+            var forceGuid = DynamicGuidHelper.GenerateGuid("113", new[] { 1, (int)Kingmaker.RuleSystem.DiceType.D6 });
+            var force = EnchantmentScanner.ResolveDynamicEnchantment(forceGuid.ToString());
+            if (forcePrice != null && force != null)
+                yield return WeaponRecipe("Force", forceGuid, force.Name, force.Description, forcePrice, force.Source);
+
+            var hindering = QuiverPricing.GetEffect("Hindering");
+            if (hindering?.DifficultyClass is int hinderingDC && hinderingDC >= 0 && hinderingDC <= 255)
+                yield return WeaponRecipe("Hindering", DynamicGuidHelper.GenerateGuid(HinderingId, new[] { hinderingDC }),
+                    HinderingName, HinderingDescription, hindering, source: "Mod");
+
+            foreach (var (spell, level, _) in GetSpellRecipes())
+            {
+                var delivery = GetDeliverySpell(spell);
+                var projectile = delivery.GetComponent<AbilityDeliverProjectile>();
+                var deliveryProfile = delivery.GetComponent<AbilityDeliverChain>() != null ? "Chain" :
+                    delivery.GetComponent<AbilityTargetsAround>() != null || projectile?.IsPierceOrCone == true ? "Area" :
+                    projectile?.NeedAttackRoll == true ? "Ray" : "Direct";
+                var actions = FlattenActions(delivery.GetComponent<AbilityEffectRunAction>()?.Actions).ToArray();
+                var negativeAffinitySpell = QuiverImpactSpell.GetNegativeAffinitySpell(delivery);
+                bool canTargetEnemies = delivery.CanTargetEnemies || negativeAffinitySpell != null;
+                var descriptors = delivery.SpellDescriptor;
+                bool heals = negativeAffinitySpell != null || actions.Any(action => action is ContextActionHealTarget) ||
+                    (descriptors & (SpellDescriptor.Cure | SpellDescriptor.RestoreHP)) != 0;
+                bool damage = actions.Any(action => action is ContextActionDealDamage);
+                bool kills = actions.Any(action => action is ContextActionKill);
+                bool major = kills || (descriptors & (SpellDescriptor.Death | SpellDescriptor.Paralysis)) != 0;
+                bool control = (descriptors & (SpellDescriptor.Stun | SpellDescriptor.Fear | SpellDescriptor.Confusion |
+                    SpellDescriptor.Sleep | SpellDescriptor.Daze | SpellDescriptor.Blindness | SpellDescriptor.StatDebuff)) != 0;
+                string effect = heals ? "Healing" : major ? "Major" : control ? "Control" : damage ? "Damage" :
+                    delivery.CanTargetFriends && !delivery.CanTargetEnemies &&
+                    delivery.GetComponent<SpellComponent>()?.School == SpellSchool.Abjuration ? "Defense" : "Utility";
+                bool? savingThrow = negativeAffinitySpell != null || actions.Any(action => action is ContextActionSavingThrow) ||
+                    delivery.GetComponent<AbilityEffectRunAction>() is AbilityEffectRunAction effectAction &&
+                    effectAction.SavingThrowType != SavingThrowType.Unknown ? true :
+                    actions.Length > 0 && actions.All(action => action is Conditional || action is ContextActionDealDamage ||
+                        action is ContextActionKill || action is ContextActionHealTarget) ? (bool?)false : null;
+                if (heals && negativeAffinitySpell == null && !delivery.CanTargetEnemies && savingThrow == null)
+                    savingThrow = false;
+
+                var ranks = delivery.GetComponents<ContextRankConfig>().Where(rank => rank.m_BaseValueType == ContextRankBaseValueType.CasterLevel).ToArray();
+                bool spellResistance = delivery.SpellResistance || negativeAffinitySpell?.SpellResistance == true;
+                string casterLevelWeight = (heals || damage || deliveryProfile == "Chain") && ranks.Length > 0 ? "Full" :
+                    !spellResistance && ranks.Length == 0 && savingThrow == false && actions.Length == 1 && kills ? "None" : "Limited";
+                int? lastUsefulLevel = !spellResistance && ranks.Length > 0 && ranks.All(rank => rank.m_UseMax && rank.m_Progression == ContextRankProgression.AsIs)
+                    ? (int?)ranks.Max(rank => rank.m_Max) : null;
+                var price = QuiverPricing.GetSpell(level, effect, deliveryProfile, GetDurationProfile(actions), casterLevelWeight,
+                    canTargetEnemies, savingThrow, spellResistance, lastUsefulLevel);
+                if (price?.CasterLevel == null) continue;
+
+                var id = $"spell:{spell.AssetGuid}:{level}:{price.CasterLevel}:{price.DifficultyClass ?? 0}";
+                yield return new QuiverRecipe(id, spell.Name, spell.Description, price.UnitPrice, price.MaxCapacity,
+                    capacity => GetOrBuild(spell.AssetGuid, capacity, level, price.CasterLevel, price.DifficultyClass),
+                    level, price.CasterLevel, price.DifficultyClass, spell.AssetGuid,
+                    canTargetEnemies: canTargetEnemies, canTargetAllies: delivery.CanTargetFriends,
+                    enemyRequiresNegativeAffinity: !delivery.CanTargetEnemies && negativeAffinitySpell != null);
+            }
+        }
+
+        private static QuiverRecipe WeaponRecipe(string key, BlueprintGuid guid, string name, string description, QuiverPrice price,
+            string source) =>
+            new QuiverRecipe($"effect:{key}:{guid}", Helpers.GetString("d9_effect_" + key, string.IsNullOrEmpty(name) ? key : name), description,
+                price.UnitPrice, price.MaxCapacity, capacity => GetOrBuild(guid, capacity), effectGuid: guid,
+                source: string.IsNullOrWhiteSpace(source) ? "Mod" : source);
+
+        private static string HinderingName => Helpers.GetString("d9_effect_Hindering", "Hindering");
+        private static string HinderingDescription => Helpers.GetString("d9_effect_Hindering_desc", "On a hit, the target attempts a Reflex save or is slowed for 1 round.");
+
+        private static IEnumerable<GameAction> FlattenActions(ActionList list)
+        {
+            if (list?.Actions == null) yield break;
+            foreach (var action in list.Actions)
+            {
+                yield return action;
+                switch (action)
+                {
+                    case Conditional conditional:
+                        foreach (var child in FlattenActions(conditional.IfTrue).Concat(FlattenActions(conditional.IfFalse))) yield return child;
+                        break;
+                    case ContextActionSavingThrow save:
+                        foreach (var child in FlattenActions(save.Actions)) yield return child;
+                        break;
+                    case ContextActionConditionalSaved result:
+                        foreach (var child in FlattenActions(result.Succeed).Concat(FlattenActions(result.Failed))) yield return child;
+                        break;
+                }
+            }
+        }
+
+        private static string GetDurationProfile(GameAction[] actions)
+        {
+            int rank = 0;
+            foreach (var action in actions)
+            {
+                ContextDurationValue duration = null;
+                if (action is ContextActionApplyBuff buff && !buff.ToCaster)
+                {
+                    if (buff.Permanent || (buff.UseDurationSeconds && buff.DurationSeconds >= 3600)) return "HoursOrPermanent";
+                    if (buff.UseDurationSeconds)
+                    {
+                        rank = Math.Max(rank, buff.DurationSeconds >= 60 ? 2 : buff.DurationSeconds > 6 ? 1 : 0);
+                        continue;
+                    }
+                    duration = buff.DurationValue;
+                }
+                else if (action is ContextActionSpawnAreaEffect area) duration = area.DurationValue;
+                if (duration == null) continue;
+                if (duration.Rate >= DurationRate.Hours) return "HoursOrPermanent";
+                rank = Math.Max(rank, duration.Rate >= DurationRate.Minutes ? 2 : 1);
+            }
+            return rank == 2 ? "Minutes" : rank == 1 ? "Rounds" : "InstantOrRound";
+        }
+
+        private static IEnumerable<BlueprintAbility> GetCastableBranches(BlueprintAbility spell)
+        {
+            if (spell == null) yield break;
+            if (!spell.HasVariants)
+            {
+                yield return spell;
+                yield break;
+            }
+            foreach (var variant in spell.AbilityVariants.Variants)
+                foreach (var branch in GetCastableBranches(variant))
+                    yield return branch;
+        }
+
+        internal static BlueprintAbility GetDeliverySpell(BlueprintAbility spell) => spell?.StickyTouch?.TouchDeliveryAbility ?? spell;
+
+        private static bool CanBindSpell(BlueprintAbility spell)
+        {
+            if (spell == null || spell.Type != AbilityType.Spell || spell.HasVariants) return false;
+            var delivery = GetDeliverySpell(spell);
+            return delivery.Range != AbilityRange.Personal && (delivery.CanTargetFriends || delivery.CanTargetEnemies);
+        }
+
+        internal static BlueprintScriptableObject Rebuild(BlueprintGuid guid, string id, List<int> values, int mask)
+        {
+            if (id == HinderingId)
+                return values.Count == 2 && values[0] == 0 ? BuildHindering(guid, values[1]) : null;
+            if (values.Count == 0) return null;
+            bool dynamicEnchantment = values[0] == 1;
+            bool spell = !dynamicEnchantment && values.Count == 10;
+            BlueprintGuid effectGuid;
+            int capacity;
+            if (dynamicEnchantment)
+            {
+                if (values.Count < 4 || values[1] > 15) return null;
+                string modelId = ((values[1] << 8) | values[2]).ToString("X3");
+                if (IsBlueprintId(modelId) && modelId != HinderingId) return null;
+                capacity = values[3];
+                effectGuid = DynamicGuidHelper.GenerateGuid(modelId, values.Skip(4).ToArray(), mask: mask);
+            }
+            else
+            {
+                if (values[0] != 0 || (!spell && values.Count != 8) || (spell ? mask > 255 : mask != 0)) return null;
+                effectGuid = FindEffect(GetFingerprint(values.Skip(1)));
+                if (effectGuid == BlueprintGuid.Empty) return null;
+                capacity = values[7];
+            }
+            if (capacity < 1) return null;
+
+            var effect = dynamicEnchantment ? CustomEnchantmentsBuilder.GetOrBuildDynamicBlueprint(effectGuid) :
+                ResourcesLibrary.TryGetBlueprint(effectGuid) as BlueprintScriptableObject;
+            var spellBlueprint = effect as BlueprintAbility;
+            var enchantment = effect as BlueprintWeaponEnchantment;
+            if (spell ? !CanBindSpell(spellBlueprint) : enchantment == null) return null;
+
+            var template = ResourcesLibrary.TryGetBlueprint(NativeTemplate) as BlueprintItemEquipmentUsable;
+            var templateToggle = template?.ActivatableAbility;
+            string effectName = spell ? spellBlueprint.Name : enchantment.Name;
+            if (string.IsNullOrEmpty(effectName)) effectName = effect.name;
+            string displayName = $"{Helpers.GetString("ui_quiver_name", "Quiver")} — {effectName}";
+            int casterLevel = spell ? values[8] : 0;
+            int dc = spell ? values[9] : 0;
+            if (spell && casterLevel < 1) return null;
+            string description = spell ? spellBlueprint.Description : enchantment.Description;
+            int[] recipe = values.Skip(1).ToArray();
+            BlueprintScriptableObject GetPart(string part) => CustomEnchantmentsBuilder.GetOrBuildDynamicBlueprint(
+                DynamicGuidHelper.GenerateGuid(part, recipe, dynamicEnchantment, mask));
+
+            BlueprintScriptableObject result;
+            switch (id)
+            {
+                case ItemId:
+                    var toggle = GetPart(ToggleId) as BlueprintActivatableAbility;
+                    if (toggle == null) return null;
+                    var item = new BlueprintItemEquipmentUsable
+                    {
+                        AssetGuid = guid, name = "Quiver_" + guid, Type = UsableItemType.Other,
+                        SpendCharges = true, RestoreChargesOnRest = true, Charges = capacity, m_IdentifyDC = 0,
+                        CasterLevel = casterLevel, DC = dc, SpellLevel = spell ? mask : 0,
+                        m_ActivatableAbility = toggle.ToReference<BlueprintActivatableAbilityReference>(),
+                        m_DisplayNameText = Helpers.CreateString(guid + ".Name", displayName),
+                        m_DescriptionText = Helpers.CreateString(guid + ".Description", description ?? ""),
+                        m_Icon = spellBlueprint?.Icon ?? template?.Icon,
+                        m_Weight = template?.Weight ?? 1f,
+                        m_InventoryEquipSound = template?.InventoryEquipSound
+                    };
+                    if (spell && GetDeliverySpell(spellBlueprint).CanTargetFriends)
+                    {
+                        var allyShot = GetPart(AllyShotId) as BlueprintAbility;
+                        if (allyShot == null) return null;
+                        item.ComponentsArray = new BlueprintComponent[]
+                        {
+                            new AddFactToEquipmentWielder
+                            {
+                                name = "$QuiverAllyShot", m_Fact = allyShot.ToReference<BlueprintUnitFactReference>()
+                            }
+                        };
+                    }
+                    CustomEnchantmentsBuilder.ApplyUsableVisuals(item, template);
+                    result = item;
+                    break;
+
+                case ToggleId:
+                    var buff = GetPart(BuffId) as BlueprintBuff;
+                    var nativeResource = templateToggle?.GetComponent<ActivatableAbilityResourceLogic>();
+                    if (buff == null || nativeResource?.Categories == null) return null;
+                    result = new BlueprintActivatableAbility
+                    {
+                        AssetGuid = guid, name = "QuiverToggle_" + guid,
+                        ActivationType = AbilityActivationType.Immediately, DeactivateImmediately = true,
+                        Group = ActivatableAbilityGroup.MagicArrows, WeightInGroup = 1,
+                        ResourceAssetIds = Array.Empty<string>(),
+                        m_Buff = buff.ToReference<BlueprintBuffReference>(),
+                        m_DisplayName = Helpers.CreateString(guid + ".Name", displayName),
+                        m_Description = Helpers.CreateString(guid + ".Description", description ?? ""),
+                        m_Icon = spellBlueprint?.Icon ?? templateToggle.Icon,
+                        ComponentsArray = new BlueprintComponent[]
+                        {
+                            new RestrictionRangedWeapon { name = "$RestrictionRangedWeapon" },
+                            new ActivatableAbilityResourceLogic
+                            {
+                                name = "$ActivatableAbilityResourceLogic", Categories = nativeResource.Categories.ToArray(),
+                                SpendType = ActivatableAbilityResourceLogic.ResourceSpendType.AttackSpecificWeapon
+                            }
+                        }
+                    };
+                    break;
+
+                case BuffId:
+                    var appliedEnchantment = spell ? GetPart(ImpactId) as BlueprintWeaponEnchantment : enchantment;
+                    if (appliedEnchantment == null) return null;
+                    result = new BlueprintBuff
+                    {
+                        AssetGuid = guid, name = "QuiverBuff_" + guid,
+                        ResourceAssetIds = Array.Empty<string>(),
+                        m_DisplayName = Helpers.CreateString(guid + ".Name", displayName),
+                        m_Description = Helpers.CreateString(guid + ".Description", description ?? ""),
+                        m_Icon = spellBlueprint?.Icon ?? templateToggle?.Buff?.Icon,
+                        ComponentsArray = new BlueprintComponent[]
+                        {
+                            new BuffEnchantWornItem
+                            {
+                                name = "$BuffEnchantWornItem", Slot = EquipSlotBase.SlotType.PrimaryHand,
+                                m_EnchantmentBlueprint = appliedEnchantment.ToReference<BlueprintItemEnchantmentReference>()
+                            }
+                        }
+                    };
+                    break;
+
+                case ImpactId when spell:
+                    var impactAction = new QuiverImpactSpell
+                    {
+                        name = "$QuiverImpactSpell", Spell = GetDeliverySpell(spellBlueprint),
+                        SpellLevel = mask, CasterLevel = casterLevel, DifficultyClass = dc
+                    };
+                    result = new BlueprintWeaponEnchantment
+                    {
+                        AssetGuid = guid, name = "QuiverSpell_" + guid,
+                        m_EnchantName = Helpers.CreateString(guid + ".Name", displayName),
+                        m_Description = Helpers.CreateString(guid + ".Description", description ?? ""),
+                        ComponentsArray = new BlueprintComponent[]
+                        {
+                            new AddInitiatorAttackWithWeaponTrigger
+                            {
+                                name = "$AddInitiatorAttackWithWeaponTrigger", OnlyHit = true,
+                                Action = new ActionList { Actions = new GameAction[] { impactAction } }
+                            }
+                        }
+                    };
+                    result.ElementsArray.Add(impactAction);
+                    break;
+
+                case AllyShotId when spell:
+                    var supportAction = new QuiverImpactSpell
+                    {
+                        name = "$QuiverAllyShot", Spell = GetDeliverySpell(spellBlueprint),
+                        SpellLevel = mask, CasterLevel = casterLevel, DifficultyClass = dc, IsSupportCommand = true
+                    };
+                    var supportComponents = new List<BlueprintComponent>
+                    {
+                        new QuiverSupportRestriction { name = "$QuiverSupportRestriction", Spell = supportAction.Spell },
+                        new AbilityEffectRunAction
+                        {
+                            name = "$QuiverAllyShotActions", Actions = new ActionList { Actions = new GameAction[] { supportAction } }
+                        }
+                    };
+                    if (supportAction.Spell.CanCastToDeadTarget)
+                        supportComponents.Add(new AbilityCanTargetDead { name = "$AbilityCanTargetDead" });
+                    result = new BlueprintAbility
+                    {
+                        AssetGuid = guid, name = "QuiverAllyShot_" + guid,
+                        Type = AbilityType.Supernatural, Range = AbilityRange.Long, CanTargetFriends = true,
+                        EffectOnAlly = AbilityEffectOnUnit.Helpful, m_Icon = spellBlueprint.Icon,
+                        ResourceAssetIds = Array.Empty<string>(),
+                        m_DisplayName = Helpers.CreateString(guid + ".Name", Helpers.GetString("d9_support_shot_name", "Support Shot")),
+                        m_Description = Helpers.CreateString(guid + ".Description", Helpers.GetString("d9_support_shot_desc",
+                            "Shoot an ally to deliver the equipped quiver's spell.")),
+                        ComponentsArray = supportComponents.ToArray()
+                    };
+                    result.ElementsArray.Add(supportAction);
+                    break;
+
+                default:
+                    return null;
+            }
+
+            return Register(result);
+        }
+
+        private static BlueprintScriptableObject BuildHindering(BlueprintGuid guid, int dc)
+        {
+            var slow = ResourcesLibrary.TryGetBlueprint(BlueprintGuid.Parse("0bc608c3f2b548b44b7146b7530613ac")) as BlueprintBuff;
+            if (slow == null) return null;
+            var apply = new ContextActionApplyBuff
+            {
+                name = "$QuiverSlow", m_Buff = slow.ToReference<BlueprintBuffReference>(), AsChild = false,
+                DurationValue = new ContextDurationValue { Rate = DurationRate.Rounds, BonusValue = 1 }
+            };
+            var failure = new ContextActionConditionalSaved
+            {
+                name = "$QuiverSlowIfFailed", Succeed = new ActionList { Actions = Array.Empty<GameAction>() },
+                Failed = new ActionList { Actions = new GameAction[] { apply } }
+            };
+            var save = new ContextActionSavingThrow
+            {
+                name = "$QuiverSlowSave", Type = SavingThrowType.Reflex, HasCustomDC = true, CustomDC = dc,
+                Actions = new ActionList { Actions = new GameAction[] { failure } }
+            };
+            var enchantment = new BlueprintWeaponEnchantment
+            {
+                AssetGuid = guid, name = "QuiverHindering_" + guid,
+                m_EnchantName = Helpers.CreateString(guid + ".Name", HinderingName),
+                m_Description = Helpers.CreateString(guid + ".Description", HinderingDescription),
+                ComponentsArray = new BlueprintComponent[]
+                {
+                    new AddInitiatorAttackWithWeaponTrigger
+                    {
+                        name = "$AddInitiatorAttackWithWeaponTrigger", OnlyHit = true,
+                        Action = new ActionList { Actions = new GameAction[] { save } }
+                    }
+                }
+            };
+            enchantment.ElementsArray.AddRange(new Element[] { save, failure, apply });
+            return Register(enchantment);
+        }
+
+        private static BlueprintScriptableObject Register(BlueprintScriptableObject blueprint)
+        {
+            blueprint.OnEnable();
+            OwlcatModificationsManager.Instance.OnResourceLoaded(blueprint, blueprint.AssetGuid.ToString(), out _);
+            ResourcesLibrary.BlueprintsCache.AddCachedBlueprint(blueprint.AssetGuid, blueprint);
+            CustomEnchantmentsBuilder.InjectedGuids.Add(blueprint.AssetGuid);
+            return blueprint;
+        }
+
+        private static int[] FingerprintBytes(BlueprintGuid guid)
+        {
+            using (var hash = SHA256.Create())
+                return hash.ComputeHash(guid.ToByteArray()).Take(6).Select(b => (int)b).ToArray();
+        }
+
+        private static ulong GetFingerprint(IEnumerable<int> bytes) => bytes.Take(6).Aggregate(0UL, (value, b) => (value << 8) | (uint)b);
+
+        private static BlueprintGuid FindEffect(ulong fingerprint)
+        {
+            var cache = ResourcesLibrary.BlueprintsCache;
+            if (!ReferenceEquals(cache, indexedCache) || !effectsByFingerprint.TryGetValue(fingerprint, out var guid))
+            {
+                BlueprintGuid[] assets;
+                lock (cache.m_Lock)
+                    assets = cache.m_LoadedBlueprints.Keys.ToArray();
+
+                var index = new Dictionary<ulong, BlueprintGuid>(assets.Length);
+                using (var hash = SHA256.Create())
+                {
+                    foreach (var asset in assets)
+                    {
+                        ulong key = 0;
+                        var bytes = hash.ComputeHash(asset.ToByteArray());
+                        for (int i = 0; i < 6; i++) key = (key << 8) | bytes[i];
+                        index[key] = index.ContainsKey(key) ? BlueprintGuid.Empty : asset;
+                    }
+                }
+                indexedCache = cache;
+                effectsByFingerprint = index;
+                index.TryGetValue(fingerprint, out guid);
+            }
+            return guid;
+        }
+    }
+
     public class CustomEnchantmentsBuilder
     {
         public static HashSet<BlueprintGuid> InjectedGuids = new HashSet<BlueprintGuid>();
@@ -390,6 +903,8 @@ namespace CraftingSystem
 
         public static void BuildAndInjectAll()
         {
+            QuiverCrafting.RegisterCatalog(QuiverBlueprints.GetCatalog);
+
             // Les fichiers sont copiés à la racine du mod par le script de build
             string compPath = Path.Combine(Main.ModEntry.Path, "CustomEnchants_Components.json");
             string enchPath = Path.Combine(Main.ModEntry.Path, "CustomEnchants_Enchantments.json");
@@ -601,7 +1116,10 @@ namespace CraftingSystem
                                 }
                             }
 
-                            if (result == null)
+                            if (QuiverBlueprints.IsBlueprintId(enchantId))
+                                result = QuiverBlueprints.Rebuild(guid, enchantId, vals, mask);
+
+                            if (result == null && !QuiverBlueprints.IsBlueprintId(enchantId))
                             {
                                 var model = GetModelById(enchantId, isFeature);
                                 if (model != null)
@@ -624,7 +1142,8 @@ namespace CraftingSystem
                             if (result == null)
                             {
                                 Main.ModEntry.Logger.Error($"[CRITICAL] [DYNAMIC_ENCHANT] Failed to construct custom blueprint for GUID {guidStr} (ID: {enchantId}). Returning placeholder blueprint to prevent game crash.");
-                                result = CreatePlaceholderBlueprint(guid, enchantId, isFeature);
+                                result = CreatePlaceholderBlueprint(guid, enchantId,
+                                    isFeature && !QuiverBlueprints.IsBlueprintId(enchantId));
                             }
                         }
                     }
@@ -665,13 +1184,13 @@ namespace CraftingSystem
                 else if (!string.IsNullOrEmpty(enchantId))
                 {
                     // Objets magiques connus et sceptres
-                    if (enchantId == "901" || enchantId == "902" || enchantId == "903" || enchantId == "007")
+                    if (enchantId == "901" || enchantId == "902" || enchantId == "903" || enchantId == "007" || enchantId == QuiverBlueprints.ItemId)
                     {
                         bpType = Type.GetType("Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipmentUsable, Assembly-CSharp");
                         displayNameField = "m_DisplayNameText";
                         placeholderName = "Item";
                     }
-                    else if (enchantId == "103")
+                    else if (enchantId == "103" || enchantId == QuiverBlueprints.ToggleId)
                     {
                         bpType = Type.GetType("Kingmaker.UnitLogic.ActivatableAbilities.BlueprintActivatableAbility, Assembly-CSharp");
                         displayNameField = "m_DisplayName";
@@ -682,11 +1201,23 @@ namespace CraftingSystem
                         bpType = typeof(BlueprintAbilityResource);
                         placeholderName = "Resource";
                     }
-                    else if (enchantId == "106")
+                    else if (enchantId == "106" || enchantId == QuiverBlueprints.BuffId)
                     {
                         bpType = typeof(BlueprintBuff);
                         displayNameField = "m_DisplayName";
                         placeholderName = "Buff";
+                    }
+                    else if (enchantId == QuiverBlueprints.ImpactId || enchantId == QuiverBlueprints.HinderingId)
+                    {
+                        bpType = typeof(BlueprintWeaponEnchantment);
+                        displayNameField = "m_EnchantName";
+                        placeholderName = "Enchantment";
+                    }
+                    else if (enchantId == QuiverBlueprints.AllyShotId)
+                    {
+                        bpType = typeof(BlueprintAbility);
+                        displayNameField = "m_DisplayName";
+                        placeholderName = "Ability";
                     }
                     else
                     {
@@ -778,6 +1309,8 @@ namespace CraftingSystem
                     }
 
                     bp.ComponentsArray = new BlueprintComponent[0];
+                    if (enchantId == QuiverBlueprints.ItemId && bp is BlueprintItemEquipmentUsable quiver)
+                        ApplyUsableVisuals(quiver, null);
                     try { bp.OnEnable(); } catch {}
 
                     object dummy;
@@ -1475,7 +2008,7 @@ namespace CraftingSystem
         // pour chaque objet en emplacement rapide (UnitViewHandsEquipment.UpdateBeltPrefabs) : nul, il lève une
         // exception. Un blueprint chargé du jeu a toujours un PrefabLink, fût-il vide. On recopie les visuels d'un
         // objet du jeu de même type ; sans modèle, un PrefabLink vide, que le jeu filtre sans erreur.
-        private static void ApplyUsableVisuals(BlueprintItemEquipmentUsable bp, BlueprintItemEquipmentUsable template)
+        internal static void ApplyUsableVisuals(BlueprintItemEquipmentUsable bp, BlueprintItemEquipmentUsable template)
         {
             var usableType = typeof(BlueprintItemEquipmentUsable);
             var equipmentType = typeof(Kingmaker.Blueprints.Items.Equipment.BlueprintItemEquipment);

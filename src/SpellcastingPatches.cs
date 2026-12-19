@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Root;
 using Kingmaker.Blueprints.Items.Equipment;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.Items;
@@ -12,10 +13,203 @@ using Kingmaker.UnitLogic.Abilities;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
 using Kingmaker.Blueprints.Items;
 using Kingmaker.Blueprints.Items.Ecnchantments;
+using Kingmaker.Designers.EventConditionActionSystem.Actions;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules.Abilities;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic.Abilities.Components;
+using Kingmaker.UnitLogic.Abilities.Components.Base;
+using Kingmaker.UnitLogic.ActivatableAbilities;
+using Kingmaker.UnitLogic.Mechanics;
+using Kingmaker.UnitLogic.Mechanics.Actions;
+using Kingmaker.UnitLogic.Mechanics.Conditions;
+using Kingmaker.UnitLogic.Mechanics.ContextData;
 using Kingmaker.Utility;
 
 namespace CraftingSystem
 {
+    public class QuiverSupportRestriction : BlueprintComponent, IAbilityRestriction, IAbilityTargetRestriction
+    {
+        public BlueprintAbility Spell;
+
+        public bool IsAbilityRestrictionPassed(AbilityData ability) => ability.SourceItem is ItemEntity item &&
+            item.Charges > 0 && item.ActivatableAbility is { IsOn: true, IsStarted: true, IsAvailable: true } toggle &&
+            toggle.SourceItem == item;
+
+        public string GetAbilityRestrictionUIText() =>
+            Helpers.GetString("d9_support_shot_inactive", "Activate a quiver with charges to use Support Shot.");
+
+        public bool IsTargetRestrictionPassed(UnitEntityData caster, TargetWrapper target) =>
+            CanTarget(Spell, caster, target);
+
+        public string GetAbilityTargetRestrictionUIText(UnitEntityData caster, TargetWrapper target) =>
+            BlueprintRoot.Instance.LocalizedTexts.Reasons.UnavailableGeneric;
+
+        internal static bool CanTarget(BlueprintAbility spell, UnitEntityData caster, TargetWrapper target) =>
+            spell != null && caster != null && target?.Unit is UnitEntityData ally &&
+            caster != ally && caster.IsAlly(ally) &&
+            new AbilityData(spell, caster.Descriptor).CanTarget(target);
+    }
+
+    public class QuiverImpactSpell : ContextAction
+    {
+        private static readonly BlueprintGuid NegativeEnergyAffinity = BlueprintGuid.Parse("d5ee498e19722854198439629c1841a5");
+        private static readonly ConditionalWeakTable<AbilityExecutionContext, QuiverImpactSpell> fixedCasts =
+            new ConditionalWeakTable<AbilityExecutionContext, QuiverImpactSpell>();
+
+        public BlueprintAbility Spell;
+        public int SpellLevel;
+        public int CasterLevel;
+        public int DifficultyClass;
+        public bool IsSupportCommand;
+
+        public override string GetCaption() => "Cast quiver spell on impact";
+
+        internal static BlueprintAbility GetNegativeAffinitySpell(BlueprintAbility spell)
+        {
+            var actions = spell.GetComponent<AbilityEffectRunAction>()?.Actions.Actions;
+            if (actions == null) return null;
+
+            foreach (var branch in actions.OfType<Conditional>())
+            {
+                var test = branch.ConditionsChecker.Conditions;
+                if (test?.Length == 1 && test[0] is ContextConditionHasFact fact && fact.Not &&
+                    fact.Fact?.AssetGuid == NegativeEnergyAffinity &&
+                    branch.IfTrue.Actions?.OfType<ContextActionHealTarget>().Any() == true)
+                    return branch.IfFalse.Actions?.OfType<ContextActionCastSpell>().FirstOrDefault()?.Spell;
+            }
+            return null;
+        }
+
+        public bool CanApplyTo(UnitEntityData caster, UnitEntityData target)
+        {
+            if (Spell == null || caster == null || target == null || caster == target) return false;
+            bool enemy = caster.IsEnemy(target);
+            if (enemy ? Spell.CanTargetEnemies : Spell.CanTargetFriends) return true;
+            return enemy && GetNegativeAffinitySpell(Spell) != null && target.Descriptor.HasFact(
+                ResourcesLibrary.TryGetBlueprint(NegativeEnergyAffinity) as Kingmaker.Blueprints.Facts.BlueprintUnitFact);
+        }
+
+        public override void RunAction()
+        {
+            var caster = Context.MaybeCaster;
+            var target = Target.Unit;
+            if (!CanApplyTo(caster, target)) return;
+
+            if (IsSupportCommand)
+            {
+                var equippedQuiver = AbilityContext?.Ability.SourceItem;
+                var quiver = equippedQuiver?.ActivatableAbility?.SourceItem;
+                if (quiver != null && quiver == equippedQuiver && QuiverSupportRestriction.CanTarget(Spell, caster, Target))
+                    QuiverCrafting.TryLaunchAllyShot(caster, target, quiver, roll => Cast(caster, target, quiver, roll),
+                        allowDeadTarget: Spell.CanCastToDeadTarget);
+                return;
+            }
+
+            var enchantment = ItemEnchantment.Data.Current?.ItemEnchantment;
+            var weapon = ContextAttackData.Current?.AttackRoll?.Weapon;
+            if (enchantment == null || weapon == null || enchantment.Owner != weapon) return;
+
+            var toggle = caster.Descriptor.ActivatableAbilities.RawFacts.FirstOrDefault(ability =>
+                ability.IsOn && ability.IsStarted && ability.AppliedBuff != null &&
+                ability.AppliedBuff.Context == enchantment.ParentContext);
+            var source = toggle?.SourceItem;
+            var categories = toggle?.Blueprint.GetComponent<ActivatableAbilityResourceLogic>()?.Categories;
+            if (source == null || source.Charges <= 0 || !QuiverBlueprints.IsQuiver(source.Blueprint) ||
+                categories?.Contains(weapon.Blueprint.Category) != true) return;
+
+            Cast(caster, target, source, ContextAttackData.Current.AttackRoll);
+        }
+
+        private void Cast(UnitEntityData caster, UnitEntityData target, ItemEntity source, RuleAttackRoll roll)
+        {
+            var spell = new AbilityData(Spell, caster.Descriptor)
+            {
+                OverrideDC = DifficultyClass, OverrideCasterLevel = CasterLevel, OverrideSpellLevel = SpellLevel,
+                IgnoreDCBonuses = true
+            };
+            if (!spell.CanTarget(target)) return;
+
+            // The shot's resolution pays for the effect through the vanilla activatable.
+            var cast = new RuleCastSpell(spell, target);
+            cast.Context.AddItemSource(source);
+            FixParams(cast.Context);
+            var attack = roll?.RuleAttackWithWeapon;
+            var ruleContext = cast.Context.RulebookContext;
+            if (attack != null && ruleContext != null && Spell.GetComponent<AbilityDeliverTouch>() != null &&
+                ruleContext.LastEvent<RuleAttackWithWeapon>() != attack)
+            {
+                // A support projectile is resolved by the motor without triggering a damaging weapon attack.
+                ruleContext.PushEvent(attack);
+                ruleContext.PopEvent(attack);
+            }
+            Rulebook.Trigger(cast);
+        }
+
+        [HarmonyPatch(typeof(AbilityData), nameof(AbilityData.Spend))]
+        private static class SpendAtAllyImpact
+        {
+            private static bool Prefix(AbilityData __instance) => !QuiverBlueprints.IsAllyShot(__instance.Blueprint);
+        }
+
+        [HarmonyPatch(typeof(ItemEntity), "ReapplyAbilities")]
+        private static class RestoreQuiverAbilitySource
+        {
+            private static void Postfix(ItemEntity __instance)
+            {
+                var toggle = __instance.ActivatableAbility;
+                if (toggle != null && toggle.SourceItem != __instance && QuiverBlueprints.IsQuiver(__instance.Blueprint))
+                    toggle.SetSourceItem(__instance);
+            }
+        }
+
+        private void FixParams(AbilityExecutionContext context)
+        {
+            var parameters = context.Params.Clone();
+            parameters.CasterLevel = CasterLevel;
+            parameters.SpellLevel = SpellLevel;
+            parameters.DC = DifficultyClass;
+            parameters.RankBonus = 0;
+            context.SetParams(parameters);
+            fixedCasts.GetValue(context, _ => this);
+        }
+
+        [HarmonyPatch(typeof(MechanicsContext), nameof(MechanicsContext.RecalculateAbilityParams))]
+        private static class FixedQuiverParams
+        {
+            private static bool Prefix(MechanicsContext __instance)
+            {
+                return !(__instance is AbilityExecutionContext execution) || !fixedCasts.TryGetValue(execution, out _);
+            }
+        }
+
+        [HarmonyPatch(typeof(ContextActionSavingThrow), "CreateSavingThrow")]
+        private static class FixedQuiverSavingThrow
+        {
+            private static void Prefix(ContextActionSavingThrow __instance, ref int dc)
+            {
+                var context = MechanicsContext.Data.Current?.Context;
+                if (__instance.HasCustomDC || (__instance.UseDCFromContextSavingThrow && context?.SavingThrow != null)) return;
+                var cast = context?.SourceAbilityContext;
+                if (cast != null && fixedCasts.TryGetValue(cast, out var impact)) dc = impact.DifficultyClass;
+            }
+        }
+
+        [HarmonyPatch(typeof(RuleCastSpell), nameof(RuleCastSpell.OnTrigger))]
+        private static class CureDamageParams
+        {
+            private static void Prefix(RuleCastSpell __instance)
+            {
+                var parent = MechanicsContext.Data.Current?.Context?.SourceAbilityContext;
+                if (parent == null || !fixedCasts.TryGetValue(parent, out var impact) ||
+                    __instance.Spell.Blueprint != GetNegativeAffinitySpell(impact.Spell)) return;
+
+                __instance.Context.AddItemSource(parent.SourceItem);
+                impact.FixParams(__instance.Context);
+            }
+        }
+    }
+
     public static class SpellcastingPatches
     {
         private class CachedSpellcastingParams

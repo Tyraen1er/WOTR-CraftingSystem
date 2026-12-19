@@ -54,7 +54,9 @@ namespace CraftingSystem
                 HarmonyInstance.PatchAll(Assembly.GetExecutingAssembly());
 
                 Helpers.LoadLocalization(modEntry.Path);
+                QuiverPricing.Load(modEntry.Path);
                 DeferredInventoryOpener.Initialize();
+                EventBus.Subscribe(new QuiverRestHandler());
 
                 ModEntry.Logger.Log("!!! CRAFTING SYSTEM - DYNAMIC VERSION 1.7.2 - CHECKPOINT !!!");
                 ModEntry.Logger.Log("Crafting System: Mod loaded with Dynamic Persistence Patch.");
@@ -403,6 +405,7 @@ namespace CraftingSystem
                 {
                     Helpers.ApplyLocalization(LocalizationManager.CurrentLocale.ToString());
                     Helpers.InjectStringsIntoPack(LocalizationManager.CurrentPack);
+                    QuiverCrafting.InvalidateCatalog();
                 }
             }
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using System.IO;
 using Kingmaker;
 using Kingmaker.Items;
 using Kingmaker.Blueprints;
@@ -9,6 +10,7 @@ using Kingmaker.Blueprints.Items.Weapons;
 using Kingmaker.Blueprints.Items.Armors;
 using Kingmaker.Designers.Mechanics.Facts;
 using System.Text.RegularExpressions;
+using Newtonsoft.Json;
 
 //
 // CraftingCalculator.cs
@@ -16,6 +18,138 @@ using System.Text.RegularExpressions;
 
 namespace CraftingSystem
 {
+    public sealed class QuiverPrice
+    {
+        public int UnitPrice { get; set; }
+        public int MaxCapacity { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        internal int MaxRestQuota { get; set; } // Legacy recipe snapshots in saves.
+        public int? CasterLevel { get; set; }
+        public int? DifficultyClass { get; set; }
+    }
+
+    public static class QuiverPricing
+    {
+        private sealed class PriceTable
+        {
+            public int BasePrice { get; set; }
+            public int CapacityPrice { get; set; }
+            public int? RestQuotaMultiplier { get; set; }
+            public int? RestRefillMultiplier { get; set; }
+            public int EffectiveRestMultiplier => RestQuotaMultiplier ?? RestRefillMultiplier ?? -1;
+            public Dictionary<string, QuiverPrice> Effects { get; set; }
+            public SpellTable Spells { get; set; }
+        }
+
+        private sealed class SpellTable
+        {
+            public int ScrollPriceFactor { get; set; }
+            public decimal ImpactMultiplier { get; set; }
+            public decimal NoSpellResistanceMultiplier { get; set; }
+            public decimal NoSavingThrowMultiplier { get; set; }
+            public int ReferenceDifficultyBase { get; set; }
+            public decimal DifficultyStep { get; set; }
+            public int PriceIncrement { get; set; }
+            public List<LevelProfile> Levels { get; set; }
+            public Dictionary<string, PriceProfile> Effects { get; set; }
+            public Dictionary<string, PriceProfile> Deliveries { get; set; }
+            public Dictionary<string, decimal> Durations { get; set; }
+            public Dictionary<string, decimal> CasterLevelWeights { get; set; }
+        }
+
+        private sealed class LevelProfile
+        {
+            public int Level { get; set; }
+            public int CasterLevel { get; set; }
+            public int DifficultyClass { get; set; }
+        }
+
+        private sealed class PriceProfile
+        {
+            public decimal Multiplier { get; set; }
+        }
+
+        private static PriceTable _table;
+
+        internal static void Load(string modPath)
+        {
+            _table = null;
+            try
+            {
+                var table = JsonConvert.DeserializeObject<PriceTable>(File.ReadAllText(Path.Combine(modPath, "QuiverPricing.json")));
+                if (table?.Effects == null || (table.Spells?.Levels?.Count ?? 0) == 0 || table.Spells.PriceIncrement <= 0 ||
+                    table.BasePrice < 0 || table.CapacityPrice < 0 || table.EffectiveRestMultiplier < 0 ||
+                    table.Spells.Effects?.ContainsKey("Utility") != true || table.Spells.Deliveries?.ContainsKey("Direct") != true ||
+                    table.Spells.Durations?.ContainsKey("InstantOrRound") != true ||
+                    table.Spells.CasterLevelWeights?.ContainsKey("Limited") != true)
+                    throw new InvalidDataException("Invalid quiver price table.");
+                foreach (var price in table.Effects.Values)
+                {
+                    if (price != null) price.MaxCapacity = QuiverCrafting.MaxCapacity;
+                }
+                _table = table;
+            }
+            catch (Exception exception)
+            {
+                Main.ModEntry.Logger.Error($"[D9] QuiverPricing.json: {exception.Message}");
+            }
+        }
+
+        internal static long? GetFixedPrice(int unitPrice, bool creation, int capacityIncrease, int refillSlotsToBuy)
+        {
+            if (_table == null) return null;
+            return (creation ? _table.BasePrice : 0) + (long)_table.CapacityPrice * capacityIncrease +
+                (long)_table.EffectiveRestMultiplier * unitPrice * refillSlotsToBuy;
+        }
+
+        public static QuiverPrice GetEffect(string key)
+        {
+            return key != null && _table != null && _table.Effects.TryGetValue(key, out var price) ? price : null;
+        }
+
+        public static QuiverPrice GetSpell(int spellLevel, string effect, string delivery, string duration,
+            string casterLevelWeight, bool hostile, bool? savingThrow, bool? spellResistance, int? lastUsefulCasterLevel = null)
+        {
+            var spells = _table?.Spells;
+            if (spells == null || spellLevel < 0 || spellLevel > byte.MaxValue) return null;
+            var level = spells.Levels.Where(profile => profile.Level <= spellLevel).OrderByDescending(profile => profile.Level).FirstOrDefault();
+            if (level == null) return null;
+
+            var effectProfile = GetProfile(spells.Effects, effect, "Utility");
+            var deliveryProfile = GetProfile(spells.Deliveries, delivery, "Direct");
+            var durationMultiplier = GetProfile(spells.Durations, duration, "InstantOrRound");
+            var casterWeight = GetProfile(spells.CasterLevelWeights, casterLevelWeight, "Limited");
+            int minimumCasterLevel = Math.Max(1, 2 * spellLevel - 1);
+            int casterLevel = casterWeight == 0 ? minimumCasterLevel : Math.Max(minimumCasterLevel,
+                Math.Min(level.CasterLevel, lastUsefulCasterLevel ?? level.CasterLevel));
+            decimal effectiveCasterLevel = minimumCasterLevel + casterWeight * (casterLevel - minimumCasterLevel);
+            int? difficultyClass = savingThrow == false ? (int?)null : level.DifficultyClass;
+            decimal difficultyMultiplier = difficultyClass.HasValue
+                ? 1 + Math.Max(0, difficultyClass.Value - spells.ReferenceDifficultyBase - spellLevel) * spells.DifficultyStep
+                : 1;
+
+            decimal price = spells.ScrollPriceFactor * Math.Max(0.5m, spellLevel) * effectiveCasterLevel *
+                spells.ImpactMultiplier * effectProfile.Multiplier * deliveryProfile.Multiplier * durationMultiplier * difficultyMultiplier;
+            if (hostile && spellResistance == false) price *= spells.NoSpellResistanceMultiplier;
+            if (hostile && savingThrow == false) price *= spells.NoSavingThrowMultiplier;
+            price = Math.Ceiling(price / spells.PriceIncrement) * spells.PriceIncrement;
+            if (price <= 0 || price > int.MaxValue) return null;
+
+            return new QuiverPrice
+            {
+                UnitPrice = (int)price,
+                MaxCapacity = QuiverCrafting.MaxCapacity,
+                CasterLevel = casterLevel,
+                DifficultyClass = difficultyClass
+            };
+        }
+
+        private static T GetProfile<T>(Dictionary<string, T> profiles, string key, string fallback)
+        {
+            return key != null && profiles.TryGetValue(key, out var value) ? value : profiles[fallback];
+        }
+    }
+
     public static class CraftingCalculator
     {
         public const int WEAPON_BASE_FACTOR = 2000;

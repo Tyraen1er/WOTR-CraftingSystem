@@ -1,0 +1,68 @@
+{
+  "BasePrice": 20,
+  "CapacityPrice": 2,
+  "RestRefillMultiplier": 8,
+  "Effects": {
+    "ColdIron": { "UnitPrice": 3 },
+    "Silver": { "UnitPrice": 6 },
+    "Adamantine": { "UnitPrice": 20 },
+    "Holy": { "UnitPrice": 160 },
+    "Axiomatic": { "UnitPrice": 160 },
+    "Unholy": { "UnitPrice": 90 },
+    "Anarchic": { "UnitPrice": 90 },
+    "Fire": { "UnitPrice": 75 },
+    "Cold": { "UnitPrice": 75 },
+    "Acid": { "UnitPrice": 75 },
+    "Electricity": { "UnitPrice": 75 },
+    "Sonic": { "UnitPrice": 100 },
+    "Force": { "UnitPrice": 160 },
+    "Hindering": { "UnitPrice": 180, "DifficultyClass": 18 }
+  },
+  "Spells": {
+    "ScrollPriceFactor": 25,
+    "ImpactMultiplier": 1.5,
+    "NoSpellResistanceMultiplier": 1.25,
+    "NoSavingThrowMultiplier": 1.25,
+    "ReferenceDifficultyBase": 12,
+    "DifficultyStep": 0.125,
+    "PriceIncrement": 5,
+    "Levels": [
+      { "Level": 0, "CasterLevel": 1, "DifficultyClass": 12 },
+      { "Level": 1, "CasterLevel": 3, "DifficultyClass": 14 },
+      { "Level": 2, "CasterLevel": 5, "DifficultyClass": 16 },
+      { "Level": 3, "CasterLevel": 7, "DifficultyClass": 19 },
+      { "Level": 4, "CasterLevel": 9, "DifficultyClass": 21 },
+      { "Level": 5, "CasterLevel": 11, "DifficultyClass": 23 },
+      { "Level": 6, "CasterLevel": 13, "DifficultyClass": 25 },
+      { "Level": 7, "CasterLevel": 15, "DifficultyClass": 27 },
+      { "Level": 8, "CasterLevel": 17, "DifficultyClass": 29 },
+      { "Level": 9, "CasterLevel": 19, "DifficultyClass": 31 },
+      { "Level": 10, "CasterLevel": 20, "DifficultyClass": 33 }
+    ],
+    "Effects": {
+      "Damage": { "Multiplier": 1.0 },
+      "Healing": { "Multiplier": 1.1 },
+      "Defense": { "Multiplier": 1.25 },
+      "Control": { "Multiplier": 1.5 },
+      "Major": { "Multiplier": 2.0 },
+      "Utility": { "Multiplier": 1.25 }
+    },
+    "Deliveries": {
+      "Direct": { "Multiplier": 1.0 },
+      "Ray": { "Multiplier": 0.85 },
+      "Chain": { "Multiplier": 1.6 },
+      "Area": { "Multiplier": 1.75 }
+    },
+    "Durations": {
+      "InstantOrRound": 1.0,
+      "Rounds": 1.1,
+      "Minutes": 1.25,
+      "HoursOrPermanent": 1.5
+    },
+    "CasterLevelWeights": {
+      "None": 0.0,
+      "Limited": 0.5,
+      "Full": 1.0
+    }
+  }
+}

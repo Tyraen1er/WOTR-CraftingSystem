@@ -1374,6 +1374,12 @@
             "ruRU": "<color=green>Успех!</color> Куплено: {0}",
             "zhCN": "<color=green>成功！</color> 已购买：{0}"
         },
+        "ui_err_no_gold_button": {
+            "enGB": "Not enough gold ({0} GP needed)",
+            "frFR": "Or insuffisant ({0} po nécessaires)",
+            "ruRU": "Недостаточно золота (нужно {0} зм)",
+            "zhCN": "金币不足（需要 {0} 金币）"
+        },
         "ui_err_not_enough_gold_need": {
             "enGB": "<color=red>Not enough gold!</color> (Need {0} GP)",
             "frFR": "<color=red>Pas assez d'or !</color> (Besoin de {0} po)",
@@ -1931,6 +1937,318 @@
             "frFR": "L'arme utilise la caractéristique choisie pour toucher et pour les dégâts quand son modificateur est meilleur que celui de l'arme (toucher : supérieur ou égal ; dégâts : strictement supérieur). Sinon, rien ne change.",
             "ruRU": "Оружие использует выбранную характеристику для атак и урона, если её модификатор лучше, чем у самого оружия (атака: не хуже; урон: строго лучше). В противном случае ничего не меняется.",
             "zhCN": "当所选属性的调整值优于武器原本的属性时（攻击：大于等于；伤害：严格大于），该武器使用该属性进行攻击与伤害检定；否则无任何变化。"
+        },
+        "ui_quiver_workshop": {
+            "enGB": "Quiver Workshop",
+            "frFR": "Atelier de carquois",
+            "ruRU": "Мастерская колчанов",
+            "zhCN": "箭筒工坊"
+        },
+        "ui_quiver_no_recipe": {
+            "enGB": "No matching quiver recipes.",
+            "frFR": "Aucune recette de carquois trouvée.",
+            "ruRU": "Подходящих рецептов для колчана нет.",
+            "zhCN": "没有符合条件的箭筒配方。"
+        },
+        "ui_quiver_effect": {
+            "enGB": "Effect",
+            "frFR": "Effet",
+            "ruRU": "Эффект",
+            "zhCN": "效果"
+        },
+        "ui_quiver_target_enemies": {
+            "enGB": "Enemies",
+            "frFR": "Ennemis",
+            "ruRU": "Враги",
+            "zhCN": "敌人"
+        },
+        "ui_quiver_target_allies": {
+            "enGB": "Allies",
+            "frFR": "Alliés",
+            "ruRU": "Союзники",
+            "zhCN": "盟友"
+        },
+        "ui_quiver_target_all": {
+            "enGB": "All",
+            "frFR": "Tous",
+            "ruRU": "Все",
+            "zhCN": "全部"
+        },
+        "ui_quiver_support_shot_hint": {
+            "enGB": "Activate the quiver, choose Support Shot under Abilities, then target another eligible ally.",
+            "frFR": "Activez le carquois, choisissez Tir de soutien dans les aptitudes, puis ciblez un autre allié admissible.",
+            "ruRU": "Активируйте колчан, выберите «Выстрел поддержки» в разделе «Способности», затем укажите другого подходящего союзника.",
+            "zhCN": "激活箭筒，在「能力」中选择「支援射击」，然后指定另一名符合条件的盟友。"
+        },
+        "ui_quiver_enemy_negative_affinity": {
+            "enGB": "Against an enemy, this spell requires a target with Negative Energy Affinity.",
+            "frFR": "Sur un ennemi, ce sort exige une cible ayant l’affinité avec l’énergie négative.",
+            "ruRU": "На врага это заклинание действует, только если у цели есть связь с негативной энергией.",
+            "zhCN": "对敌人使用时，此法术要求目标具有负向能量亲和。"
+        },
+        "ui_quiver_capacity": {
+            "enGB": "Capacity",
+            "frFR": "Capacité",
+            "ruRU": "Вместимость",
+            "zhCN": "容量"
+        },
+        "ui_quiver_capacity_full": {
+            "enGB": "Capacity and ammunition delivered",
+            "frFR": "Capacité et projectiles livrés",
+            "ruRU": "Вместимость и начальный боезапас",
+            "zhCN": "容量与交付弹药数量"
+        },
+        "ui_quiver_rest_recharge": {
+            "enGB": "Full refill on rest",
+            "frFR": "Recharge complète au repos",
+            "ruRU": "Полное пополнение за отдых",
+            "zhCN": "休息时补满"
+        },
+        "ui_quiver_quote_format": {
+            "enGB": "Cost: {0} GP · Time: {1} d",
+            "frFR": "Coût : {0} po · Délai : {1} j",
+            "ruRU": "Цена: {0} зм · Срок: {1} дн.",
+            "zhCN": "费用：{0} 金币 · 耗时：{1} 天"
+        },
+        "ui_quiver_order_submitted": {
+            "enGB": "Order sent to Wilcer.",
+            "frFR": "Commande confiée à Wilcer.",
+            "ruRU": "Заказ передан Вильсеру.",
+            "zhCN": "订单已交给怀尔瑟。"
+        },
+        "ui_quiver_charges_format": {
+            "enGB": "Charges remaining: {0}/{1}",
+            "frFR": "Charges restantes : {0}/{1}",
+            "ruRU": "Осталось зарядов: {0}/{1}",
+            "zhCN": "剩余使用次数：{0}/{1}"
+        },
+        "ui_quiver_recovery_enabled": {
+            "enGB": "Refills to capacity after each successful rest",
+            "frFR": "Recharge complète après chaque repos réussi",
+            "ruRU": "Полное пополнение после каждого успешного отдыха",
+            "zhCN": "每次成功休息后补满"
+        },
+        "ui_quiver_recovery_disabled": {
+            "enGB": "Rest refill inactive",
+            "frFR": "Recharge au repos inactive",
+            "ruRU": "Пополнение за отдых неактивно",
+            "zhCN": "休息补充未启用"
+        },
+        "ui_quiver_legacy_credit": {
+            "enGB": "Your previous purchase reduces the price of full rest refill.",
+            "frFR": "Votre ancien achat réduit le prix de la recharge complète.",
+            "ruRU": "Прежняя покупка уменьшает стоимость полного пополнения за отдых.",
+            "zhCN": "先前的购买可抵扣休息补满的费用。"
+        },
+        "ui_quiver_recharge_expansion_hint": {
+            "enGB": "Added spaces stay empty until you rest or receive a refill.",
+            "frFR": "Les places ajoutées restent vides jusqu’au repos ou à la livraison d’un lot.",
+            "ruRU": "Новые места остаются пустыми до отдыха или пополнения.",
+            "zhCN": "新增容量在休息或收到补充弹药前保持空置。"
+        },
+        "ui_quiver_item_unavailable": {
+            "enGB": "No service available for this quiver.",
+            "frFR": "Aucun service disponible pour ce carquois.",
+            "ruRU": "Этот колчан нельзя обслужить в мастерской.",
+            "zhCN": "此箭筒无法在工坊补充或升级。"
+        },
+        "ui_quiver_fill": {
+            "enGB": "Fill to capacity",
+            "frFR": "Remplir le carquois",
+            "ruRU": "Пополнить до предела",
+            "zhCN": "补满箭筒"
+        },
+        "ui_quiver_lot_quantity": {
+            "enGB": "Charges to add",
+            "frFR": "Charges à ajouter",
+            "ruRU": "Добавить зарядов",
+            "zhCN": "补充次数"
+        },
+        "ui_quiver_submit_service": {
+            "enGB": "Buy refill and upgrade",
+            "frFR": "Acheter le lot et l’amélioration",
+            "ruRU": "Купить заряды и улучшение",
+            "zhCN": "购买补充和升级"
+        },
+        "ui_quiver_buy_lot": {
+            "enGB": "Buy refill",
+            "frFR": "Acheter le lot",
+            "ruRU": "Купить заряды",
+            "zhCN": "购买补充"
+        },
+        "ui_quiver_buy_upgrade": {
+            "enGB": "Buy upgrade",
+            "frFR": "Acheter l’amélioration",
+            "ruRU": "Купить улучшение",
+            "zhCN": "购买升级"
+        },
+        "d9_err_not_deposited": {
+            "enGB": "Deposit the quiver in Wilcer’s workshop chest.",
+            "frFR": "Déposez le carquois dans le coffre de Wilcer.",
+            "ruRU": "Положите колчан в сундук мастерской Вильсера.",
+            "zhCN": "请将箭筒存入怀尔瑟的工坊宝箱。"
+        },
+        "d9_err_busy": {
+            "enGB": "Wilcer is already working on this quiver.",
+            "frFR": "Wilcer travaille déjà sur ce carquois.",
+            "ruRU": "Вильсер уже работает над этим колчаном.",
+            "zhCN": "怀尔瑟正在处理这个箭筒。"
+        },
+        "d9_err_recipe": {
+            "enGB": "This quiver recipe is unavailable.",
+            "frFR": "Cette recette de carquois est indisponible.",
+            "ruRU": "Этот рецепт изготовления колчана недоступен.",
+            "zhCN": "此箭筒配方不可用。"
+        },
+        "d9_err_limits": {
+            "enGB": "Capacity or rest refill setting is invalid.",
+            "frFR": "Capacité ou option de recharge invalide.",
+            "ruRU": "Недопустимая вместимость или настройка пополнения за отдых.",
+            "zhCN": "容量或休息补充设置无效。"
+        },
+        "d9_err_quantity": {
+            "enGB": "Choose a refill that fits in the quiver.",
+            "frFR": "Choisissez un lot qui tient dans la place libre du carquois.",
+            "ruRU": "Выберите количество зарядов с учётом свободного места в колчане.",
+            "zhCN": "请选择不超过箭筒剩余容量的补充次数。"
+        },
+        "d9_err_no_change": {
+            "enGB": "Choose a refill or an upgrade.",
+            "frFR": "Choisissez un lot ou une amélioration.",
+            "ruRU": "Выберите пополнение или улучшение.",
+            "zhCN": "请选择补充或升级。"
+        },
+        "d9_err_price": {
+            "enGB": "Could not price this order.",
+            "frFR": "Impossible de calculer le prix de cette commande.",
+            "ruRU": "Не удалось рассчитать стоимость заказа.",
+            "zhCN": "无法计算此订单的费用。"
+        },
+        "d9_err_stale_quote": {
+            "enGB": "The quote has changed. Check it before confirming.",
+            "frFR": "Le devis a changé. Vérifiez-le avant de confirmer.",
+            "ruRU": "Цена или условия изменились. Проверьте их перед подтверждением.",
+            "zhCN": "报价已变化，请核对后再确认。"
+        },
+        "d9_err_blueprint": {
+            "enGB": "Could not prepare this quiver.",
+            "frFR": "Impossible de préparer ce carquois.",
+            "ruRU": "Не удалось подготовить этот колчан.",
+            "zhCN": "无法准备此箭筒。"
+        },
+        "ui_quiver_name": {
+            "enGB": "Quiver",
+            "frFR": "Carquois",
+            "ruRU": "Колчан",
+            "zhCN": "箭筒"
+        },
+        "d9_effect_ColdIron": {
+            "enGB": "Cold Iron",
+            "frFR": "Fer froid",
+            "ruRU": "Холодное железо",
+            "zhCN": "寒铁"
+        },
+        "d9_effect_Silver": {
+            "enGB": "Silver",
+            "frFR": "Argent",
+            "ruRU": "Серебро",
+            "zhCN": "银"
+        },
+        "d9_effect_Adamantine": {
+            "enGB": "Adamantine",
+            "frFR": "Adamantium",
+            "ruRU": "Адамантин",
+            "zhCN": "精金"
+        },
+        "d9_effect_Holy": {
+            "enGB": "Holy",
+            "frFR": "Sacré",
+            "ruRU": "Святое",
+            "zhCN": "神圣"
+        },
+        "d9_effect_Axiomatic": {
+            "enGB": "Axiomatic",
+            "frFR": "Axiomatique",
+            "ruRU": "Аксиоматическое",
+            "zhCN": "公正"
+        },
+        "d9_effect_Unholy": {
+            "enGB": "Unholy",
+            "frFR": "Impie",
+            "ruRU": "Нечестивое",
+            "zhCN": "污邪"
+        },
+        "d9_effect_Anarchic": {
+            "enGB": "Anarchic",
+            "frFR": "Anarchique",
+            "ruRU": "Бунтарское",
+            "zhCN": "无序"
+        },
+        "d9_effect_Fire": {
+            "enGB": "Fire",
+            "frFR": "Feu",
+            "ruRU": "Огонь",
+            "zhCN": "火焰"
+        },
+        "d9_effect_Cold": {
+            "enGB": "Cold",
+            "frFR": "Froid",
+            "ruRU": "Холод",
+            "zhCN": "寒冷"
+        },
+        "d9_effect_Acid": {
+            "enGB": "Acid",
+            "frFR": "Acide",
+            "ruRU": "Кислота",
+            "zhCN": "酸蚀"
+        },
+        "d9_effect_Electricity": {
+            "enGB": "Electricity",
+            "frFR": "Électricité",
+            "ruRU": "Электричество",
+            "zhCN": "电击"
+        },
+        "d9_effect_Sonic": {
+            "enGB": "Sonic",
+            "frFR": "Sonique",
+            "ruRU": "Звук",
+            "zhCN": "音波"
+        },
+        "d9_effect_Force": {
+            "enGB": "Force",
+            "frFR": "Force",
+            "ruRU": "Силовой урон",
+            "zhCN": "力场"
+        },
+        "d9_effect_Hindering": {
+            "enGB": "Hindering",
+            "frFR": "Ralentissement",
+            "ruRU": "Замедление",
+            "zhCN": "阻滞"
+        },
+        "d9_effect_Hindering_desc": {
+            "enGB": "On a hit, the target must succeed at a Reflex save or be slowed for 1 round.",
+            "frFR": "À la touche, la cible doit réussir un jet de Réflexes ou être ralentie pendant 1 round.",
+            "ruRU": "При попадании цель совершает спасбросок Реакции. При провале она замедляется на 1 раунд.",
+            "zhCN": "命中时，目标须通过反射豁免，否则减速 1 轮。"
+        },
+        "d9_support_shot_name": {
+            "enGB": "Support Shot",
+            "frFR": "Tir de soutien",
+            "ruRU": "Выстрел поддержки",
+            "zhCN": "支援射击"
+        },
+        "d9_support_shot_desc": {
+            "enGB": "Fire at an ally. On a hit, the shot delivers the active quiver’s spell and deals 0 weapon damage.",
+            "frFR": "Tirez sur un allié. À la touche, le tir déclenche le sort du carquois actif et inflige zéro dégât d’arme.",
+            "ruRU": "Выстрелите в союзника. При попадании срабатывает заклинание активного колчана. Урон от оружия равен 0.",
+            "zhCN": "向盟友射击。命中时触发已激活箭筒的法术，武器伤害为 0。"
+        },
+        "d9_support_shot_inactive": {
+            "enGB": "This quiver must be active and have at least one charge.",
+            "frFR": "Ce carquois doit être actif et contenir au moins une charge.",
+            "ruRU": "Этот колчан должен быть активен, и в нём должен остаться хотя бы один заряд.",
+            "zhCN": "此箭筒必须已激活，且剩余使用次数至少为 1。"
         }
     }
 }

@@ -77,6 +77,7 @@ namespace CraftingSystem
                             catch {}
                         }
                         _initialized = true;
+                        QuiverCrafting.InvalidateCatalog();
                         Main.ModEntry.Logger.Log($"[SCROLL-SCAN] Loaded {AvailableSpells.Count} cached spells from SpellCache.json.");
                     }
                 }
@@ -139,6 +140,7 @@ namespace CraftingSystem
             }
 
             _initialized = true;
+            QuiverCrafting.InvalidateCatalog();
             Main.ModEntry.Logger.Log($"[SCROLL-SCAN] Scan unifié terminé. {AvailableSpells.Count} sorts uniques trouvés.");
             
             SaveCache();

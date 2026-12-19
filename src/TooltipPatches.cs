@@ -34,6 +34,15 @@ namespace CraftingSystem
                 if (__instance.m_Item == null) return;
 
                 var item = __instance.m_Item;
+                var quiver = QuiverCrafting.GetState(item);
+                if (quiver != null)
+                {
+                    var parts = __result.ToList();
+                    parts.Add(new TooltipBrickSeparator((TooltipBrickElementType)1));
+                    parts.Add(new TooltipBrickText(CraftingUI.FormatQuiverStatus(quiver)));
+                    __result = parts;
+                }
+
                 var Enchantments = item.Enchantments.Where(e => !e.IsTemporary && e.Blueprint != null).ToList();
 
                 if (Enchantments.Count == 0) return;

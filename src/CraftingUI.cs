@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using Kingmaker;
 using Kingmaker.Items;
@@ -346,6 +347,27 @@ namespace CraftingSystem
         private int scrollSpellLevel = 1;
         private Vector2 scrollListPos = Vector2.zero;
         private Vector2 metamagicScrollPos = Vector2.zero;
+        private enum QuiverSpellTarget
+        {
+            Enemies,
+            Allies,
+            All
+        }
+
+        private string quiverEffectSearch = "";
+        private string quiverSpellSearch = "";
+        private string quiverRecipeId;
+        private bool quiverShowSpells;
+        private QuiverSpellTarget quiverSpellTarget = QuiverSpellTarget.Enemies;
+        private int quiverSpellLevel;
+        private Vector2 quiverListScrollPosition;
+        private int quiverListFirstControl;
+        private int quiverListEndControl;
+        private float quiverListHeight;
+        private int quiverCapacity;
+        private bool quiverRestRefill;
+        private int quiverStock;
+        private bool quiverFill;
         private int selectedAlteration = 0;
         private string selectedAccessoryCategory = "All";
         private bool showIconBrowser = false;
@@ -378,7 +400,8 @@ namespace CraftingSystem
             CreateMetamagicRod,
             CreateWand,
             CreateScroll,
-            CreatePotion
+            CreatePotion,
+            CreateQuiver
         }
         private CraftingPage currentPageType = CraftingPage.MainMenu;
 
@@ -434,11 +457,15 @@ namespace CraftingSystem
             }
             catch { }
 
+            bool focusInQuiverList = currentPageType == CraftingPage.CreateQuiver && !ShowSettings &&
+                !showAbadarWarning && string.IsNullOrEmpty(feedbackMessage) && string.IsNullOrEmpty(activeDescriptionPopup) &&
+                currentFocusIndex >= quiverListFirstControl && currentFocusIndex < quiverListEndControl;
+            ref Vector2 focusedScroll = ref (focusInQuiverList ? ref quiverListScrollPosition : ref scrollPosition);
+
             // L'application du scroll (défilement) continu via le stick droit est géré par la variable exposée RightStickScrollAmount
             if (Mathf.Abs(RightStickScrollAmount) > 0.1f)
             {
-                scrollPosition.y -= RightStickScrollAmount * 15f; // Ajuster la vitesse ici
-                if (scrollPosition.y < 0) scrollPosition.y = 0;
+                focusedScroll.y = Mathf.Max(0, focusedScroll.y - RightStickScrollAmount * 15f);
             }
             // Réinitialiser la magnitude après application pour la frame courante
             RightStickScrollAmount = 0f;
@@ -457,18 +484,18 @@ namespace CraftingSystem
 
                     if (oldIndex != currentFocusIndex && focusedRect != Rect.zero)
                     {
-                        float estimatedViewHeight = ResolvedHeight * 0.5f; // Rough estimate of scrollview
-                        float padding = 50f;
+                        float estimatedViewHeight = focusInQuiverList ? quiverListHeight : ResolvedHeight * 0.5f;
+                        float padding = focusInQuiverList ? 12f : 50f;
 
-                        if (focusedRect.yMax > scrollPosition.y + estimatedViewHeight)
+                        if (focusedRect.yMax > focusedScroll.y + estimatedViewHeight)
                         {
-                            scrollPosition.y = focusedRect.yMax - estimatedViewHeight + padding;
+                            focusedScroll.y = focusedRect.yMax - estimatedViewHeight + padding;
                         }
-                        else if (focusedRect.yMin < scrollPosition.y)
+                        else if (focusedRect.yMin < focusedScroll.y)
                         {
-                            scrollPosition.y = focusedRect.yMin - padding;
+                            focusedScroll.y = focusedRect.yMin - padding;
                         }
-                        if (scrollPosition.y < 0) scrollPosition.y = 0;
+                        if (focusedScroll.y < 0) focusedScroll.y = 0;
                     }
                 }
             }
@@ -751,6 +778,15 @@ namespace CraftingSystem
             if (it == null) return;
             Main.ModEntry.Logger.Log($"[UI] Finalizing selection for: {it.Name} (Type: {it.GetType().Name})");
             selectedItem = it;
+            var quiver = QuiverCrafting.GetState(it);
+            if (quiver != null)
+            {
+                quiverCapacity = quiver.Capacity;
+                quiverRestRefill = quiver.RestRefill;
+                quiverStock = 0;
+                quiverFill = false;
+                scrollPosition = Vector2.zero;
+            }
             newNameDraft = it.Name;
             queuedEnchantGuids.Clear();
             activeCategories.Clear();
@@ -869,6 +905,7 @@ namespace CraftingSystem
                     case CraftingPage.CreateWand: title = Helpers.GetString("ui_menu_create_wand", "Create Wand"); break;
                     case CraftingPage.CreateScroll: title = Helpers.GetString("ui_menu_create_scroll", "Create Scroll"); break;
                     case CraftingPage.CreatePotion: title = Helpers.GetString("ui_menu_create_potion", "Create Potion"); break;
+                    case CraftingPage.CreateQuiver: title = Helpers.GetString("ui_quiver_workshop"); break;
                 }
             }
 
@@ -953,6 +990,7 @@ namespace CraftingSystem
                     case CraftingPage.CreateWand: DrawCreateWandGUI(scale); break;
                     case CraftingPage.CreateScroll: DrawCreateScrollGUI(scale); break;
                     case CraftingPage.CreatePotion: DrawCreatePotionGUI(scale); break;
+                    case CraftingPage.CreateQuiver: DrawCreateQuiverGUI(scale, ResolvedWidth - 30f, windowHeight - 40f - 45f * scale); break;
                 }
             }
             }
@@ -1043,6 +1081,10 @@ namespace CraftingSystem
             DrawMenuButton(new GUIContent("<b>🧪 " + Helpers.GetString("ui_menu_create_potion", "Potion") + "</b>"), btnStyle, CraftingPage.CreatePotion, magicTint, GUILayout.Width(colWidth4));
             GUILayout.EndHorizontal();
 
+            GUILayout.Space(10 * scale);
+            DrawMenuButton(new GUIContent("<b>" + Helpers.GetString("ui_quiver_workshop") + "</b>"),
+                btnStyle, CraftingPage.CreateQuiver, magicTint, GUILayout.Width(colWidth4));
+
             GUILayout.EndVertical();
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
@@ -1061,6 +1103,18 @@ namespace CraftingSystem
                     var workshop = Game.Instance.Player.MainCharacter.Value.Get<UnitPartWilcerWorkshop>();
                     workshop?.CheckAndFinishProjects();
                     workshop?.GetBox(); // Crucial pour actualiser la liste même si aucun projet n'est fini
+                }
+                else if (targetPage == CraftingPage.CreateQuiver)
+                {
+                    quiverRecipeId = null;
+                    quiverEffectSearch = "";
+                    quiverSpellSearch = "";
+                    quiverShowSpells = false;
+                    quiverSpellTarget = QuiverSpellTarget.Enemies;
+                    quiverSpellLevel = 0;
+                    quiverListScrollPosition = Vector2.zero;
+                    quiverListFirstControl = quiverListEndControl = 0;
+                    scrollPosition = Vector2.zero;
                 }
                 currentPageType = targetPage;
             }
@@ -1532,6 +1586,348 @@ namespace CraftingSystem
 
             DrawCustomEnchantmentGUI_Content(scale);
         }
+
+        private void DrawCreateQuiverGUI(float scale, float width, float height)
+        {
+            var recipes = QuiverCrafting.GetRecipes();
+            if (recipes.Count == 0)
+            {
+                GUILayout.Label(Helpers.GetString("ui_quiver_no_recipe"));
+                return;
+            }
+
+            var labelStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = (int)(FONT_NORMAL * scale),
+                wordWrap = true
+            };
+            bool split = width >= 740f * scale;
+            float gap = 14f * scale;
+            float catalogWidth = split ? Mathf.Min(width * 0.44f, 450f * scale)
+                : width - Mathf.Max(18f, GUI.skin.verticalScrollbar.fixedWidth) - gap;
+            float detailsWidth = split ? width - catalogWidth - gap - 4f : width;
+            quiverListHeight = Mathf.Clamp(height * (split ? 0.62f : 0.40f), 100f * scale, 345f * scale)
+                - (quiverShowSpells ? 28f * scale : 0f);
+
+            if (split) GUILayout.BeginHorizontal();
+            else scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(detailsWidth));
+
+            GUILayout.BeginVertical(GUILayout.Width(catalogWidth));
+            string previousRecipe = quiverRecipeId;
+            var recipe = DrawQuiverCatalog(recipes, catalogWidth, scale, labelStyle);
+            GUILayout.EndVertical();
+
+            if (split)
+            {
+                if (previousRecipe != quiverRecipeId) scrollPosition = Vector2.zero;
+                GUILayout.Space(gap);
+                scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(detailsWidth));
+            }
+            else GUILayout.Space(gap);
+
+            if (recipe != null)
+            {
+                DrawQuiverRecipeDetails(recipe, labelStyle, detailsWidth, showSpellTargeting: true);
+                quiverCapacity = DrawQuiverNumber("ui_quiver_capacity_full", quiverCapacity, 1, QuiverCrafting.MaxCapacity, labelStyle, scale);
+                quiverRestRefill = CToggle(quiverRestRefill, Helpers.GetString("ui_quiver_rest_recharge"));
+
+                var quote = QuiverCrafting.QuoteCreation(recipe.Id, quiverCapacity, quiverRestRefill);
+                if (DrawQuiverSubmit(quote, "ui_craft_button", labelStyle, scale)) quiverRecipeId = null;
+            }
+
+            GUILayout.EndScrollView();
+            if (split) GUILayout.EndHorizontal();
+        }
+
+        private QuiverRecipe DrawQuiverCatalog(IReadOnlyList<QuiverRecipe> recipes, float width, float scale, GUIStyle labelStyle)
+        {
+            GUILayout.BeginHorizontal();
+            bool showSpells = quiverShowSpells;
+            var tabStyle = new GUIStyle(GUI.skin.button) { fontSize = labelStyle.fontSize, stretchWidth = false };
+            tabStyle.normal.textColor = quiverShowSpells ? GUI.skin.button.normal.textColor : Color.cyan;
+            if (CButtonStyled(new GUIContent(Helpers.GetString("ui_quiver_effect")), tabStyle)) showSpells = false;
+            tabStyle.normal.textColor = quiverShowSpells ? Color.cyan : GUI.skin.button.normal.textColor;
+            if (CButtonStyled(new GUIContent(Helpers.GetString("ui_param_spell")), tabStyle)) showSpells = true;
+            GUILayout.EndHorizontal();
+
+            if (showSpells != quiverShowSpells)
+            {
+                quiverRecipeId = null;
+                quiverShowSpells = showSpells;
+                quiverListScrollPosition = Vector2.zero;
+            }
+
+            if (quiverShowSpells)
+            {
+                GUILayout.BeginHorizontal();
+                DrawQuiverTargetButton(QuiverSpellTarget.Enemies, "ui_quiver_target_enemies", tabStyle);
+                DrawQuiverTargetButton(QuiverSpellTarget.Allies, "ui_quiver_target_allies", tabStyle);
+                DrawQuiverTargetButton(QuiverSpellTarget.All, "ui_quiver_target_all", tabStyle);
+                GUILayout.EndHorizontal();
+            }
+
+            ref string currentSearch = ref (quiverShowSpells ? ref quiverSpellSearch : ref quiverEffectSearch);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Helpers.GetString("ui_search"), labelStyle, GUILayout.ExpandWidth(false));
+            string search = CTextField(currentSearch, GUILayout.ExpandWidth(true), GUILayout.Height(26f * scale));
+            if (CButton("X", GUILayout.Width(28f * scale), GUILayout.Height(26f * scale))) search = "";
+            GUILayout.EndHorizontal();
+
+            if (search != currentSearch)
+            {
+                currentSearch = search;
+                quiverListScrollPosition = Vector2.zero;
+            }
+
+            var visibleRecipes = quiverShowSpells
+                ? recipes.Where(r => r.IsSpell && IsQuiverSpellTargetAllowed(r))
+                : recipes.Where(r => !r.IsSpell && IsSourceAllowed(r.Source));
+            string query = currentSearch.Trim();
+            var matches = visibleRecipes
+                .Where(r => r.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0)
+                .OrderBy(r => r.Name)
+                .ThenBy(r => r.Id, StringComparer.Ordinal)
+                .ToList();
+            if (quiverShowSpells && matches.Count > 0)
+            {
+                DrawQuiverSpellLevels(matches, width, scale, labelStyle, tabStyle);
+                matches.RemoveAll(r => r.SpellLevel != quiverSpellLevel);
+            }
+
+            var selectedRecipe = matches.FirstOrDefault(r => r.Id == quiverRecipeId);
+            quiverRecipeId = selectedRecipe?.Id;
+            quiverListFirstControl = processIndex;
+            quiverListScrollPosition = GUILayout.BeginScrollView(quiverListScrollPosition, false, false,
+                GUILayout.Height(quiverListHeight), GUILayout.ExpandWidth(true));
+            if (matches.Count == 0)
+                GUILayout.Label(Helpers.GetString("ui_quiver_no_recipe"), labelStyle);
+
+            var rowStyle = new GUIStyle(GUI.skin.button)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = labelStyle.fontSize,
+                clipping = TextClipping.Clip
+            };
+            foreach (var recipe in matches)
+            {
+                rowStyle.normal.textColor = quiverRecipeId == recipe.Id ? Color.cyan : GUI.skin.button.normal.textColor;
+                if (CButtonStyled(new GUIContent(recipe.Name), rowStyle, fitText: false,
+                    GUILayout.ExpandWidth(true), GUILayout.Height(25f * scale)) &&
+                    quiverRecipeId != recipe.Id)
+                {
+                    selectedRecipe = recipe;
+                    quiverRecipeId = recipe.Id;
+                    quiverCapacity = 1;
+                    quiverRestRefill = false;
+                }
+            }
+            GUILayout.EndScrollView();
+            quiverListEndControl = processIndex;
+            return selectedRecipe;
+        }
+
+        private void DrawQuiverTargetButton(QuiverSpellTarget target, string labelKey, GUIStyle tabStyle)
+        {
+            tabStyle.normal.textColor = quiverSpellTarget == target ? Color.cyan : GUI.skin.button.normal.textColor;
+            if (CButtonStyled(new GUIContent(Helpers.GetString(labelKey)), tabStyle) && quiverSpellTarget != target)
+            {
+                quiverSpellTarget = target;
+                quiverListScrollPosition = Vector2.zero;
+            }
+        }
+
+        private bool IsQuiverSpellTargetAllowed(QuiverRecipe recipe)
+        {
+            return quiverSpellTarget switch
+            {
+                QuiverSpellTarget.Enemies => recipe.CanTargetEnemies == true,
+                QuiverSpellTarget.Allies => recipe.CanTargetAllies == true,
+                _ => true
+            };
+        }
+
+        private void DrawQuiverSpellLevels(List<QuiverRecipe> recipes, float width, float scale, GUIStyle labelStyle, GUIStyle buttonStyle)
+        {
+            var levels = recipes.Select(r => r.SpellLevel.Value).Distinct().OrderBy(level => level).ToArray();
+            int levelToShow = levels.Contains(quiverSpellLevel) ? quiverSpellLevel : levels[0];
+            int columns = Mathf.Max(1, Mathf.FloorToInt((width - 10f * scale) / (33f * scale)));
+            GUILayout.Label(Helpers.GetString("ui_spell_level"), labelStyle);
+            for (int first = 0; first < levels.Length; first += columns)
+            {
+                GUILayout.BeginHorizontal();
+                for (int index = first; index < Math.Min(first + columns, levels.Length); index++)
+                {
+                    int level = levels[index];
+                    buttonStyle.normal.textColor = level == levelToShow ? Color.cyan : GUI.skin.button.normal.textColor;
+                    if (CButtonStyled(new GUIContent(level.ToString()), buttonStyle, GUILayout.Width(28f * scale)))
+                        levelToShow = level;
+                }
+                GUILayout.EndHorizontal();
+            }
+            if (quiverSpellLevel == levelToShow) return;
+            quiverSpellLevel = levelToShow;
+            quiverListScrollPosition = Vector2.zero;
+        }
+
+        private static void DrawQuiverRecipeDetails(QuiverRecipe recipe, GUIStyle labelStyle, float viewportWidth,
+            bool showSpellTargeting = false)
+        {
+            var boxStyle = GUI.skin.box;
+            var scrollStyle = GUI.skin.scrollView;
+            var scrollbar = GUI.skin.verticalScrollbar;
+            // La hauteur du texte est calculée à partir de la largeur disponible, barre verticale comprise.
+            float textWidth = viewportWidth - scrollStyle.padding.horizontal - scrollStyle.margin.horizontal
+                - scrollbar.fixedWidth - scrollbar.margin.left
+                - boxStyle.padding.horizontal - boxStyle.margin.horizontal - labelStyle.margin.horizontal;
+            var labelWidth = GUILayout.Width(Mathf.Max(1f, textWidth));
+            var headingStyle = new GUIStyle(labelStyle) { fontStyle = FontStyle.Bold };
+            GUILayout.BeginVertical(boxStyle);
+            GUILayout.Label(recipe.Name, headingStyle, labelWidth);
+            if (!string.IsNullOrEmpty(recipe.Description))
+            {
+                var descriptionStyle = new GUIStyle(labelStyle) { richText = true, wordWrap = true, fixedHeight = 0f };
+                GUILayout.Label(FormatQuiverDescription(recipe.Description), descriptionStyle, labelWidth);
+            }
+            if (showSpellTargeting && recipe.IsSpell)
+            {
+                if (recipe.CanTargetAllies == true && recipe.CanTargetEnemies == false)
+                {
+                    GUILayout.Label(Helpers.GetString("d9_support_shot_name"), headingStyle, labelWidth);
+                    GUILayout.Label(Helpers.GetString("ui_quiver_support_shot_hint"), labelStyle, labelWidth);
+                }
+                if (recipe.EnemyRequiresNegativeAffinity)
+                    GUILayout.Label(Helpers.GetString("ui_quiver_enemy_negative_affinity"), labelStyle, labelWidth);
+            }
+            if (recipe.SpellLevel.HasValue)
+                GUILayout.Label($"{Helpers.GetString("ui_spell_level")}  {recipe.SpellLevel.Value}", labelStyle);
+            if (recipe.CasterLevel.HasValue)
+                GUILayout.Label($"{Helpers.GetString("ui_caster_level")}  {recipe.CasterLevel.Value}", labelStyle);
+            if (recipe.DC.HasValue)
+                GUILayout.Label($"{Helpers.GetString("ui_param_dc")}  {recipe.DC.Value}", labelStyle);
+            GUILayout.EndVertical();
+        }
+
+        private static readonly Regex QuiverDescriptionTags = new Regex(
+            @"<(?:(?<end>/)?(?<name>[a-z][a-z0-9_-]*)(?=[\s=/>])(?:[^<>""'\r\n]|""[^<""\r\n]*""|'[^<'\r\n]*')*|#[0-9a-f]{3,8})>",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        private static string FormatQuiverDescription(string description)
+        {
+            return QuiverDescriptionTags.Replace(description, tag =>
+            {
+                string name = tag.Groups["name"].Value.ToLowerInvariant();
+                bool closing = tag.Groups["end"].Success;
+                switch (name)
+                {
+                    case "b":
+                    case "i":
+                        return closing ? $"</{name}>" : $"<{name}>";
+                    case "br":
+                        return closing ? string.Empty : "\n";
+                    case "p":
+                        return closing ? "\n\n" : string.Empty;
+                    default:
+                        return string.Empty;
+                }
+            });
+        }
+
+        private int DrawQuiverNumber(string labelKey, int value, int min, int max, GUIStyle labelStyle, float scale)
+        {
+            value = Mathf.Clamp(value, min, max);
+            GUILayout.Label($"{Helpers.GetString(labelKey)}  {value}", labelStyle);
+            if (min == max) return value;
+
+            GUILayout.BeginHorizontal();
+            if (CButton("-", GUILayout.Width(30f * scale)) && value > min) value--;
+            value = Mathf.RoundToInt(GUILayout.HorizontalSlider(value, min, max, GUILayout.MaxWidth(210f * scale)));
+            if (CButton("+", GUILayout.Width(30f * scale)) && value < max) value++;
+            GUILayout.EndHorizontal();
+            return Mathf.Clamp(value, min, max);
+        }
+
+        private bool DrawQuiverSubmit(QuiverQuote quote, string buttonKey, GUIStyle labelStyle, float scale)
+        {
+            string errorFallback = Helpers.GetString("ui_err_generate_item");
+            if (!quote.IsValid)
+            {
+                GUILayout.Label(Helpers.GetString(quote.ErrorKey ?? "ui_err_generate_item", errorFallback),
+                    new GUIStyle(labelStyle) { richText = true });
+                return false;
+            }
+
+            GUILayout.Label(string.Format(Helpers.GetString("ui_quiver_quote_format"), quote.Price, quote.Days), labelStyle);
+            bool hasMoney = Game.Instance.Player.Money >= quote.Price;
+            string buttonText = hasMoney
+                ? Helpers.GetString(buttonKey)
+                : string.Format(Helpers.GetString("ui_err_no_gold_button"), quote.Price);
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && hasMoney;
+            bool pressed = CButton(buttonText, GUILayout.Height(30f * scale), GUILayout.ExpandWidth(false));
+            GUI.enabled = wasEnabled;
+            if (!pressed || !hasMoney || !wasEnabled) return false;
+
+            bool submitted = QuiverCrafting.TrySubmit(quote, out string errorKey);
+            feedbackMessage = submitted
+                ? Helpers.GetString("ui_quiver_order_submitted")
+                : Helpers.GetString(errorKey ?? "ui_err_generate_item", errorFallback);
+            return submitted;
+        }
+
+        internal static string FormatQuiverStatus(QuiverState state)
+        {
+            return string.Format(Helpers.GetString("ui_quiver_charges_format"), state.Charges, state.Capacity)
+                + "\n" + Helpers.GetString(state.RestRefill ? "ui_quiver_recovery_enabled" : "ui_quiver_recovery_disabled");
+        }
+
+        private void DrawQuiverServiceGUI(QuiverState state, float scale)
+        {
+            var labelStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = (int)(FONT_NORMAL * scale),
+                wordWrap = true
+            };
+            GUILayout.Label(FormatQuiverStatus(state), labelStyle);
+            var recipe = QuiverCrafting.GetRecipe(selectedItem);
+            if (recipe == null)
+            {
+                GUILayout.Label(Helpers.GetString("ui_quiver_item_unavailable"), labelStyle);
+                return;
+            }
+
+            float detailsWidth = ResolvedWidth - 30f - GUI.skin.box.padding.horizontal - GUI.skin.box.margin.horizontal;
+            scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(detailsWidth));
+            DrawQuiverRecipeDetails(recipe, labelStyle, detailsWidth);
+            quiverCapacity = DrawQuiverNumber("ui_quiver_capacity", quiverCapacity, state.Capacity,
+                Math.Max(state.Capacity, QuiverCrafting.MaxCapacity), labelStyle, scale);
+            if (!state.RestRefill)
+            {
+                if (state.LegacyRestCreditSlots > 0) GUILayout.Label(Helpers.GetString("ui_quiver_legacy_credit"), labelStyle);
+                quiverRestRefill = CToggle(quiverRestRefill, Helpers.GetString("ui_quiver_rest_recharge"));
+            }
+            bool restRefill = state.RestRefill || quiverRestRefill;
+            if (restRefill && quiverCapacity > state.Capacity)
+                GUILayout.Label(Helpers.GetString("ui_quiver_recharge_expansion_hint"), labelStyle);
+
+            int availableSpace = Math.Max(0, quiverCapacity - state.Charges);
+            if (availableSpace > 0) quiverFill = CToggle(quiverFill, Helpers.GetString("ui_quiver_fill"));
+            bool fill = quiverFill && availableSpace > 0;
+            if (!fill) quiverStock = DrawQuiverNumber("ui_quiver_lot_quantity", quiverStock, 0, availableSpace, labelStyle, scale);
+
+            bool buyLot = fill || quiverStock > 0;
+            bool upgrade = quiverCapacity != state.Capacity || restRefill != state.RestRefill;
+            if (buyLot || upgrade)
+            {
+                var quote = QuiverCrafting.QuoteService(selectedItem, quiverCapacity, restRefill, fill ? 0 : quiverStock, fill);
+                if (fill && quote.IsValid)
+                    GUILayout.Label($"{Helpers.GetString("ui_quiver_lot_quantity")}  {quote.Quantity}", labelStyle);
+                string buttonKey = "ui_quiver_submit_service";
+                if (!buyLot) buttonKey = "ui_quiver_buy_upgrade";
+                else if (!upgrade) buttonKey = "ui_quiver_buy_lot";
+                if (DrawQuiverSubmit(quote, buttonKey, labelStyle, scale)) selectedItem = null;
+            }
+            GUILayout.EndScrollView();
+        }
         void DrawCreateScrollGUI(float scale)
         {
             DrawMagicItemGUI(scale, Helpers.GetString("ui_menu_scroll_workshop", "Scroll Workshop"), 25, 1, (s, cl, sl) => CustomEnchantmentsBuilder.GetOrBuildScroll(s, cl, sl), ScrollFilter, CraftingSettings.Instance.ApplyScrollRestrictions ? 9 : 10);
@@ -1595,7 +1991,7 @@ namespace CraftingSystem
             // Filtrage des items
             var filteredItems = allItems.Where(it =>
             {
-                if (it.Blueprint is BlueprintItemEquipmentUsable) return false;
+                if (it.Blueprint is BlueprintItemEquipmentUsable && QuiverCrafting.GetState(it) == null) return false;
                 if (!string.IsNullOrEmpty(inventorySearch) && !it.Name.ToLower().Contains(inventorySearch.ToLower())) return false;
                 if (activeTypes.Count > 0 && activeTypes.Count < 3)
                 {
@@ -1632,7 +2028,7 @@ namespace CraftingSystem
                     for (int j = 0; j < cols && (i + j) < filteredItems.Count; j++)
                     {
                         var it = filteredItems[i + j];
-                        var project = workshop?.ActiveProjects.FirstOrDefault(p => p.Item == it);
+                        var project = workshop?.ActiveProjects.FirstOrDefault(p => p.Item == it || (p.Quiver != null && p.ItemId == it.UniqueId));
 
                         string typePrefix = "";
                         Color typeColor = new Color(0.4f, 0.4f, 0.4f); // Gris par défaut
@@ -1689,7 +2085,8 @@ namespace CraftingSystem
             }
 
             var workshop = Game.Instance.Player.MainCharacter.Value.Get<UnitPartWilcerWorkshop>();
-            var activeProject = workshop?.ActiveProjects.FirstOrDefault(p => p.Item == selectedItem);
+            var activeProject = workshop?.ActiveProjects.FirstOrDefault(p =>
+                p.Item == selectedItem || (p.Quiver != null && p.ItemId == selectedItem.UniqueId));
 
             GUILayout.BeginVertical(GUI.skin.box);
 
@@ -1702,6 +2099,14 @@ namespace CraftingSystem
                 GUILayout.Label(remText, new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = (int)(FONT_NORMAL * scale) });
                 GUILayout.Space(20);
                 if (CButton(Helpers.GetString("ui_btn_close_ui", "Close Interface"), GUILayout.Height(40 * scale))) IsOpen = false;
+                GUILayout.EndVertical();
+                return;
+            }
+
+            var quiver = QuiverCrafting.GetState(selectedItem);
+            if (quiver != null)
+            {
+                DrawQuiverServiceGUI(quiver, scale);
                 GUILayout.EndVertical();
                 return;
             }
@@ -2437,6 +2842,13 @@ namespace CraftingSystem
             if (CButton(">", GUILayout.Width(45 * scale))) sliderVal++;
             sliderVal = Mathf.Clamp(sliderVal, 0, 4);
             CraftingSettings.Instance.CurrentSourceFilter = (SourceFilter)sliderVal;
+            if (prevSourceFilter != (SourceFilter)sliderVal && currentPageType == CraftingPage.CreateQuiver &&
+                !quiverShowSpells && quiverRecipeId != null &&
+                QuiverCrafting.GetRecipes().Any(r => r.Id == quiverRecipeId && !IsSourceAllowed(r.Source)))
+            {
+                quiverRecipeId = null;
+                quiverListScrollPosition = Vector2.zero;
+            }
             GUILayout.Space(20 * scale);
 
             string sourceLabel = "";
@@ -2664,6 +3076,11 @@ namespace CraftingSystem
         }
         private bool CButtonStyled(GUIContent content, GUIStyle style, params GUILayoutOption[] options)
         {
+            return CButtonStyled(content, style, true, options);
+        }
+
+        private bool CButtonStyled(GUIContent content, GUIStyle style, bool fitText, params GUILayoutOption[] options)
+        {
             int index = processIndex++;
             bool isFocused = (index == currentFocusIndex);
             Color oldColor = GUI.color;
@@ -2682,7 +3099,7 @@ namespace CraftingSystem
 
             // Calculate min width required to fit text at current scale
             float reqWidth = 0f;
-            if (content != null)
+            if (fitText && content != null)
             {
                 reqWidth = activeStyle.CalcSize(content).x + 4f * scale;
             }

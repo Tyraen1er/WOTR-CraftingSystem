@@ -19,6 +19,11 @@ using Kingmaker.Blueprints.Items;
 using Newtonsoft.Json; 
 using UniRx;
 using System.Linq;
+using Kingmaker.Controllers.Rest;
+using Kingmaker.EntitySystem.Entities;
+using Kingmaker.RuleSystem;
+using Kingmaker.RuleSystem.Rules;
+using Kingmaker.UnitLogic.ActivatableAbilities;
 using Kingmaker.UI.Models.Log;
 using Kingmaker.Blueprints.Root;
 using HarmonyLib;
@@ -37,6 +42,468 @@ namespace CraftingSystem
         public long FinishTimeTicks; 
         [JsonProperty]
         public int GoldPaid;
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public QuiverWork Quiver;
+    }
+
+    public sealed class QuiverRecipe
+    {
+        public string Id { get; }
+        public string Name { get; }
+        public string Description { get; }
+        public int UnitPrice { get; }
+        public int MaxCapacity { get; }
+        public int? SpellLevel { get; }
+        public int? CasterLevel { get; }
+        public int? DifficultyClass { get; }
+        public int? DC => DifficultyClass;
+        public BlueprintGuid EffectGuid { get; }
+        public string Source { get; }
+        public bool? CanTargetEnemies { get; }
+        public bool? CanTargetAllies { get; }
+        public bool EnemyRequiresNegativeAffinity { get; }
+        public bool IsSpell => SpellLevel.HasValue;
+        internal Func<int, BlueprintItemEquipmentUsable> BuildBlueprint { get; }
+
+        public QuiverRecipe(string id, string name, string description, int unitPrice, int maxCapacity,
+            Func<int, BlueprintItemEquipmentUsable> buildBlueprint, int? spellLevel = null,
+            int? casterLevel = null, int? difficultyClass = null, BlueprintGuid effectGuid = default, string source = null,
+            bool? canTargetEnemies = null, bool? canTargetAllies = null, bool enemyRequiresNegativeAffinity = false)
+        {
+            Id = id;
+            Name = name;
+            Description = description;
+            UnitPrice = unitPrice;
+            MaxCapacity = maxCapacity;
+            BuildBlueprint = buildBlueprint;
+            SpellLevel = spellLevel;
+            CasterLevel = casterLevel;
+            DifficultyClass = difficultyClass;
+            EffectGuid = effectGuid;
+            Source = source;
+            CanTargetEnemies = canTargetEnemies ?? (IsSpell ? (bool?)null : true);
+            CanTargetAllies = canTargetAllies ?? (IsSpell ? (bool?)null : false);
+            EnemyRequiresNegativeAffinity = enemyRequiresNegativeAffinity;
+        }
+    }
+
+    public sealed class QuiverState
+    {
+        public string RecipeId { get; }
+        public int Charges { get; }
+        public int Capacity { get; }
+        public bool RestRefill { get; }
+        public int LegacyRestCreditSlots { get; }
+
+        internal QuiverState(ItemEntity item, QuiverItemPart part)
+        {
+            RecipeId = part.RecipeId;
+            Charges = item.Charges;
+            Capacity = part.Capacity;
+            RestRefill = part.HasRestRefill;
+            LegacyRestCreditSlots = RestRefill ? 0 : Math.Max(0, part.LegacyRestQuota);
+        }
+    }
+
+    public sealed class QuiverItemPart : EntityPart
+    {
+        [JsonProperty] public string RecipeId;
+        [JsonProperty] public int Capacity;
+        [JsonProperty("RestQuota", DefaultValueHandling = DefaultValueHandling.Ignore)] internal int LegacyRestQuota { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] internal bool RestRefill;
+        [JsonProperty] internal QuiverPrice RecipePrice;
+        [JsonProperty] internal int? SpellLevel;
+
+        internal bool HasRestRefill => Capacity > 0 && (RestRefill || LegacyRestQuota >= Capacity);
+
+        internal void RefillAfterRest(ItemEntity item)
+        {
+            if (HasRestRefill) item.Charges = Capacity;
+        }
+    }
+
+    public sealed class QuiverWork
+    {
+        [JsonProperty] internal string RecipeId;
+        [JsonProperty] internal int Capacity;
+        [JsonProperty("RestQuota", DefaultValueHandling = DefaultValueHandling.Ignore)] private int LegacyRestQuota { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] internal bool? RestRefill;
+        [JsonProperty] internal int Quantity;
+        [JsonProperty] internal long FixedPrice;
+        [JsonProperty] internal int UnitPrice;
+        [JsonProperty] internal decimal Multiplier;
+        [JsonProperty] internal QuiverPrice RecipePrice;
+        [JsonProperty] internal int? SpellLevel;
+
+        internal decimal GetPrice(int quantity) => Math.Ceiling((FixedPrice + (long)UnitPrice * quantity) * Multiplier);
+
+        internal void InitializeItem(ItemEntity item, QuiverItemPart part)
+        {
+            item.ForceStackable = false;
+            // Existing paid orders can have a smaller initial stock than their capacity.
+            item.Charges = Quantity;
+            part.RecipeId = RecipeId;
+            part.RestRefill = false;
+            part.LegacyRestQuota = 0;
+            ApplyTerms(part);
+            part.RecipePrice = RecipePrice;
+            part.SpellLevel = SpellLevel;
+        }
+
+        internal int ApplyService(ItemEntity item, QuiverItemPart part, int goldPaid)
+        {
+            int actualQuantity = Math.Min(Quantity, Math.Max(0, Capacity - item.Charges));
+            ApplyTerms(part);
+            item.Charges += actualQuantity;
+            // A rest can have filled some of the places reserved by the paid order.
+            return Math.Max(0, goldPaid - (int)GetPrice(actualQuantity));
+        }
+
+        private void ApplyTerms(QuiverItemPart part)
+        {
+            part.Capacity = Capacity;
+            if (!RestRefill.HasValue)
+            {
+                // Honor the terms of a paid project made before full rest refills.
+                part.RestRefill = false;
+                part.LegacyRestQuota = LegacyRestQuota;
+            }
+            else if (RestRefill.Value)
+            {
+                part.RestRefill = true;
+                part.LegacyRestQuota = 0;
+            }
+        }
+    }
+
+    public sealed class QuiverQuote
+    {
+        public bool IsValid => ErrorKey == null;
+        public string ErrorKey { get; }
+        public int Price { get; }
+        public int Days { get; }
+        public int Quantity => Work?.Quantity ?? 0;
+        internal QuiverWork Work { get; }
+        internal ItemEntity Item { get; }
+        internal QuiverState OriginalState { get; }
+        internal bool Fill { get; }
+
+        internal QuiverQuote(string errorKey) { ErrorKey = errorKey; }
+
+        internal QuiverQuote(QuiverWork work, ItemEntity item, QuiverState originalState, bool fill, int price)
+        {
+            Work = work;
+            Item = item;
+            OriginalState = originalState;
+            Fill = fill;
+            Price = price;
+            Days = CraftingCalculator.GetCraftingDays(price, CraftingSettings.Instance.InstantCrafting);
+        }
+    }
+
+    public static class QuiverCrafting
+    {
+        public const int MaxCapacity = 50;
+
+        private static Func<IEnumerable<QuiverRecipe>> _catalog;
+        private static IReadOnlyList<QuiverRecipe> _recipes;
+
+        public static void RegisterCatalog(Func<IEnumerable<QuiverRecipe>> catalog)
+        {
+            _catalog = catalog;
+            InvalidateCatalog();
+        }
+
+        internal static void InvalidateCatalog() => _recipes = null;
+
+        public static IReadOnlyList<QuiverRecipe> GetRecipes()
+        {
+            if (_recipes != null) return _recipes;
+            var recipes = _catalog?.Invoke()?.ToList();
+            if (recipes == null || recipes.Count == 0) return Array.Empty<QuiverRecipe>();
+            return _recipes = recipes.AsReadOnly();
+        }
+
+        public static QuiverState GetState(ItemEntity item)
+        {
+            var part = item?.Get<QuiverItemPart>();
+            return part == null ? null : new QuiverState(item, part);
+        }
+
+        public static QuiverRecipe GetRecipe(ItemEntity item)
+        {
+            var part = item?.Get<QuiverItemPart>();
+            if (part == null) return null;
+            var recipe = FindRecipe(part.RecipeId);
+            var savedPrice = part.RecipePrice;
+            if (recipe != null || savedPrice == null) return recipe;
+            return new QuiverRecipe(part.RecipeId, item.Name, item.Description, savedPrice.UnitPrice,
+                MaxCapacity, null, part.SpellLevel,
+                savedPrice.CasterLevel, savedPrice.DifficultyClass);
+        }
+
+        public static bool TryLaunchAllyShot(UnitEntityData caster, UnitEntityData target, ItemEntity quiver,
+            Action<RuleAttackRoll> onImpact, bool allowDeadTarget = false)
+        {
+            if (caster == null || target == null || caster == target || !caster.IsAlly(target) ||
+                (!allowDeadTarget && target.Descriptor.State.IsDead) || onImpact == null)
+                return false;
+
+            var weapon = caster.Body.PrimaryHand.MaybeWeapon;
+            if (weapon == null || !IsActiveQuiver(caster, quiver, weapon)) return false;
+            var resource = quiver.ActivatableAbility.Blueprint.GetComponent<ActivatableAbilityResourceLogic>();
+            if (!weapon.Blueprint.IsRanged || resource?.Categories?.Contains(weapon.Blueprint.Category) != true)
+                return false;
+
+            var visual = weapon.WeaponVisualParameters.Projectiles.Select(reference => reference?.Get()).FirstOrDefault(projectile => projectile != null);
+            if (visual == null) return false;
+
+            var source = new RuleAttackWithWeapon(caster, target, weapon, 0) { IsFirstAttack = true };
+            Rulebook.Trigger(source.WeaponStats);
+            var roll = new RuleAttackRoll(caster, target, source.WeaponStats, 0) { RuleAttackWithWeapon = source };
+            source.AttackRoll = roll;
+            Rulebook.Trigger(roll);
+            var arrow = Game.Instance.ProjectileController.Launch(caster, target, visual, projectile =>
+            {
+                if (caster.Body.PrimaryHand.MaybeWeapon != weapon || !IsActiveQuiver(caster, quiver, weapon)) return;
+                Rulebook.Trigger<RuleAttackWithWeaponResolve>(new AllyShotResolution(source, () =>
+                {
+                    if (roll.IsHit && caster.IsAlly(target) && (allowDeadTarget || !target.Descriptor.State.IsDead))
+                        onImpact(roll);
+                }));
+            });
+            arrow.AttackRoll = roll;
+            arrow.IsFromWeapon = true;
+            if (!roll.IsHit) arrow.CalculateMissTarget();
+            return true;
+        }
+
+        private sealed class AllyShotResolution : RuleAttackWithWeaponResolve
+        {
+            private readonly Action _onImpact;
+
+            internal AllyShotResolution(RuleAttackWithWeapon source, Action onImpact) : base(source, null)
+            {
+                _onImpact = onImpact;
+            }
+
+            public override void OnTrigger(RulebookEventContext context)
+            {
+                base.OnTrigger(context);
+                _onImpact();
+            }
+        }
+
+        private static bool IsActiveQuiver(UnitEntityData caster, ItemEntity quiver, ItemEntityWeapon weapon)
+        {
+            if (quiver?.Get<QuiverItemPart>() == null || quiver.Wielder != caster.Descriptor || quiver.Charges <= 0 ||
+                quiver.ActivatableAbility is not { IsOn: true, IsStarted: true, IsAvailable: true, AppliedBuff: { Active: true } buff })
+                return false;
+
+            return buff.Context != null && weapon.Enchantments.Any(enchantment =>
+                enchantment.Active && enchantment.ParentContext == buff.Context);
+        }
+
+        public static QuiverQuote QuoteCreation(string recipeId, int capacity, bool restRefill)
+        {
+            return Quote(FindRecipe(recipeId), null, null, capacity, restRefill, capacity, false);
+        }
+
+        public static QuiverQuote QuoteService(ItemEntity item, int capacity, bool restRefill, int quantity, bool fill = false)
+        {
+            var state = GetState(item);
+            var workshop = Game.Instance?.Player?.MainCharacter.Value?.Get<UnitPartWilcerWorkshop>();
+            if (state == null || !IsDeposited(item, workshop)) return new QuiverQuote("d9_err_not_deposited");
+            if (workshop.ActiveProjects?.Any(p => p.ItemId == item.UniqueId) == true) return new QuiverQuote("d9_err_busy");
+            return Quote(GetRecipe(item), item, state, capacity, restRefill, quantity, fill);
+        }
+
+        private static QuiverRecipe FindRecipe(string id) => GetRecipes().FirstOrDefault(recipe => recipe.Id == id);
+
+        private static bool IsDeposited(ItemEntity item, UnitPartWilcerWorkshop workshop)
+        {
+            if (workshop == null || item?.Collection == null || item.HoldingSlot != null || item.Count != 1) return false;
+            return item.Collection == workshop.VirtualBox ||
+                (item.Collection == Game.Instance.Player.Inventory && workshop.StashedItemIds?.Contains(item.UniqueId) == true);
+        }
+
+        private static QuiverQuote Quote(QuiverRecipe recipe, ItemEntity item, QuiverState state, int capacity,
+            bool restRefill, int quantity, bool fill)
+        {
+            if (recipe == null || recipe.UnitPrice <= 0) return new QuiverQuote("d9_err_recipe");
+            int oldCapacity = state?.Capacity ?? 0;
+            bool hadRestRefill = state?.RestRefill == true;
+            int stock = state?.Charges ?? 0;
+            if (capacity < Math.Max(1, oldCapacity) || capacity > Math.Max(oldCapacity, MaxCapacity) ||
+                (hadRestRefill && !restRefill))
+                return new QuiverQuote("d9_err_limits");
+
+            if (fill) quantity = capacity - stock;
+            if (quantity < 0 || quantity > capacity - stock)
+                return new QuiverQuote("d9_err_quantity");
+            if (quantity == 0 && capacity == oldCapacity && restRefill == hadRestRefill)
+                return new QuiverQuote("d9_err_no_change");
+
+            float multiplier = CraftingSettings.Instance.CostMultiplier;
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0 || multiplier > 5)
+                return new QuiverQuote("d9_err_price");
+            int paidRefillSlots = hadRestRefill ? oldCapacity : state?.LegacyRestCreditSlots ?? 0;
+            int refillSlotsToBuy = restRefill ? capacity - paidRefillSlots : 0;
+            long? fixedPrice = QuiverPricing.GetFixedPrice(recipe.UnitPrice, state == null, capacity - oldCapacity, refillSlotsToBuy);
+            if (!fixedPrice.HasValue) return new QuiverQuote("d9_err_price");
+            var work = new QuiverWork
+            {
+                RecipeId = recipe.Id,
+                Capacity = capacity,
+                RestRefill = restRefill,
+                Quantity = quantity,
+                FixedPrice = fixedPrice.Value,
+                UnitPrice = recipe.UnitPrice,
+                Multiplier = (decimal)multiplier,
+                RecipePrice = new QuiverPrice
+                {
+                    UnitPrice = recipe.UnitPrice,
+                    MaxCapacity = MaxCapacity,
+                    CasterLevel = recipe.CasterLevel,
+                    DifficultyClass = recipe.DifficultyClass
+                },
+                SpellLevel = recipe.SpellLevel
+            };
+            decimal price = work.GetPrice(quantity);
+            return price > int.MaxValue ? new QuiverQuote("d9_err_price") : new QuiverQuote(work, item, state, fill, (int)price);
+        }
+
+        public static bool TrySubmit(QuiverQuote quote, out string errorKey)
+        {
+            errorKey = quote?.ErrorKey ?? "d9_err_stale_quote";
+            if (quote?.IsValid != true) return false;
+
+            var work = quote.Work;
+            var fresh = quote.Item == null
+                ? QuoteCreation(work.RecipeId, work.Capacity, work.RestRefill == true)
+                : QuoteService(quote.Item, work.Capacity, work.RestRefill == true, work.Quantity, quote.Fill);
+            if (!fresh.IsValid)
+            {
+                errorKey = fresh.ErrorKey;
+                return false;
+            }
+            if (fresh.Price != quote.Price || fresh.Days != quote.Days || fresh.Quantity != quote.Quantity ||
+                fresh.OriginalState?.Charges != quote.OriginalState?.Charges ||
+                fresh.OriginalState?.Capacity != quote.OriginalState?.Capacity ||
+                fresh.OriginalState?.RestRefill != quote.OriginalState?.RestRefill ||
+                fresh.OriginalState?.LegacyRestCreditSlots != quote.OriginalState?.LegacyRestCreditSlots)
+                return false;
+
+            var player = Game.Instance?.Player;
+            var mainCharacter = player?.MainCharacter.Value;
+            if (mainCharacter == null) return false;
+            if (player.Money < fresh.Price)
+            {
+                errorKey = "err_not_enough_gold";
+                return false;
+            }
+
+            var project = new CraftingProject
+            {
+                Item = fresh.Item,
+                ItemId = fresh.Item?.UniqueId,
+                FinishTimeTicks = player.GameTime.Ticks + TimeSpan.TicksPerDay * fresh.Days,
+                GoldPaid = fresh.Price,
+                Quiver = fresh.Work
+            };
+            if (fresh.Item == null)
+            {
+                errorKey = "d9_err_blueprint";
+                try
+                {
+                    var blueprint = FindRecipe(work.RecipeId)?.BuildBlueprint?.Invoke(work.Capacity);
+                    if (blueprint == null || !blueprint.SpendCharges || !blueprint.RestoreChargesOnRest || !blueprint.ActivatableAbility)
+                        return false;
+                    project.EnchantmentGuid = blueprint.AssetGuid.ToString();
+                }
+                catch (Exception exception)
+                {
+                    Main.ModEntry.Logger.Error($"[D9] Blueprint {work.RecipeId}: {exception}");
+                    return false;
+                }
+            }
+
+            var workshop = mainCharacter.Ensure<UnitPartWilcerWorkshop>();
+            if (!player.SpendMoney(fresh.Price))
+            {
+                errorKey = "err_not_enough_gold";
+                return false;
+            }
+            if (workshop.ActiveProjects == null) workshop.ActiveProjects = new List<CraftingProject>();
+            workshop.ActiveProjects.Add(project);
+            if (fresh.Days == 0)
+            {
+                try
+                {
+                    if (TryFinish(project, workshop)) workshop.ActiveProjects.Remove(project);
+                }
+                catch (Exception exception)
+                {
+                    Main.ModEntry.Logger.Error($"[D9] Project remains queued: {exception}");
+                }
+            }
+            errorKey = null;
+            return true;
+        }
+
+        internal static bool TryFinish(CraftingProject project, UnitPartWilcerWorkshop workshop)
+        {
+            var work = project.Quiver;
+            var player = Game.Instance.Player;
+            if (project.ItemId == null)
+            {
+                if (project.Item == null)
+                {
+                    var blueprint = ResourcesLibrary.TryGetBlueprint(BlueprintGuid.Parse(project.EnchantmentGuid)) as BlueprintItemEquipmentUsable
+                        ?? CustomEnchantmentsBuilder.GetOrBuildDynamicBlueprint(project.EnchantmentGuid) as BlueprintItemEquipmentUsable;
+                    if (blueprint == null) return false;
+                    var item = blueprint.CreateEntity();
+                    work.InitializeItem(item, item.Ensure<QuiverItemPart>());
+                    project.Item = item;
+                }
+                if (project.Item.Collection == null) workshop.GetBox().Add(project.Item);
+                workshop.SyncFromBox();
+                return true;
+            }
+
+            var target = project.Item ?? player.Inventory.Items.FirstOrDefault(item => item.UniqueId == project.ItemId)
+                ?? workshop.VirtualBox?.Items.FirstOrDefault(item => item.UniqueId == project.ItemId);
+            var state = target?.Get<QuiverItemPart>();
+            if (!IsDeposited(target, workshop) || state?.RecipeId != work.RecipeId) return false;
+            int refund = work.ApplyService(target, state, project.GoldPaid);
+            if (refund > 0) player.GainMoney(refund);
+            return true;
+        }
+    }
+
+    internal sealed class QuiverRestHandler : IRestFinishedHandler
+    {
+        private RestStatus _lastRest;
+
+        public void HandleRestFinished(RestStatus status)
+        {
+            if (status == _lastRest || status.Result != RestResult.Success || status.AppliedIterations <= 0) return;
+            _lastRest = status;
+            var player = Game.Instance.Player;
+            var workshop = player.MainCharacter.Value?.Get<UnitPartWilcerWorkshop>();
+            var boxItems = workshop?.VirtualBox?.Items ?? Enumerable.Empty<ItemEntity>();
+            foreach (var item in player.Inventory.Items.Concat(boxItems).Distinct())
+            {
+                var part = item.Get<QuiverItemPart>();
+                part?.RefillAfterRest(item);
+            }
+        }
+
+        [HarmonyPatch(typeof(ItemEntity), nameof(ItemEntity.RestoreCharges))]
+        private static class RestoreChargesPatch
+        {
+            private static bool Prefix(ItemEntity __instance) => __instance.Get<QuiverItemPart>() == null;
+        }
     }
 
     public static class CraftingActions
@@ -138,6 +605,7 @@ namespace CraftingSystem
         private bool _isSyncing = false;
 
         public ItemsCollection VirtualBox => _virtualBox;
+        internal bool IsSyncingBox => _isSyncing;
 
         public ItemsCollection GetBox()
         {
@@ -372,6 +840,12 @@ namespace CraftingSystem
                 {
                     if (currentTime >= project.FinishTimeTicks || CraftingSettings.Instance.InstantCrafting)
                     {
+                        if (project.Quiver != null)
+                        {
+                            if (QuiverCrafting.TryFinish(project, this)) completedProjects.Add(project);
+                            continue;
+                        }
+
                         // Résolution de l'item si la référence a été perdue au chargement (restart game)
                         if (project.Item == null && !string.IsNullOrEmpty(project.ItemId))
                         {

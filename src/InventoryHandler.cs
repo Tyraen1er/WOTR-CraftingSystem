@@ -284,13 +284,13 @@ namespace CraftingSystem
             var box = workshop?.VirtualBox;
 
             // 1. On vérifie si la collection est celle de la forge
-            if (box != null && __instance == box)
+            if (box != null && __instance == box && !workshop.IsSyncingBox)
             {
                 
                 // 2. Si l'objet ou l'un de ses composants est en cours de forge, on bloque !
                 if (workshop != null)
                 {
-                    bool isBusy = workshop.ActiveProjects.Any(p => {
+                    bool isBusy = workshop.ActiveProjects?.Any(p => {
                         if (p.ItemId == item.UniqueId) return true;
                         
                         // Cas du bouclier
@@ -310,7 +310,7 @@ namespace CraftingSystem
                         }
                         
                         return false;
-                    });
+                    }) == true;
 
                     if (isBusy)
                     {
