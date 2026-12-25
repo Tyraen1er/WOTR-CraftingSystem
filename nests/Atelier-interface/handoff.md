@@ -1,5 +1,5 @@
-# Handoff — session du 15/12/2026
+# Handoff — Sélecteur de cible D9
 
-- Audit des permissions (demande d'Organisateur, ordre de l'utilisateur) rendu en conversation ; aucun fichier du projet modifié, `intent.md` inchangé volontairement.
-- À trancher par l'utilisateur à la suite du rapport : `READ-ONLY` sur `FAQ.md` (racine) dès qu'il existera (ferme l'étape 1 du plan / BUG-005) ; arbitrage `bin/Release/CraftingSystem.dll` contre la procédure IL de `documentation.md` ; contradiction dans `GUIDE.fr.md` (correction de la documentation d'un autre nid vs READ-ONLY strict) ; statut de l'exécution des scripts et des commandes git en lecture.
-- Aucun autre blocage. Plan inchangé (quatre étapes, dont trois confirmations en jeu). `inbox.md` vide, rien dans `choices.md`.
+- L'onglet Sort propose Ennemis par défaut, Alliés et Tous. Le filtre précède la recherche et les pages par niveau. Les recherches Sort et Effet sont indépendantes.
+- L’atelier lit `CanTargetEnemies` et `CanTargetAllies` en `bool?`. Dans le catalogue de sorts, la fiche affiche l’aide de Tir de soutien pour les sorts réservés aux alliés et la condition d’affinité négative lorsque Fabrique signale `EnemyRequiresNegativeAffinity`.
+- Les méthodes UI et le préflight Release en dossier temporaire ont passé avec le contrat final. Les contrôles couvrent Lumière, un soin mixte et les indications limitées au catalogue. Vérification en jeu au plan.

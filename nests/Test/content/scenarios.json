@@ -1,0 +1,110 @@
+{
+  "smoke-atelier": {
+    "fixture": "Copie jetable chargée, groupe hors combat près de Wilcer Garms au camp ou à Drezen. On peut aussi démarrer avec l’atelier ouvert via UMM.",
+    "keys": ["esc"],
+    "steps": [
+      {
+        "goal": "Ouvrir l’atelier de Wilcer et atteindre les recettes de carquois, sans passer de commande.",
+        "criterion": "La fenêtre de l’atelier et une liste ou fiche de carquois sont visibles. Relever un libellé de recette pour confirmer que le catalogue est accessible."
+      }
+    ]
+  },
+  "d9-catalogue": {
+    "fixture": "Copie jetable chargée au camp ou à Drezen, atelier ouvert sur la fabrication de carquois. Mode fenêtré.",
+    "keys": ["esc"],
+    "steps": [
+      {
+        "goal": "Ouvrir Sort pour la première fois. Voir les trois filtres et relever le filtre sélectionné.",
+        "criterion": "Ennemis, Alliés et Tous sont visibles et Ennemis est sélectionné à la première ouverture."
+      },
+      {
+        "goal": "Sélectionner Alliés et choisir Lumière au niveau approprié.",
+        "criterion": "La fiche de Lumière est visible avec l’aide de Tir de soutien et Alliés reste sélectionné."
+      },
+      {
+        "goal": "Sélectionner Ennemis, repérer Soins légers et ouvrir la fiche.",
+        "criterion": "Soins légers reste dans Ennemis et sa fiche contient la condition concernant l’affinité avec l’énergie négative."
+      },
+      {
+        "goal": "Avec Tous, atteindre un niveau de sorts plus bas dans la liste en utilisant le défilement, puis ouvrir une recette.",
+        "criterion": "Tous reste sélectionné. Une recette d’un niveau supérieur au niveau de départ est visible avec son niveau."
+      }
+    ]
+  },
+  "d9-fabrication": {
+    "fixture": "Copie jetable avec de l’or, près de Wilcer, atelier ouvert, fabrication instantanée déjà activée sur l’installation de test. Utiliser une recette d’effet peu coûteuse.",
+    "keys": ["esc", "i"],
+    "steps": [
+      {
+        "goal": "Préparer une commande de carquois de 50 places sans recharge, sans la payer pour le moment.",
+        "criterion": "Le devis montre une capacité de 50, une recharge au repos absente et un prix lisible. Relever le prix exact."
+      },
+      {
+        "goal": "Sur la même recette et la même capacité, ajouter la recharge, puis relever le prix sans payer.",
+        "criterion": "Le prix augmente et l’option promet un plein au repos. Relever le nouveau prix exact et la différence avec le relevé précédent. Lorsqu’un prix du plein est lisible, vérifier que le supplément vaut huit pleins avec le même coefficient de coût."
+      },
+      {
+        "goal": "Commander l’exemplaire sans recharge de 50 places. Inspecter l’article livré dans la fiche de services ou l’infobulle.",
+        "criterion": "L’exemplaire fabriqué et livré affiche 50 charges sur une capacité de 50. Une commande seulement mise en file ne suffit pas."
+      }
+    ]
+  },
+  "d9-repos": {
+    "fixture": "Copie jetable hors combat avec deux exemplaires de même recette nettement identifiables, tous deux entamés, dont un seul a la recharge. Le groupe peut se reposer sans danger.",
+    "keys": ["esc", "i"],
+    "steps": [
+      {
+        "goal": "Inspecter l’exemplaire rechargeable. Relever son personnage ou emplacement, sa capacité et son stock.",
+        "criterion": "L’exemplaire rechargeable est identifié, avec un stock inférieur à sa capacité et le droit de recharge visible."
+      },
+      {
+        "goal": "Inspecter l’autre exemplaire. Relever son personnage ou emplacement, sa capacité et son stock.",
+        "criterion": "L’exemplaire sans recharge est identifié, avec un stock inférieur à sa capacité. Relever le stock avant repos."
+      },
+      {
+        "goal": "Effectuer un repos réussi avec l’interface de repos, puis inspecter le même exemplaire rechargeable.",
+        "criterion": "Le stock de l’exemplaire rechargeable rejoint sa capacité relevée. Relever les deux nombres à l’écran."
+      },
+      {
+        "goal": "Inspecter le même exemplaire sans recharge après le repos.",
+        "criterion": "Son stock est exactement celui relevé avant repos. S’il manque l’observation d’origine, indiquer BLOQUÉ."
+      }
+    ]
+  },
+  "d9-tir-soutien": {
+    "fixture": "Copie jetable avec un porteur équipé d’une arme à distance admissible, un carquois Lumière équipé avec des charges et un allié proche distinct. Démarrer hors combat.",
+    "keys": ["esc", "i"],
+    "steps": [
+      {
+        "goal": "Identifier l’allié cible et relever le stock du carquois avant tir. Activer le carquois si nécessaire.",
+        "criterion": "Le stock de départ est lisible. L’allié cible est distinct du porteur et identifiable par son nom."
+      },
+      {
+        "goal": "Ouvrir Aptitudes sur le porteur, choisir Tir de soutien et cibler l’allié. Observer la résolution.",
+        "criterion": "L’interface ou le journal de combat de l’interface montre Lumière appliquée à l’allié choisi, avec une preuve identifiable. Une simple visée ne suffit pas."
+      },
+      {
+        "goal": "Inspecter à nouveau le stock du même carquois après résolution.",
+        "criterion": "Le même exemplaire affiche exactement une charge de moins que le stock de départ. Le rapport cite les deux nombres."
+      }
+    ]
+  },
+  "d9-manyshot-feu": {
+    "fixture": "Copie jetable en combat tour par tour, archer avec Manyshot et arc compatible, carquois de feu actif à une charge, ennemi isolé avec assez de PV. Archer au début de son tour, à portée et apte à faire une attaque à outrance.",
+    "keys": ["esc", "space"],
+    "steps": [
+      {
+        "goal": "Confirmer le stock d’une seule charge avant l’attaque et l’identité de l’archer.",
+        "criterion": "Le carquois de feu actif affiche une charge. L’archer et l’ennemi du scénario sont identifiables."
+      },
+      {
+        "goal": "Effectuer l’attaque à outrance du porteur. Ouvrir les détails du journal de combat de l’interface pour la volée Manyshot.",
+        "criterion": "La volée de deux flèches a touché et le détail montre le bonus de feu sur les deux résolutions. En cas de raté, de cible morte trop tôt ou de détail illisible, conclure BLOQUÉ pour ce cas."
+      },
+      {
+        "goal": "Inspecter le même carquois et sa bascule après la résolution.",
+        "criterion": "Le stock est à zéro après la dépense de la dernière charge et la bascule est inactive."
+      }
+    ]
+  }
+}

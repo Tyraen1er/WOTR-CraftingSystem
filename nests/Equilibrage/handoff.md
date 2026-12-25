@@ -1,5 +1,5 @@
-# Handoff — Equilibrage, 09/12/2026
+# Handoff — Equilibrage, 19/12/2026
 
-- État : tous les enchantements personnalisés dont le prix n'est pas fixe par conception sont facturés par les points avec un `PriceFactor` (002, 003, 004, 005, 010, 011, 012, 109, 110, 111, 113) : prix inchangé sur un objet vierge, qui suit le niveau ailleurs. 004 obtenu grâce à la lecture des surcharges d'une valeur virtuelle par le scanner (`Fabrique-Blueprints`) ; 011 limité à +5, +10, +15 et +20 par pas de 5. Préflight PASS, mod déployé. Aucun commit de ma part. Aucune décision ouverte.
-- Prochaine étape : tests en jeu par l'utilisateur (`intent.md`, « One-off tasks »), puis commit par `Organisateur`.
-- Bloque : rien de mon côté.
+- D9 : `QuiverPricing.json` charge `RestRefillMultiplier = 8` avec les mêmes tarifs, profils et paramètres fixes. Les 35 plafonds `MaxRestQuota` ont été retirés. `documentation.md` décrit le droit au plein, son extension, le crédit historique et les exemples. Mod-Moteur et Fabrique utilisent le contrat sans plafond par recette.
+- Vérifications : compilation Release `/t:Compile` en dossier temporaire, lecture C# du nouveau barème et de la clé historique de secours, 387 400 comparaisons de prix et 303 875 cas de crédit calculés. Le validateur et son test de non-régression passent. Restent les essais en partie décrits dans `plan.md`.
+- Les tests en jeu des enchantements restent listés dans `intent.md`.

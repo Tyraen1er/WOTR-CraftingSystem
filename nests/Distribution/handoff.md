@@ -1,10 +1,6 @@
-# Handoff — Distribution (10 décembre 2026)
+# Handoff — Distribution 1.9.9
 
-- Release 1.9.8 préparée sur ordre de l'utilisateur, transmis par `Fabrique-Blueprints` puis `Organisateur` : préflight PASS ; `main` = `origin/main` = `fc44566` (`chore(release): bump version to 1.9.8`) ; tag léger `1.9.8` poussé sur ce commit.
-- Archive : `C:\Users\emman\Downloads\CraftingSystem-1.9.8.zip`, onze fichiers, SHA-256 `88E14494…8B9B` ; procédure de `documentation.md` suivie telle quelle.
-- Changelog : `content/changelog-1.9.8.md` ; deux points y portent « À confirmer en jeu » (valeurs par défaut des sélecteurs, fabrication d'un enchantement de sorts).
-- Résultat déposé dans l'`inbox.md` d'`Organisateur` (ajouté à la suite, sans écraser).
-- Non commités : `content/changelog-1.9.7.md` si encore non repris, `content/changelog-1.9.8.md` et les fichiers de ce nid.
-- Prochaine étape : l'utilisateur joue la troisième passe de la campagne (Y13 à Y15), retire les mentions à confirmer, puis release GitHub et Nexus.
-- Bloque : rien.
-- Sortie taguée avant la fin de la campagne, sur consigne de l'utilisateur : la publication attend sa troisième passe.
+- `ModConfig/Info.json` porte `1.9.9`. Le préflight Release à six étapes a passé ses contrôles à `b12fdae`, avec `-ModInstallPath` dans un dossier temporaire.
+- ZIP contrôlé à `C:/Users/emman/Downloads/CraftingSystem-1.9.9.zip`, 327 497 octets. Le ZIP final correspond au build relancé après le commit de version. L'empreinte complète et les cas en jeu sont dans la [campagne 1.9.9](../../tests/RegressionCampaign_1.9.9.md).
+- Brouillon FR et EN dans [le changelog 1.9.9](content/changelog-1.9.9.md).
+- Validation D9 en jeu partielle. L'utilisateur décide de la publication et téléverse le ZIP. Git relève d'`Organisateur`.

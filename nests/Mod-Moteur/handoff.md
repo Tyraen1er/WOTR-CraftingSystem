@@ -1,12 +1,10 @@
 # Handoff — Mod-Moteur
 
-Sessions des 5 au 9 décembre 2026.
+19 décembre 2026.
 
-- BUG-001 clos : postfix `AbilityData.Spellbook` retiré, validé en jeu par l'utilisateur ; correction non publiée, `Retours-Utilisateurs` prévenu.
-- BUG-025 (icône d'une baguette fabriquée) : avis rendu dans la conversation ; faits dans `documentation.md`, « Sauvegardes et installation » ; attend le test de l'utilisateur.
-- BUG-026 : journalisation des membres introuvables faite dans `src/Helpers.cs` ; en attente de l'utilisateur : `Shared` attendu ou facultatif, dédoublonnage des erreurs, extension aux autres fichiers.
-- Test du validateur adapté au contrôle de `Source` (09/12) ; préflight complet vert ; `Organisateur` et `Fabrique-Blueprints` prévenus.
-- Poids des armures mithral : rapport de faisabilité rendu dans `content/` ; cinq décisions en attente de l'utilisateur, `Organisateur` et `Atelier-interface` informés.
-- BUG-011 : corrigé dès 1.8.0, non confirmé en jeu (test du Conteur non fait par choix).
-- Restent : BUG-002, BUG-006. Aucune décision ouverte ; idées en réserve dans `choices.md`.
-- Boîte de réception vide. Aucun commit.
+- Tranche moteur D9 en place. Voir « Contrat D9 » dans `documentation.md` pour les appels, les prix et les objets sauvegardés.
+- Recharge binaire intégrée avec Atelier, Fabrique et Equilibrage. L'ancien quota partiel devient un crédit, l'ancien quota intégral donne le droit au plein, les projets payés reprennent leur quantité et leurs conditions. Voir « Contrat D9 ».
+- Le catalogue D9 expose `CanTargetEnemies` et `CanTargetAllies` en `bool?`, plus `EnemyRequiresNegativeAffinity` pour l'aide de fabrication. Fabrique et Atelier utilisent ce contrat de catalogue. Un sort hors catalogue garde les deux capacités inconnues. Sauvegarde et trajet moteur de Tir de soutien inchangés.
+- Release sans incrémental et sans serveurs de build verte dans `C:/Users/emman/AppData/Local/Temp/wotr-d9-release-sans-cache-683a7dc6833f4052802df11a75a803c7`. Préflight D9 complet vert, données copiées conformes, 14 empreintes de l'installation 1.9.8 identiques. Tester notamment Light sur un autre allié.
+- Fabrique a terminé le ciblage des alliés morts. La localisation contient `d9_support_shot_inactive`. Le débit Manyshot, le soutien et la résurrection, le cycle coffre/sauvegarde à zéro et la recharge restent à vérifier en jeu.
+- BUG-025 attend le test de l'utilisateur. BUG-026 attend les choix sur `Shared`, le dédoublonnage et l'extension. BUG-002 et BUG-006 restent au plan.

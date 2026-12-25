@@ -51,8 +51,55 @@ Le réseau des nids et la carte des périmètres sont décrits dans `../Organisa
 
 - Le code C# du jeu est décompilé dans `WOTR-code/` à la racine du dépôt (hors Git, hors build), et les blueprints vanilla s'en extraient depuis `<jeu>\blueprints.zip` : procédure et règles de lecture chez `Fabrique-Blueprints` (`../Fabrique-Blueprints/documentation/decompiler-le-jeu.md`). Les recherches lancées à la racine du dépôt ignorent ce dossier : le viser explicitement, et par besoin, jamais en exploration.
 
+## Barème D9
+
+Les prix et profils sont dans [`ModConfig/QuiverPricing.json`](../../ModConfig/QuiverPricing.json), inclus dans `ModFiles` par `Mod-Moteur`. Le plafond commun de 50 est défini par `QuiverCrafting.MaxCapacity`. `QuiverPricing.GetEffect` et `QuiverPricing.GetSpell` fournissent le prix unitaire, la capacité maximale et les paramètres fixes à la Fabrique. La Fabrique porte le catalogue, les règles de livraison et la reconstruction des variantes. Les règles de débit, les cas Manyshot et le ciblage sont décrits dans [la faisabilité D9](../Organisateur/documentation.md#faisabilité-des-carquois-d9).
+
+`Effects` associe une clé textuelle de tarif, par exemple `ColdIron`, `Sonic` ou `Force`, à `UnitPrice` et, pour `Hindering`, à `DifficultyClass`. Fabrique utilise `effect:<clé-tarif>:<guid-enchantement>` et `spell:<guid-branche>:<niveau>:<NLS>:<DD-ou-0>`. Conserver les clés d'effets stables, car elles participent à l'identifiant. La capacité choisie, le stock et le droit de recharge sont des paramètres d'exemplaire.
+
+Le constructeur transmis à `QuiverRecipe` reçoit la capacité choisie par Wilcer. Le catalogue appelle `GetOrBuild(effectGuid, capacity)` pour un enchantement ou `GetOrBuild(branchGuid, capacity, spellLevel, price.CasterLevel, price.DifficultyClass)` pour un sort. Les références natives ou `c2af` permettent la reconstruction depuis la sauvegarde.
+
+`Hindering` alimente l'enchantement dynamique de ralentissement de la Fabrique. Il dure un round sur touche et utilise un jet de Réflexes au DD fixe 18. À 180 po par projectile, un exemplaire de capacité 10 livré plein coûte 1 840 po, ou 16 240 po avec la recharge intégrale.
+
+### Fabrication et services
+
+- Chaque nouvelle fabrication choisit une capacité `C` de 1 à 50 et livre `C` projectiles. Le prix de base est `20 + 2C + uC` pour un prix unitaire `u`. La recharge intégrale s'achète à la fabrication ou ultérieurement pour `8uC`. Le champ JSON `RestRefillMultiplier` vaut `8`. Le moteur applique `CostMultiplier` au total du devis puis l'arrondit à la po supérieure.
+- Un carquois rechargeable retrouve `C` projectiles à chaque repos réussi. Son stock reste à `S` au moment de l'achat du droit ou d'un agrandissement. Un lot de `q` projectiles coûte `uq` dans la limite de la place disponible. Agrandir de `ΔC` places coûte `2ΔC` pour un carquois sans recharge ou `(2 + 8u)ΔC` pour un rechargeable. Les places ajoutées restent vides jusqu'au repos ou au lot.
+- Le quota sauvegardé d'un ancien carquois devient un crédit de `8uR`. Si `R` couvre déjà la capacité, le carquois devient rechargeable intégral sans supplément. Si `0 < R < C`, le crédit ramène le coût d'activation à `8u(C − R)` à capacité fixe. En cas d'achat et d'extension simultanés, appliquer le crédit à la capacité finale. Avant achat, le crédit est un montant déjà financé et le repos conserve le stock. Les identifiants, le stock courant et les quantités des projets déjà payés restent ceux de la sauvegarde.
+- Le droit s'amortit après `8C` projectiles récupérés qui remplacent des achats de lots. Un carquois de 50 rempli après 20 tirs par repos s'amortit en 20 repos. Si les 50 places sont utilisées à chaque cycle, huit repos suffisent.
+- `Cheats → Source display` s'applique à l'affichage des effets dans la liste de fabrication. Fabrique reprend la source des enchantements natifs via `EnchantmentScanner`, celle du modèle 113 pour Force, et classe `Hindering` en `Mod`. Les sorts éligibles et les services sur un carquois déjà acquis restent accessibles quelle que soit la source affichée.
+- Repères vanilla. Prix marchand de 40 po pour le [fer froid à 20 charges](https://pathfinderkingmaker.fandom.com/wiki/Quiver_of_Cold_Iron_Ammunition_%2820_charges%29), 200 po pour [50 charges](https://pathfinderkingmaker.fandom.com/wiki/Quiver_of_Cold_Iron_Ammunition) et 14 000 po pour [l'enflammé à 20 charges renouvelables](https://pathfinderkingmaker.fandom.com/wiki/Skeletal_Salesman/WotR). Le [carquois de vengeance sacrée](https://gamefaqs.gamespot.com/pc/365391-pathfinder-wrath-of-the-righteous-through-the-ashes/faqs/80843/items) coûte 38 000 po chez Wilcer pour 30 tirs pouvant toucher jusqu'à trois cibles. Valeur catalogue de 1 600 po pour [10 charges saintes](https://wotrdb.wiki/items/quiver-of-holy-ammunition) et de 1 600 po pour [20 charges de +2 sonique](https://pathfinderkingmaker.fandom.com/wiki/Lesser_Sonic_Quiver) trouvées en jeu. Les montants D9 sont des prix d'atelier au multiplicateur 1.
+
+| Enflammé à 75 po par projectile | Fabrication pleine | Droit de recharge | Fabrication avec recharge |
+| --- | ---: | ---: | ---: |
+| Capacité 20 | 1 560 po | 12 000 po | 13 560 po |
+| Capacité 50 | 3 870 po | 30 000 po | 33 870 po |
+
+- Achat par étapes. Un enflammé rechargeable de capacité 20 coûte 13 560 po. L'agrandir à 50 coûte 18 060 po et acheter les 30 projectiles manquants coûte 2 250 po. Le total de 33 870 po égale la fabrication directe au multiplicateur `×1`. À multiplicateur constant, un arrondi par achat peut ajouter quelques po au total fractionné.
+- Ancien droit. Un enflammé de capacité 50 avec un ancien quota payé de 20 bénéficie d'un crédit de 12 000 po. Le complément est de 18 000 po. Un ancien enflammé de capacité 20 dont le quota était 20 passe directement à la recharge intégrale.
+
+### Contrat de prix du catalogue de sorts
+
+- Chaque branche lançable sur une autre créature est tarifée. La Fabrique fournit l'identité stable de la branche et les caractéristiques constatées sur son blueprint. Une zone à ancrage unité ou mixte prend le profil `Area`. Les branches exclusivement au sol restent hors catalogue. Chaque recette contient une seule propriété ou un seul sort. La capacité maximale de 50 et le droit au plein au repos suivent le même contrat pour chaque niveau, effet et livraison.
+- Si le niveau du scanner manque, la Fabrique consulte les `SpellListComponent` de la branche et du sort parent, puis utilise le niveau 0 en dernier ressort. Ce repli conserve une recette tarifable. Les branches qui y recourent demandent une vérification de leur niveau en jeu.
+- Le NLS minimal vaut `N0 = max(1, 2L − 1)`. Le NLS de recette prend la valeur du palier de niveau, au moins `N0`, avec la possibilité de borner son augmentation au dernier niveau utile connu. Pour un effet sans bénéfice du NLS supplémentaire, choisir `N0`. Le NLS facturé est `N0 + w × (NLS − N0)`. Utiliser `Full` pour les dégâts, les soins ou les tests déterminants qui progressent, `Limited` pour la résistance à la magie ou la durée seule, et `None` pour une valeur sans incidence. Le DD du palier s'applique si une sauvegarde est pertinente ou si sa présence est inconnue. Une absence de sauvegarde établie laisse le DD vide.
+- Calculer une seule fois `u = 25 × max(0,5,L) × NLS facturé × 1,5 × effet × livraison × durée × défenses × DD`, puis arrondir au multiple de 5 supérieur. Le `×1,5` tient compte du lancement ajouté à un tir, avec une première hypothèse de 65 % de touches sur une cible éligible. Pour une branche hostile, multiplier par `1,25` par défense absente parmi la sauvegarde et la résistance à la magie. Le profil de soin ou de protection couvre déjà la facilité d'application d'un effet amical. Si la sauvegarde est pertinente, appliquer `1 + max(0, DD − 12 − L)/8`. Les soins à double usage conservent le prix du profil de soin et le supplément de DD quand il sert contre un mort-vivant. Le tarif d'un rayon reflète un second jet de touche quand la livraison native le conserve.
+- Les profils de chaîne, de zone et de contrôle majeur majorent le prix unitaire selon l'effet et la livraison. Le joueur choisit de payer pour 1 à 50 projectiles, même aux niveaux 9 et 10. Une branche éligible dont les caractéristiques sont incomplètes prend un profil de repli calculable, par défaut `Utility`, `Direct`, `InstantOrRound` et `Limited` en l'absence de caractère connu. Une défense inconnue garde le facteur de défense à `1`. Pour un niveau au-dessus du tableau, garder le niveau réel et utiliser le dernier palier. Ces replis servent au prix et ne filtrent pas le catalogue.
+
+| Exemple de calcul à capacité 50 | NLS | DD | `u` | Fabrication pleine | Avec recharge intégrale |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Soins légers, niveau 1, sauvegarde pertinente contre mort-vivant | 3 | 14 | 140 po | 7 120 po | 63 120 po |
+| Boule de feu, niveau 3, zone mixte | 7 | 19 | 2 070 po | 103 620 po | 931 620 po |
+| Éclair en chaîne, niveau 6, chaîne | 13 | 25 | 8 775 po | 438 870 po | 3 948 870 po |
+| Mot de pouvoir mortel, niveau 9, effet majeur et résistance à la magie | 19 | — | 15 190 po | 759 620 po | 6 835 620 po |
+| Sort de niveau 2, profils et défenses inconnus | 5 | 16 | 470 po | 23 620 po | 211 620 po |
+
+Un carquois de Boule de feu rechargeable coûte 18 652 po à capacité 1 et 93 180 po à capacité 5.
+
+- Mesurer côté jeu les dépenses et crédits par repos, les dégâts absorbés, la capacité à déclencher les soins et protections sur une autre créature, le nombre réel de cibles des zones et chaînes, la seconde touche des rayons, les sauvegardes et la résistance, le DD/NLS effectif et l'usage de plusieurs exemplaires. Vérifier les repos scriptés et la dernière charge sous Manyshot.
+
 ## Outils
 
 - `validate_enchantment_formulas.py` : contrôle avant compilation toute formule des fichiers `CustomEnchants*.json` — bornes, `PointCostFormula`, `GoldOverrideFormula`, `PointCostFormula` des `EnumOverrides` — comme le jeu l'évalue : variables inconnues, boucles de dépendance, syntaxe. Il refuse aussi un modèle sans `Source` ou hors de `TTRPG`, `Owlcat`, `Owlcat+`, `Mod`, ainsi qu'une `Source` de surcharge invalide : le jeu masque un tel modèle au chargement. Chaque erreur nomme le fichier, le modèle et le champ, cite la formule, dit le problème et la correction ; le préflight de `Mod-Moteur` l'exécute. Ses constantes reproduisent `FormulaEvaluator` (`Mod-Moteur`), `ResolveDynamicEnchantment` (`Fabrique-Blueprints`) et `CraftingUI.GetEvaluationVariables` (`Atelier-interface`) : les faire évoluer ensemble.
 - `tests/test_validate_enchantment_formulas.py` : test de non-régression du validateur (fichiers livrés acceptés, fautes injectées refusées avec leur explication), à lancer après toute modification du validateur : `python tests/test_validate_enchantment_formulas.py`. Le préflight de `Mod-Moteur` l'exécute à chaque passage.
-- `clean_enchantments.py` : transforme `Unique_Enchantment_Components.json` en `Clean_Enchantments.json` (simplification des valeurs, retrait de champs parasites) ; il ne touche pas au CSV.
+- `clean_enchantments.py` est dormant. Il simplifie les valeurs de `Unique_Enchantment_Components.json` et retire les champs parasites pour produire `Clean_Enchantments.json`. En cas de réactivation, placer les sorties dans `content/`.

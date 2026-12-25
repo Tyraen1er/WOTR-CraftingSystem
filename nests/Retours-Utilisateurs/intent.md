@@ -26,8 +26,7 @@ Juge de la pertinence des retours joueurs (bugs, équilibrage, suggestions), reg
 
 ### Permissions (EDIT / READ-ONLY / NO-READ)
 
-Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
-
+- Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
 - **EDIT** : `nests/Retours-Utilisateurs/**`, `nests/*/inbox.md` (ajout seul), `README.md` (section « Installation and Usage » uniquement), `FAQ.md`, `CHANGELOG.md` (création et édition).
 - **READ-ONLY** : `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/*/intent.md`, `nests/*/documentation.md`, `nests/Distribution/content/changelog-*.md`, `tests/RegressionCampaign_*.md`, `tests/RegressionResults_*.md`, `README.md` (reste du fichier), `ModConfig/Info.json`.
 - **NO-READ** : `src/**`, `WOTR-code/**`, `ModConfig/**` (sauf `ModConfig/Info.json`), `Enchantments.csv`, `*.py`, `tests/**` (sauf `RegressionCampaign_*.md` et `RegressionResults_*.md`), `CraftingSystem.csproj`, `CraftingSystem.sln`, `UserConfig.props`, `dotnet-tools.json`, `bin/**`, `obj/**`, `.trieste-nests/**`, `nests/<autres>/plan.md`, `nests/<autres>/choices.md`, `nests/<autres>/handoff.md`, `nests/<autres>/content/**` (sauf `Distribution/content/changelog-*.md`), et tout autre fichier non listé.

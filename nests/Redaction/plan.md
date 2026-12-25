@@ -1,1 +1,2 @@
 1. Après publication : demander à Tyrtyt21 (ruRU) et NoFires (zhCN) la relecture des textes de `desc_UnarmedAgileEnchantment`, des enchantements 111 (nom et description) et 113 (libellés), et des clés `ui_enum_`/`ui_param_` récentes.
+2. Faire relire les nouveaux textes D9 par Tyrtyt21 en russe et NoFires en chinois simplifié, notamment les états de recharge, le crédit d’ancien achat, les filtres et restrictions de cible, l’aide du tir de soutien et les validations.

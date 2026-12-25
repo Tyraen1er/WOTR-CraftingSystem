@@ -5,6 +5,10 @@ Développeur de l'interface joueur : fenêtre d'atelier IMGUI, listes paginées,
 ## Lasting features
 
 - [ ] Le filtre de source (« Source display ») s'applique à la liste classique et à l'onglet des personnalisés, valeurs d'énumération comprises : ce qu'il n'autorise pas est masqué (décision de l'utilisateur du 9 décembre 2026).
+- [ ] Chez Wilcer, le joueur choisit l'effet ou le sort et la capacité de 1 à 50 projectiles livrés. Il peut acheter la recharge complète à la fabrication ou plus tard. La fiche et l'infobulle montrent les charges et l'état de recharge. La barre d'action native gère l'activation et le compteur en combat.
+- [ ] En service, un carquois rechargeable garde son droit en cas d'agrandissement. Un ancien quota partiel donne un crédit sur l'achat de la recharge complète, et le lot seul reste possible. Les projets déjà payés conservent leurs conditions.
+- [ ] « Source display » filtre les effets de carquois à fabriquer. Tous les sorts éligibles et les services sur les carquois acquis restent accessibles.
+- [ ] L'onglet Sort des carquois propose Ennemis par défaut, Alliés pour le Tir de soutien et Tous pour l'ensemble des sorts éligibles. La fiche d'un sort réservé aux alliés indique comment utiliser le Tir de soutien.
 
 ## Working rules
 
@@ -20,8 +24,7 @@ Développeur de l'interface joueur : fenêtre d'atelier IMGUI, listes paginées,
 
 ### Permissions (EDIT / READ-ONLY / NO-READ)
 
-Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
-
+- Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
 - **EDIT** : `nests/Atelier-interface/**`, `nests/*/inbox.md` (ajout seul), `src/CraftingUI.cs`, `src/NamingItem.cs`, `src/TooltipPatches.cs`.
 - **READ-ONLY** : `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/Retours-Utilisateurs/content/bugs.md`, `nests/Fabrique-Blueprints/documentation/decompiler-le-jeu.md`, `nests/*/intent.md`, `nests/*/documentation.md`, `src/Helpers.cs`, `src/CraftingCore.cs`, `src/CraftingCalculator.cs`, `src/CraftingSettings.cs`, `src/Main.cs`, `src/DescriptionManager.cs`, `src/EnchantmentDescriptionGenerator.cs`, `src/UnifiedScanner.cs`, `src/EnchantmentScanner.cs`, `src/ItemScanner.cs`, `src/SpellScanner.cs`, `src/CustomEnchantmentsBuilder.cs` (signatures appelées par l'UI), `ModConfig/Localization.json`, `ModConfig/CustomEnchants_*.json`, `FAQ.md` (dès sa création), `WOTR-code/**` (lecture frugale uniquement), `tests/RunPreflightChecks.ps1`, `tests/ExtractCraftingLogSignals.ps1`, `bin/Release/CraftingSystem.dll` (uniquement contrôle d'horodatage et `ilspycmd -il` sur ses propres types pour résoudre un offset `IL_xxxx` de `Player.log`).
 - **NO-READ** : `Enchantments.csv`, `clean_enchantments.py`, `validate_enchantment_formulas.py`, `convert_csv_to_json.py`, `ModConfig/SpellCache.json`, `ModConfig/Info.json`, `ModConfig/Enchantments.json`, `ModConfig/buyable_accessories.json`, `ModConfig/EnchantmentTemplates.json`, `ModConfig/EnchantmentDescriptionGlossary.json`, autres fichiers de `src/**` (`CustomItemBuilder.cs`, dumpers, debug, `SpellcastingPatches.cs`, `DynamicGuidHelper.cs`, `DialogActions.cs`, `InventoryHandler.cs`, `FormulaEvaluator.cs`, `WeaponForceDamageDice.cs`), `tests/Decompile-GameReference.ps1`, `tests/Regression*.md`, `tests/test_validate_enchantment_formulas.py`, `CraftingSystem.csproj`, `UserConfig.props`, `README.md`, `bin/**` (sauf `bin/Release/CraftingSystem.dll` ci-dessus), `obj/**`, `.trieste-nests/**`, `nests/<autres>/plan.md`, `nests/<autres>/choices.md`, `nests/<autres>/handoff.md`, `nests/<autres>/content/**` (sauf `Retours-Utilisateurs/content/bugs.md`), et tout autre fichier non listé.

@@ -17,8 +17,7 @@ Nid de secours transverse : finir le travail manquant des autres nids quand le f
 
 ### Permissions (EDIT / READ-ONLY / NO-READ)
 
-Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
-
+- Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
 - **EDIT** : `nests/Backup-GLM/**`, `nests/*/inbox.md` (ajout seul hors intérim ; en intérim, peut supprimer dans l'`inbox.md` du nid remplacé les seuls messages qu'il a traités), et par délégation temporaire dès l'étape 2 de la reprise : exactement les droits `EDIT` du nid remplacé (et uniquement celui-ci ; consigner le nid remplacé et la tâche dans `Backup-GLM/handoff.md` ; tout intérim d'`Organisateur` exige l'accord explicite de l'utilisateur).
 - **READ-ONLY** : `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/*/{intent,documentation,plan,handoff,choices,inbox}.md` (reprise du contexte du nid remplacé, frugalement), et par délégation temporaire dès l'étape 2 : exactement les droits `READ-ONLY` du nid remplacé (y compris son `documentation/` et son `content/`).
 - **NO-READ** : `bin/**`, `obj/**`, `.trieste-nests/**`, tout fichier `NO-READ` pour le nid remplacé, et hors reprise active : `src/**`, `ModConfig/**`, `WOTR-code/**`, `Enchantments.csv`, `*.py`, `tests/**`, et tout autre fichier non listé.

@@ -4,12 +4,17 @@ Organise et veille à la cohérence du système de nids du dépôt : périmètre
 
 ## Lasting features
 
-- [x] Le projet est réparti en 8 nids opérationnels aux périmètres stricts et sans duplication (`Mod-Moteur`, `Fabrique-Blueprints`, `Atelier-interface`, `Equilibrage`, `Redaction`, `Distribution`, `Retours-Utilisateurs`, `Backup-GLM`), plus `Organisateur`.
+- [x] Le projet répartit ses responsabilités selon la [carte des périmètres](documentation.md#carte-des-domaines-et-périmètres), avec un nid `Test` pour les essais automatisés en jeu via Basalt et Mistral 5 Nano.
 - [x] La section Developer Guide du README décrit l'installation de l'environnement en ligne de commande, présente l'organisation du travail par nids sous Trieste — recommandée pour travailler avec des LLM — et renvoie vers `nests/`.
 - [x] Les règles communes du projet figurent dans `nests/GUIDE.fr.md` : `handoff.md` de 15 lignes au plus, `intent.md` limité à la définition, aux volontés et aux règles, environnement de travail inchangé sans l'accord de l'utilisateur, règles d'édition communes aux nids qui modifient du code, des données ou des textes (décision du 9 décembre 2026), système de permissions `EDIT` / `READ-ONLY` / `NO-READ` par nid (décision du 15 décembre 2026).
 - [x] Le test de non-régression du validateur de formules est lancé par le préflight.
 - [x] Aucun fichier extrait du jeu n'est versionné : la référence C# et les dumps vivent dans `WOTR-code/`, hors Git.
 - [ ] La documentation des réglages du joueur a une référence unique, chez `Mod-Moteur`.
+- [ ] Wilcer fabrique des carquois à effet choisi qui peuvent être réapprovisionnés et améliorés pour récupérer des charges au repos. Leur activation et leur consommation en combat suivent les carquois vanilla.
+- [ ] Un carquois nouvellement fabriqué est livré plein. Sa capacité maximale est de 50 projectiles.
+- [ ] La recharge au repos d'un carquois est un choix binaire. L'option achetée remplit entièrement le carquois au repos. Son prix correspond à huit recharges complètes.
+- [ ] Le catalogue des carquois à sorts (D9) inclut chaque variante lançable qui peut viser une autre créature. Cela couvre les soins utilisables contre les morts-vivants et les sorts de zone qui acceptent une créature comme cible initiale.
+- [ ] L'atelier des carquois affiche une liste de sorts défilante par niveau. « Source display » filtre les effets de carquois selon leur source et laisse visibles tous les sorts éligibles.
 
 ## Working rules
 
@@ -22,8 +27,7 @@ Organise et veille à la cohérence du système de nids du dépôt : périmètre
 
 ### Permissions (EDIT / READ-ONLY / NO-READ)
 
-Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
-
+- Règles générales dans `../GUIDE.fr.md`. Tout fichier ou dossier non listé en `EDIT` ou `READ-ONLY` est `NO-READ` par défaut.
 - **EDIT** : `nests/Organisateur/**`, `nests/*/inbox.md` (ajout seul), `nests/GUIDE.fr.md`, `nests/TEMPLATES.md`, `nests/APP.md`, `.gitignore`, `.gitattributes` (sur décision utilisateur), `nests/*/intent.md` et `nests/*/documentation.md` (uniquement sur décision utilisateur ou correction factuelle), `.trieste-nests/**`, `README.md` (section « Developer Guide » / « Maintainer Notes » uniquement).
 - **READ-ONLY** : `nests/**` (audit et coordination), `README.md` (reste du fichier), `ModConfig/Info.json`, `CraftingSystem.csproj`, `LICENSE`, `tests/Regression*.md`.
 - **NO-READ** : `src/**`, `WOTR-code/**`, `ModConfig/**` (sauf `Info.json`), `Enchantments.csv`, `*.py`, `bin/**`, `obj/**`, et tout autre fichier non listé.

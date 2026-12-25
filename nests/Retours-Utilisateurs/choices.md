@@ -2,8 +2,6 @@
 
 ## Projects on hold
 
-Idées de joueurs, classées ici sans engagement.
-
 ### Dupliquer un objet fabriqué
 
 Pejman, 11/08/2026 (#173676543) : refaire à l'identique un objet (une cape pour tous les compagnons) sans ressaisir chaque enchantement.

@@ -22,9 +22,19 @@ Le réseau des nids et la carte des périmètres sont décrits dans `../Organisa
 L'atelier ne propose que des objets qui lui ont été déposés, en deux fenêtres :
 
 1. Dépôt : fenêtre de butin native, où le patch `LootVM_Crafting_Patch` (`InventoryHandler.cs`, `Mod-Moteur`) place un coffre « Atelier » en face de l'inventaire partagé du joueur. À la fermeture, les objets déposés reviennent dans l'inventaire, masqués et sans poids (`StashedItemIds`) ; le coffre les reprend quand on ouvre la page de sélection.
-2. Sélection : page « Workshop Inventory » de l'IMGUI (`DrawInventoryGUI`), qui ne liste que le contenu du coffre. Aucun filtre n'y écarte les objets uniques ni les accessoires ; seuls les objets utilisables (potions, rouleaux, baguettes) en sont retirés.
+2. Sélection : page « Workshop Inventory » de l'IMGUI (`DrawInventoryGUI`), qui liste le contenu du coffre. Parmi les objets utilisables, les carquois reconnus par `QuiverCrafting.GetState` sont sélectionnables.
 
 Un objet équipé n'apparaît dans aucune de ces deux fenêtres : il est dans un slot du personnage, pas dans l'inventaire partagé que montre la fenêtre de dépôt — vérifié dans le code du jeu : `InventoryStashVM` et `LootVM` ne lisent que `Player.Inventory`. C'est le comportement natif de cette fenêtre, pas un filtre du mod, et aucune chaîne du jeu n'indique qu'il faut le retirer d'abord. BUG-005 est traité par la documentation seule (décision de l'utilisateur du 05/12/2026) : pas d'indication en jeu, pas de code dédié ; ne pas le reproposer.
+
+## Carquois D9
+
+- `DrawCreateQuiverGUI` affiche le catalogue défilant et la fiche côte à côte quand la fenêtre le permet, empilés à largeur réduite. L’onglet Sort regroupe les résultats de la recherche par niveau présent. L’onglet Effet applique `IsSourceAllowed` à `QuiverRecipe.Source`. Un effet masqué perd sa sélection au changement de réglage, et la recherche couvre tous les niveaux de sort.
+- L’onglet Sort applique Ennemis (par défaut), Alliés ou Tous avant la recherche et le groupement, d’après `CanTargetEnemies` et `CanTargetAllies`. Fabrique inclut la voie hostile conditionnelle des soins dans `CanTargetEnemies`. Une sélection masquée est effacée. Les onglets gardent leur propre recherche. La fiche du catalogue précise le parcours de Tir de soutien pour les recettes alliées seules et indique la restriction `EnemyRequiresNegativeAffinity` fournie par Fabrique.
+- Les fiches de fabrication et de service passent la description de recette par `FormatQuiverDescription` au dessin. IMGUI reçoit le texte des liens, le gras, l’italique et les sauts de ligne. La largeur du libellé tient compte de la bordure et de la barre verticale pour régler le retour à la ligne.
+- Le curseur de fabrication va de 1 à `QuiverCrafting.MaxCapacity` (50). `QuoteCreation` reçoit le choix binaire de recharge et chiffre une livraison pleine.
+- `DrawQuiverServiceGUI` lit la recette de l'exemplaire déposé via `QuiverCrafting.GetRecipe`. Il passe au devis la capacité et le droit de recharge souhaités, avec conservation du droit acquis. L'interface signale un crédit historique disponible. Le moteur chiffre l'achat, l'extension et le lot additionnel ou le plein. Voir le [contrat D9](../Mod-Moteur/documentation.md#contrat-d9).
+- `FormatQuiverStatus` alimente la fiche et `TooltipTemplateItem_GetBody_Patch` avec le stock, la capacité et l'état de recharge. La barre d'action native dépend de l'objet utilisable équipé et de ses charges.
+- Pour un carquois dont le sort peut cibler un allié, activer le carquois depuis son emplacement rapide, puis choisir « Tir de soutien » dans le groupe Aptitudes de la barre d’action du porteur et cibler un autre allié admissible. `GetAllyShotAbility` expose l’aptitude, qui passe par `TryLaunchAllyShot`. Son nom et sa description utilisent `d9_support_shot_name` et `d9_support_shot_desc`. Le parcours reste à confirmer en jeu. Voir [Fabrique-Blueprints](../Fabrique-Blueprints/documentation.md#carquois-d9).
 
 ## Pièges
 

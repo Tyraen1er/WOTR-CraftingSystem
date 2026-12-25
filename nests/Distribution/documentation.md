@@ -8,7 +8,7 @@ Chaque étape est faite à la demande de l'utilisateur pour la version concerné
 
 1. **Commit et push du travail en cours** : relève d'`Organisateur`. Vérifier avant de continuer que `main` = `origin/main` (vérifié par `git ls-remote origin main`) et que l'arbre de travail est propre hors `nests/`.
 2. **Campagne de régression en jeu** : exécutée par l'utilisateur selon le protocole « Gate de release » ci-dessous ; un échec bloque la release, sauf décision explicite de l'utilisateur de le traiter comme non d'actualité ou comme défaut connu.
-3. **Préflight** : `powershell -NoProfile -ExecutionPolicy Bypass -File tests/RunPreflightChecks.ps1` ; il doit afficher « Preflight checks: PASS » en code de sortie 0.
+3. **Préflight**. Exécuter `powershell -NoProfile -ExecutionPolicy Bypass -File tests/RunPreflightChecks.ps1 -ModInstallPath <dossier-de-livraison>`. Utiliser un dossier temporaire vide nommé `CraftingSystem` pour préserver l'installation de test. Attendre « Preflight checks: PASS » et le code de sortie 0.
 4. **Version** : passer `"Version"` de `ModConfig/Info.json` à la nouvelle version.
 5. **Commit de version et tag** : ne stageant que `ModConfig/Info.json` (jamais `-a` ni `-A`, les fichiers de nids non commités restent hors du commit) :
    - `git add ModConfig/Info.json`
@@ -17,7 +17,7 @@ Chaque étape est faite à la demande de l'utilisateur pour la version concerné
    - `git tag X.Y.Z` puis `git push origin X.Y.Z`
    - vérifier : `git ls-remote origin main refs/tags/X.Y.Z` donne deux fois le même commit.
    - Relancer le préflight après le commit si le build date d'avant : c'est lui qui compile la DLL de l'archive.
-6. **Archive** : `C:\Users\emman\Downloads\CraftingSystem-X.Y.Z.zip`, contenant un dossier `CraftingSystem/` et les onze fichiers de `@(ModFiles)` du csproj — `bin\Release\CraftingSystem.dll` et dix fichiers de `ModConfig/` (`Info.json`, `Localization.json`, `Enchantments.json`, `EnchantmentTemplates.json`, `EnchantmentDescriptionGlossary.json`, `CustomEnchants_Components.json`, `CustomEnchants_Enchantments.json`, `CustomEnchants_Blueprints.json`, `SpellCache.json`, `buyable_accessories.json`). Ni `.pdb`, ni `settings.json`, ni `CustomEnchants.json` (non lu par le mod), ni sous-dossier `ModConfig/`. Copier dans `C:\Users\emman\AppData\Local\Temp\opencode\CraftingSystem-X.Y.Z\CraftingSystem`, `Compress-Archive`, puis vérifier la liste des entrées, `"Version"` dans `Info.json` et calculer le SHA-256.
+6. **Archive**. Compresser le dossier de livraison avec `Compress-Archive` dans `C:\Users\emman\Downloads\CraftingSystem-X.Y.Z.zip`. Les fichiers de `@(ModFiles)` du `CraftingSystem.csproj` empaqueté doivent tous se trouver directement sous `CraftingSystem/`. Le manifeste de la 1.9.9 compte douze fichiers avec `QuiverPricing.json`. Vérifier l'ensemble exact des entrées, le CRC et l'identité octet par octet avec le dossier de livraison. Lire `"Version"` dans l'`Info.json` embarqué et calculer le SHA-256 du ZIP final.
 7. **Changelog** : brouillons FR (pour l'utilisateur) et EN (pour Nexus) dans `content/changelog-X.Y.Z.md`, à partir de `git log <tag précédent>..HEAD` et de `../Retours-Utilisateurs/content/bugs.md`. Rappeler dans les notes que le mod ne se retire pas proprement d'une sauvegarde. Faire relire par l'utilisateur avant publication.
 8. **Release GitHub** (utilisateur) : créer la release depuis le tag, y joindre le zip et le changelog EN.
 9. **Publication Nexus** (utilisateur) : upload du zip, texte de la page et annonces préparés avec `Retours-Utilisateurs`.
@@ -32,7 +32,7 @@ Chaque étape est faite à la demande de l'utilisateur pour la version concerné
 
 ## Gate de release
 
-1. `tests/RunPreflightChecks.ps1` (suite de `Mod-Moteur`) : compilation, syntaxe JSON, validation des formules, test du validateur ; il s'arrête en code de sortie non nul si l'une d'elles échoue.
+1. `tests/RunPreflightChecks.ps1` couvre la compilation Release, la syntaxe JSON, la validation des formules et sa régression, puis les devis et les commandes de carquois sauvegardées hors jeu. Un échec entraîne un code de sortie non nul.
 2. Campagne de régression en jeu, propre à chaque version : celle de la 1.9.6 est `tests/RegressionCampaign_1.9.5_to_unreleased.md` (partie neuve, tests justifiés un par un, résultats renseignés dans le même fichier). La liste complète `tests/RegressionCampaign_HEAD_362a28d_to_HEAD.md` reste pour une mise à jour majeure. Toute nouvelle campagne s'écrit pour une exécution humaine : réalisable en acte 1, chaque test justifié, tout ce qui est prouvable hors du jeu prouvé hors du jeu.
 3. En cas d'échec : bloquer la release et notifier le nid responsable via son `inbox.md`.
 
